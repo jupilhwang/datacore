@@ -3,6 +3,7 @@
 ## [Unreleased] -- 2026-12-23
 
 ### Rust Migration
+- Implemented classic, KIP-848, and share consumer group coordinators with assignors and share partition/session managers
 - Implemented schema registry, Avro/JSON/Protobuf encoders, validators, and compatibility checks
 - Implemented SASL authentication module (PLAIN, OAUTHBEARER, SCRAM-SHA-256/512) and tests
 - Implemented config module and topic/offset service managers; added config/service tests

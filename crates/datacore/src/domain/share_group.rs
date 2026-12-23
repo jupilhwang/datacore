@@ -118,6 +118,7 @@ impl SharePartitionState {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct ShareGroup {
     pub group_id: String,
     pub group_epoch: i32,
@@ -135,12 +136,14 @@ pub struct ShareGroup {
     pub updated_at: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShareGroupState {
     empty,
     stable,
     dead,
 }
 
+#[derive(Clone, Debug)]
 pub struct ShareMember {
     pub member_id: String,
     pub rack_id: String,
@@ -154,6 +157,7 @@ pub struct ShareMember {
     pub joined_at: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShareMemberState {
     joining,
     stable,
@@ -161,12 +165,14 @@ pub enum ShareMemberState {
     fenced,
 }
 
+#[derive(Clone, Debug)]
 pub struct SharePartitionAssignment {
     pub topic_id: Vec<u8>,
     pub topic_name: String,
     pub partitions: Vec<i32>,
 }
 
+#[derive(Clone, Debug)]
 pub struct SharePartition {
     pub topic_name: String,
     pub partition: i32,
@@ -182,6 +188,7 @@ pub struct SharePartition {
     pub total_rejected: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecordState {
     available,
     acquired,
@@ -189,6 +196,7 @@ pub enum RecordState {
     archived,
 }
 
+#[derive(Clone, Debug)]
 pub struct AcquiredRecord {
     pub offset: i64,
     pub member_id: String,
@@ -197,6 +205,7 @@ pub struct AcquiredRecord {
     pub lock_expires_at: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct ShareSession {
     pub group_id: String,
     pub member_id: String,
@@ -207,18 +216,21 @@ pub struct ShareSession {
     pub last_used: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct ShareSessionPartition {
     pub topic_id: Vec<u8>,
     pub topic_name: String,
     pub partition: i32,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AcknowledgeType {
     accept,
     release,
     reject,
 }
 
+#[derive(Clone, Debug)]
 pub struct AcknowledgementBatch {
     pub topic_name: String,
     pub partition: i32,
@@ -228,6 +240,7 @@ pub struct AcknowledgementBatch {
     pub gap_offsets: Vec<i64>,
 }
 
+#[derive(Clone, Debug)]
 pub struct ShareFetchResult {
     pub topic_name: String,
     pub partition: i32,
@@ -239,12 +252,14 @@ pub struct ShareFetchResult {
     pub last_fetched_offset: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct AcquiredRecordInfo {
     pub offset: i64,
     pub delivery_count: i32,
     pub timestamp: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct ShareAcknowledgeResult {
     pub topic_name: String,
     pub partition: i32,
@@ -252,6 +267,7 @@ pub struct ShareAcknowledgeResult {
     pub error_message: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct ShareGroupConfig {
     pub record_lock_duration_ms: i32,
     pub delivery_attempt_limit: i32,
@@ -338,6 +354,7 @@ pub fn record_state_from_u8(v: u8) -> RecordState {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct SharePartitionState {
     pub group_id: String,
     pub topic_name: String,
@@ -353,6 +370,7 @@ pub struct SharePartitionState {
     pub total_rejected: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct AcquiredRecordState {
     pub offset: i64,
     pub member_id: String,

@@ -1,5 +1,6 @@
 // DataCore Rust implementation.
 
+#[derive(Clone, Debug)]
 pub struct ShareGroupHeartbeatRequest {
     pub group_id: String,
     pub member_id: String,
@@ -8,6 +9,7 @@ pub struct ShareGroupHeartbeatRequest {
     pub subscribed_topic_names: Vec<String>,
 }
 
+#[derive(Clone, Debug)]
 pub struct ShareGroupHeartbeatResponse {
     pub error_code: i16,
     pub error_message: String,
@@ -19,9 +21,7 @@ pub struct ShareGroupHeartbeatResponse {
 }
 
 pub trait ShareGroupCoordinatorPort {
-    fn heartbeat(&mut self, req: ShareGroupHeartbeatRequest) -> ShareGroupHeartbeatResponse
-    where
-        Self: Sized;
+    fn heartbeat(&mut self, req: ShareGroupHeartbeatRequest) -> ShareGroupHeartbeatResponse;
     fn acquire_records(
         &mut self,
         group_id: String,
@@ -29,17 +29,13 @@ pub trait ShareGroupCoordinatorPort {
         topic_name: String,
         partition: i32,
         max_records: isize,
-    ) -> Vec<crate::domain::AcquiredRecordInfo>
-    where
-        Self: Sized;
+    ) -> Vec<crate::domain::AcquiredRecordInfo>;
     fn acknowledge_records(
         &mut self,
         group_id: String,
         member_id: String,
         batch: crate::domain::AcknowledgementBatch,
-    ) -> crate::domain::ShareAcknowledgeResult
-    where
-        Self: Sized;
+    ) -> crate::domain::ShareAcknowledgeResult;
     fn update_session(
         &mut self,
         group_id: String,
@@ -47,15 +43,11 @@ pub trait ShareGroupCoordinatorPort {
         epoch: i32,
         partitions_to_add: Vec<crate::domain::ShareSessionPartition>,
         partitions_to_remove: Vec<crate::domain::ShareSessionPartition>,
-    ) -> Result<Box<crate::domain::ShareSession>, String>
-    where
-        Self: Sized;
+    ) -> Result<Box<crate::domain::ShareSession>, String>;
     fn get_or_create_partition(
         &mut self,
         group_id: String,
         topic_name: String,
         partition: i32,
-    ) -> Box<crate::domain::SharePartition>
-    where
-        Self: Sized;
+    ) -> Box<crate::domain::SharePartition>;
 }

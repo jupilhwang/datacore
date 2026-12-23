@@ -1,5 +1,6 @@
 // DataCore Rust implementation.
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MemberState {
     unsubscribed,
     subscribing,
@@ -10,6 +11,7 @@ pub enum MemberState {
     fenced,
 }
 
+#[derive(Clone, Debug)]
 pub struct KIP848Member {
     pub member_id: String,
     pub instance_id: Option<String>,
@@ -31,12 +33,14 @@ pub struct KIP848Member {
     pub joined_at: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct TopicPartition {
     pub topic_id: Vec<u8>,
     pub topic_name: String,
     pub partition: i32,
 }
 
+#[derive(Clone, Debug)]
 pub struct KIP848ConsumerGroup {
     pub group_id: String,
     pub group_epoch: i32,
@@ -52,6 +56,7 @@ pub struct KIP848ConsumerGroup {
     pub updated_at: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KIP848GroupState {
     empty,
     assigning,
@@ -61,18 +66,15 @@ pub enum KIP848GroupState {
 }
 
 pub trait ServerAssignor {
-    fn name(&mut self) -> String
-    where
-        Self: Sized;
+    fn name(&mut self) -> String;
     fn assign(
         &mut self,
         members: Vec<MemberSubscription>,
         topics: std::collections::HashMap<String, TopicMetadata>,
-    ) -> Result<std::collections::HashMap<String, Vec<TopicPartition>>, String>
-    where
-        Self: Sized;
+    ) -> Result<std::collections::HashMap<String, Vec<TopicPartition>>, String>;
 }
 
+#[derive(Clone, Debug)]
 pub struct MemberSubscription {
     pub member_id: String,
     pub instance_id: Option<String>,
@@ -81,6 +83,7 @@ pub struct MemberSubscription {
     pub owned_partitions: Vec<TopicPartition>,
 }
 
+#[derive(Clone, Debug)]
 pub struct TopicMetadata {
     pub topic_id: Vec<u8>,
     pub topic_name: String,

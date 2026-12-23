@@ -193,3 +193,11 @@ Implemented in this pass (136 non-test todos removed):
   - Avro/JSON/Protobuf compatibility checks
 - Added `crates/datacore/tests/schema.rs` (5 tests)
 - Non-test `todo!()`: 2,322 -> 2,179
+
+## 2026-12-23 Group Module
+
+- Implemented `service/group` completely (group todos: 0)
+  - Classic GroupCoordinator, KIP-848 coordinator + assignors (range/roundrobin/sticky/cooperative-sticky/uniform)
+  - Share group coordinator, simple assignor, session manager, share partition manager
+- Added `crates/datacore/tests/group.rs` (4 tests)
+- Non-test `todo!()`: 2,179 -> 2,096

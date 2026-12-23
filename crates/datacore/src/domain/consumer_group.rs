@@ -13,6 +13,7 @@ impl GroupState {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct ConsumerGroup {
     pub group_id: String,
     pub generation_id: isize,
@@ -24,6 +25,7 @@ pub struct ConsumerGroup {
     pub members_map: std::collections::HashMap<String, isize>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GroupState {
     empty,
     preparing_rebalance,
@@ -32,6 +34,7 @@ pub enum GroupState {
     dead,
 }
 
+#[derive(Clone, Debug)]
 pub struct GroupMember {
     pub member_id: String,
     pub group_instance_id: String,
@@ -41,6 +44,7 @@ pub struct GroupMember {
     pub assignment: Vec<u8>,
 }
 
+#[derive(Clone, Debug)]
 pub struct GroupInfo {
     pub group_id: String,
     pub protocol_type: String,
