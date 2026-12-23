@@ -18,6 +18,7 @@ impl AuthError {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SaslMechanism {
     plain,
     scram_sha_256,
@@ -35,6 +36,7 @@ pub fn sasl_mechanism_from_str(s: String) -> Option<SaslMechanism> {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct Principal {
     pub name: String,
     pub principal_type: String,
@@ -49,6 +51,7 @@ pub fn new_user_principal(name: String) -> Principal {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AuthState {
     initial,
     handshake_complete,
@@ -65,6 +68,7 @@ pub trait AuthConnection {
         Self: Sized;
 }
 
+#[derive(Clone, Debug)]
 pub struct User {
     pub username: String,
     pub password_hash: String,
@@ -73,6 +77,7 @@ pub struct User {
     pub updated_at: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct ScramCredentials {
     pub username: String,
     pub salt: Vec<u8>,
@@ -81,6 +86,7 @@ pub struct ScramCredentials {
     pub server_key: Vec<u8>,
 }
 
+#[derive(Clone, Debug)]
 pub struct AuthResult {
     pub complete: bool,
     pub challenge: Vec<u8>,
@@ -109,6 +115,7 @@ pub fn auth_failure(code: crate::domain::ErrorCode, message: String) -> AuthResu
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct AuthError {
     pub code: crate::domain::ErrorCode,
     pub message: String,

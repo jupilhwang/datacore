@@ -175,3 +175,12 @@ Implemented in this pass (136 non-test todos removed):
     compression port helpers, Iceberg catalog defaults
 - Added `crates/datacore/tests/config_service.rs` (5 tests)
 - Non-test `todo!()`: 2,470 -> 2,376; config non-test todos 0
+
+## 2026-12-23 Sequential Implementation (Auth Module)
+
+- Implemented `service/auth` completely (auth todos: 0)
+  - AuthService/AuthMetrics, PLAIN authenticator, OAUTHBEARER authenticator
+  - SCRAM-SHA-256/512 full client-first/server-first/client-final flow
+  - SHA-256/SHA-512 HMAC/PBKDF2 helpers, credential registration, base64 helpers
+- Added `crates/datacore/tests/auth.rs` (4 tests)
+- Non-test `todo!()`: 2,376 -> 2,322
