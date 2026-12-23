@@ -4,9 +4,18 @@ impl AuthMetrics {
     pub fn record_auth_attempt(&mut self, mechanism: String, latency_ms: i64, success: bool) {
         let _g = self.lock.lock().unwrap();
         self.auth_attempts += 1;
-        if success { self.auth_success += 1; } else { self.auth_failures += 1; }
-        *self.mechanism_attempts.entry(mechanism.clone()).or_insert(0) += 1;
-        if success { *self.mechanism_success.entry(mechanism).or_insert(0) += 1; }
+        if success {
+            self.auth_success += 1;
+        } else {
+            self.auth_failures += 1;
+        }
+        *self
+            .mechanism_attempts
+            .entry(mechanism.clone())
+            .or_insert(0) += 1;
+        if success {
+            *self.mechanism_success.entry(mechanism).or_insert(0) += 1;
+        }
         self.auth_latency_sum += latency_ms;
         self.auth_latency_count += 1;
     }
@@ -22,7 +31,11 @@ impl AuthMetrics {
     }
     pub fn get_summary(&mut self) -> String {
         let _g = self.lock.lock().unwrap();
-        let avg = if self.auth_latency_count > 0 { self.auth_latency_sum as f64 / self.auth_latency_count as f64 } else { 0.0 };
+        let avg = if self.auth_latency_count > 0 {
+            self.auth_latency_sum as f64 / self.auth_latency_count as f64
+        } else {
+            0.0
+        };
         format!(
             "[Auth Metrics] attempts={}, success={}, failures={}, avg_latency={:.2}ms",
             self.auth_attempts, self.auth_success, self.auth_failures, avg
@@ -45,12 +58,24 @@ impl AuthService {
         &mut self,
         mechanism: crate::domain::SaslMechanism,
     ) -> Result<Box<dyn crate::service::port::SaslAuthenticator>, String> {
-        let store = Box::new(SharedUserStore { inner: self.user_store.clone() });
+        let store = Box::new(SharedUserStore {
+            inner: self.user_store.clone(),
+        });
         match mechanism {
-            crate::domain::SaslMechanism::plain => Ok(Box::new(PlainAuthenticator { user_store: store })),
-            crate::domain::SaslMechanism::scram_sha_256 => Ok(crate::service::auth::scram::new_scram_sha256_authenticator(store)),
-            crate::domain::SaslMechanism::scram_sha_512 => Ok(crate::service::auth::scram::new_scram_sha512_authenticator(store)),
-            crate::domain::SaslMechanism::oauthbearer => Ok(Box::new(crate::service::auth::oauthbearer::OAuthBearerAuthenticator { user_store: Some(store) })),
+            crate::domain::SaslMechanism::plain => {
+                Ok(Box::new(PlainAuthenticator { user_store: store }))
+            }
+            crate::domain::SaslMechanism::scram_sha_256 => Ok(
+                crate::service::auth::scram::new_scram_sha256_authenticator(store),
+            ),
+            crate::domain::SaslMechanism::scram_sha_512 => Ok(
+                crate::service::auth::scram::new_scram_sha512_authenticator(store),
+            ),
+            crate::domain::SaslMechanism::oauthbearer => Ok(Box::new(
+                crate::service::auth::oauthbearer::OAuthBearerAuthenticator {
+                    user_store: Some(store),
+                },
+            )),
         }
     }
     pub fn authenticate(
@@ -61,8 +86,10 @@ impl AuthService {
         let start = now_millis();
         let mut auth = self.get_authenticator(mechanism)?;
         let result = auth.authenticate(auth_bytes)?;
-        let success = result.error_code == crate::domain::ErrorCode::none && result.principal.is_some();
-        self.metrics.record_auth_attempt(mechanism.str(), now_millis() - start, success);
+        let success =
+            result.error_code == crate::domain::ErrorCode::none && result.principal.is_some();
+        self.metrics
+            .record_auth_attempt(mechanism.str(), now_millis() - start, success);
         Ok(result)
     }
     pub fn get_metrics_summary(&mut self) -> String {
@@ -100,8 +127,13 @@ impl PlainAuthenticator {
                 "Invalid PLAIN credentials format".to_string(),
             ));
         };
-        match self.user_store.validate_password(data.username.clone(), data.password) {
-            Ok(true) => Ok(crate::domain::auth_success(crate::domain::new_user_principal(data.username))),
+        match self
+            .user_store
+            .validate_password(data.username.clone(), data.password)
+        {
+            Ok(true) => Ok(crate::domain::auth_success(
+                crate::domain::new_user_principal(data.username),
+            )),
             Ok(false) => Ok(crate::domain::auth_failure(
                 crate::domain::ErrorCode::sasl_authentication_failed,
                 "Invalid username or password".to_string(),
@@ -118,9 +150,15 @@ impl PlainAuthenticator {
 }
 
 impl crate::service::port::SaslAuthenticator for PlainAuthenticator {
-    fn mechanism(&mut self) -> crate::domain::SaslMechanism { PlainAuthenticator::mechanism(self) }
-    fn authenticate(&mut self, auth_bytes: Vec<u8>) -> Result<crate::domain::AuthResult, String> { PlainAuthenticator::authenticate(self, auth_bytes) }
-    fn step(&mut self, response: Vec<u8>) -> Result<crate::domain::AuthResult, String> { PlainAuthenticator::step(self, response) }
+    fn mechanism(&mut self) -> crate::domain::SaslMechanism {
+        PlainAuthenticator::mechanism(self)
+    }
+    fn authenticate(&mut self, auth_bytes: Vec<u8>) -> Result<crate::domain::AuthResult, String> {
+        PlainAuthenticator::authenticate(self, auth_bytes)
+    }
+    fn step(&mut self, response: Vec<u8>) -> Result<crate::domain::AuthResult, String> {
+        PlainAuthenticator::step(self, response)
+    }
 }
 
 struct SharedUserStore {
@@ -131,11 +169,22 @@ impl crate::service::port::UserStore for SharedUserStore {
     fn get_user(&mut self, username: String) -> Result<crate::domain::User, String> {
         self.inner.lock().unwrap().get_user(username)
     }
-    fn create_user(&mut self, username: String, password: String, mechanism: crate::domain::SaslMechanism) -> Result<crate::domain::User, String> {
-        self.inner.lock().unwrap().create_user(username, password, mechanism)
+    fn create_user(
+        &mut self,
+        username: String,
+        password: String,
+        mechanism: crate::domain::SaslMechanism,
+    ) -> Result<crate::domain::User, String> {
+        self.inner
+            .lock()
+            .unwrap()
+            .create_user(username, password, mechanism)
     }
     fn update_password(&mut self, username: String, new_password: String) -> Result<(), String> {
-        self.inner.lock().unwrap().update_password(username, new_password)
+        self.inner
+            .lock()
+            .unwrap()
+            .update_password(username, new_password)
     }
     fn delete_user(&mut self, username: String) -> Result<(), String> {
         self.inner.lock().unwrap().delete_user(username)
@@ -144,13 +193,26 @@ impl crate::service::port::UserStore for SharedUserStore {
         self.inner.lock().unwrap().list_users()
     }
     fn validate_password(&mut self, username: String, password: String) -> Result<bool, String> {
-        self.inner.lock().unwrap().validate_password(username, password)
+        self.inner
+            .lock()
+            .unwrap()
+            .validate_password(username, password)
     }
-    fn get_scram_credentials(&mut self, username: String) -> Result<crate::domain::ScramCredentials, String> {
+    fn get_scram_credentials(
+        &mut self,
+        username: String,
+    ) -> Result<crate::domain::ScramCredentials, String> {
         self.inner.lock().unwrap().get_scram_credentials(username)
     }
-    fn store_scram_credentials(&mut self, username: String, creds: crate::domain::ScramCredentials) -> Result<(), String> {
-        self.inner.lock().unwrap().store_scram_credentials(username, creds)
+    fn store_scram_credentials(
+        &mut self,
+        username: String,
+        creds: crate::domain::ScramCredentials,
+    ) -> Result<(), String> {
+        self.inner
+            .lock()
+            .unwrap()
+            .store_scram_credentials(username, creds)
     }
 }
 
@@ -181,7 +243,8 @@ pub fn new_auth_metrics() -> Box<AuthMetrics> {
 pub struct AuthService {
     pub user_store: std::sync::Arc<std::sync::Mutex<Box<dyn crate::service::port::UserStore>>>,
     pub mechanisms: Vec<crate::domain::SaslMechanism>,
-    pub authenticators: std::collections::HashMap<String, Box<dyn crate::service::port::SaslAuthenticator>>,
+    pub authenticators:
+        std::collections::HashMap<String, Box<dyn crate::service::port::SaslAuthenticator>>,
     pub metrics: Box<AuthMetrics>,
     pub logger: Box<dyn crate::service::port::LoggerPort>,
 }

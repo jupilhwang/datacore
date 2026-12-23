@@ -26,12 +26,14 @@ impl CompatibilityLevel {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SchemaType {
     avro,
     json,
     protobuf,
 }
 
+#[derive(Clone, Debug)]
 pub struct Schema {
     pub id: isize,
     pub schema_type: SchemaType,
@@ -40,12 +42,14 @@ pub struct Schema {
     pub fingerprint: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct SchemaReference {
     pub name: String,
     pub subject: String,
     pub version: isize,
 }
 
+#[derive(Clone, Debug)]
 pub struct SchemaVersion {
     pub version: isize,
     pub schema_id: isize,
@@ -54,6 +58,7 @@ pub struct SchemaVersion {
     pub created_at: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CompatibilityLevel {
     none,
     backward,
@@ -64,12 +69,14 @@ pub enum CompatibilityLevel {
     full_transitive,
 }
 
+#[derive(Clone, Debug)]
 pub struct SubjectConfig {
     pub compatibility: CompatibilityLevel,
     pub alias: String,
     pub normalize: bool,
 }
 
+#[derive(Clone, Debug)]
 pub struct SchemaInfo {
     pub id: isize,
     pub schema_type: String,
@@ -79,6 +86,7 @@ pub struct SchemaInfo {
     pub created_at: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct SubjectVersion {
     pub subject: String,
     pub versions: Vec<isize>,

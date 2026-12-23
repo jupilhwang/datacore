@@ -7,15 +7,9 @@ pub enum Format {
 }
 
 pub trait Encoder {
-    fn encode(&mut self, data: Vec<u8>, schema: String) -> Result<Vec<u8>, String>
-    where
-        Self: Sized;
-    fn decode(&mut self, data: Vec<u8>, schema: String) -> Result<Vec<u8>, String>
-    where
-        Self: Sized;
-    fn format(&mut self) -> Format
-    where
-        Self: Sized;
+    fn encode(&mut self, data: Vec<u8>, schema: String) -> Result<Vec<u8>, String>;
+    fn decode(&mut self, data: Vec<u8>, schema: String) -> Result<Vec<u8>, String>;
+    fn format(&mut self) -> Format;
 }
 
 pub const err_invalid_schema: &'static str = "";

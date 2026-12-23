@@ -15,7 +15,9 @@ impl OAuthBearerAuthenticator {
             ));
         };
         match self.validate_token(token) {
-            Ok(t) => Ok(crate::domain::auth_success(crate::domain::new_user_principal(t.principal_name))),
+            Ok(t) => Ok(crate::domain::auth_success(
+                crate::domain::new_user_principal(t.principal_name),
+            )),
             Err(e) => Ok(crate::domain::auth_failure(
                 crate::domain::ErrorCode::sasl_authentication_failed,
                 e,
@@ -29,11 +31,7 @@ impl OAuthBearerAuthenticator {
         if token.is_empty() || token.to_lowercase().starts_with("invalid") {
             return Err("invalid OAuth bearer token".to_string());
         }
-        let principal_name = token
-            .split('.')
-            .next()
-            .unwrap_or("oauth-user")
-            .to_string();
+        let principal_name = token.split('.').next().unwrap_or("oauth-user").to_string();
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs() as i64)
@@ -48,9 +46,15 @@ impl OAuthBearerAuthenticator {
 }
 
 impl crate::service::port::SaslAuthenticator for OAuthBearerAuthenticator {
-    fn mechanism(&mut self) -> crate::domain::SaslMechanism { OAuthBearerAuthenticator::mechanism(self) }
-    fn authenticate(&mut self, auth_bytes: Vec<u8>) -> Result<crate::domain::AuthResult, String> { OAuthBearerAuthenticator::authenticate(self, auth_bytes) }
-    fn step(&mut self, response: Vec<u8>) -> Result<crate::domain::AuthResult, String> { OAuthBearerAuthenticator::step(self, response) }
+    fn mechanism(&mut self) -> crate::domain::SaslMechanism {
+        OAuthBearerAuthenticator::mechanism(self)
+    }
+    fn authenticate(&mut self, auth_bytes: Vec<u8>) -> Result<crate::domain::AuthResult, String> {
+        OAuthBearerAuthenticator::authenticate(self, auth_bytes)
+    }
+    fn step(&mut self, response: Vec<u8>) -> Result<crate::domain::AuthResult, String> {
+        OAuthBearerAuthenticator::step(self, response)
+    }
 }
 
 pub struct OAuthBearerToken {
@@ -73,7 +77,9 @@ pub fn new_oauthbearer_authenticator(
 pub fn new_oauthbearer_authenticator_with_store(
     user_store: Box<dyn crate::service::port::UserStore>,
 ) -> Box<OAuthBearerAuthenticator> {
-    Box::new(OAuthBearerAuthenticator { user_store: Some(user_store) })
+    Box::new(OAuthBearerAuthenticator {
+        user_store: Some(user_store),
+    })
 }
 
 pub fn parse_oauthbearer_token(data: Vec<u8>) -> Option<String> {
@@ -89,11 +95,19 @@ pub fn parse_oauthbearer_token(data: Vec<u8>) -> Option<String> {
         }
     }
     let trimmed = s.trim();
-    if trimmed.is_empty() { None } else { Some(trimmed.to_string()) }
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed.to_string())
+    }
 }
 
 pub fn build_oauthbearer_error_response(status: String, message: String) -> Vec<u8> {
     let escaped_status = crate::common::binary_utils::escape_json_string(status);
     let escaped_msg = crate::common::binary_utils::escape_json_string(message);
-    format!("{{\"status\":\"{}\",\"message\":\"{}\"}}", escaped_status, escaped_msg).into_bytes()
+    format!(
+        "{{\"status\":\"{}\",\"message\":\"{}\"}}",
+        escaped_status, escaped_msg
+    )
+    .into_bytes()
 }

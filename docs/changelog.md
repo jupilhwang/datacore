@@ -3,6 +3,7 @@
 ## [Unreleased] -- 2026-12-23
 
 ### Rust Migration
+- Implemented schema registry, Avro/JSON/Protobuf encoders, validators, and compatibility checks
 - Implemented SASL authentication module (PLAIN, OAUTHBEARER, SCRAM-SHA-256/512) and tests
 - Implemented config module and topic/offset service managers; added config/service tests
 - Migrated the project to a Rust workspace (`crates/datacore`) and removed all legacy V sources/tooling

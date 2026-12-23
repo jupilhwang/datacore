@@ -184,3 +184,12 @@ Implemented in this pass (136 non-test todos removed):
   - SHA-256/SHA-512 HMAC/PBKDF2 helpers, credential registration, base64 helpers
 - Added `crates/datacore/tests/auth.rs` (4 tests)
 - Non-test `todo!()`: 2,376 -> 2,322
+
+## 2026-12-23 Schema Module
+
+- Implemented `service/schema` completely (schema todos: 0)
+  - SchemaRegistry (register/get/list/delete/compatibility/fingerprint/stats)
+  - Avro/Protobuf/JSON encoders and decoders, schema validators
+  - Avro/JSON/Protobuf compatibility checks
+- Added `crates/datacore/tests/schema.rs` (5 tests)
+- Non-test `todo!()`: 2,322 -> 2,179
