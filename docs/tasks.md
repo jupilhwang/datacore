@@ -27,3 +27,12 @@
 - Port behavior module by module (domain -> config -> memory storage -> Kafka
   Produce/Fetch/Metadata -> CLI) and enable corresponding tests as they pass.
 - Remove V sources only after parity is verified.
+
+### Checkpoint Verification (2026-12-23)
+
+- Rust: `cargo build --workspace` PASS, `cargo test --workspace` PASS (0 passed / 1958 ignored),
+  `cargo fmt --all -- --check` PASS, `cargo clippy --workspace --all-targets` PASS.
+- V: `make test` FAIL (69 failed / 16 passed / 85 total) on installed V 0.5.3 due to
+  compiler compatibility errors (`json` module removed, `or {}` rules, `init` restrictions,
+  `Metric.inc_by` i64/f64, `Logger` heap check). Not caused by Rust skeleton changes;
+  project targets V 0.5.1 (last commit bumped V_VERSION for CI compatibility).

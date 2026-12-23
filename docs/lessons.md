@@ -221,3 +221,10 @@
 - **Mistake**: u64 content_size를 int로 직접 캐스팅하여 ZSTD_CONTENTSIZE_UNKNOWN (u64 max = 0xFFFFFFFFFFFFFFFF) 처리 시 오버플로우 크래시
 - **Rule**: `ZSTD_CONTENTSIZE_UNKNOWN` (u64 max)인 경우 streaming 분기로 처리. `content_size > max_int`이면 오버플로우 가드 적용. u64를 int로 직접 캐스팅하지 말 것.
 - **Project**: DataCore
+
+## ErrorPattern_2612230903_verify-v-and-rust-tests-before-done
+
+- **Trigger**: V 코드를 Rust 스켈레톤으로 변환한 뒤 완료를 보고할 때
+- **Mistake**: cargo check만 실행하고 기존 V 테스트/빌드와 Rust 전체 build/test를 실행하지 않은 채 완료로 보고함
+- **Rule**: 변환 작업 완료 보고 전 기존 V 테스트(make test 또는 v test)와 Rust build/test(cargo build, cargo test, cargo clippy, cargo fmt --check)를 모두 실행하고 결과를 기록한다.
+- **Project**: DataCore
