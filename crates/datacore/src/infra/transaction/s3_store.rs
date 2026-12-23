@@ -1,5 +1,4 @@
-// @generated from src/infra/transaction/s3_store.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl S3TransactionStore {
     pub fn build_key(&self, transactional_id: String) -> String {

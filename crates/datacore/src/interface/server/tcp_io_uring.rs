@@ -1,5 +1,4 @@
-// @generated from src/interface/server/tcp_io_uring.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl IoUringConnInfo {
     pub fn is_authenticated(&self) -> bool {

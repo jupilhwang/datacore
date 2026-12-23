@@ -1,5 +1,4 @@
-// @generated from src/infra/replication/manager_stats.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl crate::infra::replication::Manager {
     pub fn get_stats(&mut self) -> crate::domain::ReplicationStats {

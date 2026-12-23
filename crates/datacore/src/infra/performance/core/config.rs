@@ -1,5 +1,4 @@
-// @generated from src/infra/performance/core/config.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub struct PerformanceConfig {
     pub buffer_pool_max_tiny: isize,

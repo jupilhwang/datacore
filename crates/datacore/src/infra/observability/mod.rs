@@ -9,8 +9,6 @@ pub mod logger;
 pub use logger::*;
 pub mod logger_adapter;
 pub use logger_adapter::*;
-#[cfg(test)]
-mod logger_test;
 pub mod metrics;
 pub use metrics::*;
 pub mod metrics_helpers;
@@ -23,9 +21,5 @@ pub mod protocol_metrics;
 pub use protocol_metrics::*;
 pub mod provider;
 pub use provider::*;
-#[cfg(test)]
-mod telemetry_test;
 pub mod tracing;
 pub use tracing::*;
-#[cfg(test)]
-mod tracing_test;

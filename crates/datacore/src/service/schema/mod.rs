@@ -11,16 +11,10 @@ pub mod encoder_json_helpers;
 pub use encoder_json_helpers::*;
 pub mod encoder_primitives;
 pub use encoder_primitives::*;
-#[cfg(test)]
-mod encoder_test;
 pub mod json_compatibility;
 pub use json_compatibility::*;
-#[cfg(test)]
-mod json_compatibility_test;
 pub mod json_encoder;
 pub use json_encoder::*;
-#[cfg(test)]
-mod json_helpers_test;
 pub mod json_utils;
 pub use json_utils::*;
 pub mod protobuf_compatibility;
@@ -29,7 +23,5 @@ pub mod protobuf_encoder;
 pub use protobuf_encoder::*;
 pub mod registry;
 pub use registry::*;
-#[cfg(test)]
-mod registry_test;
 pub mod validator;
 pub use validator::*;

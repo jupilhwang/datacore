@@ -1,5 +1,4 @@
-// @generated from src/infra/protocol/kafka/schema_encoding.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub const confluent_wire_magic: i64 = 0;
 

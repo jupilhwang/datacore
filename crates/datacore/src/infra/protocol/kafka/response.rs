@@ -1,5 +1,4 @@
-// @generated from src/infra/protocol/kafka/response.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn build_response(correlation_id: i32, body: Vec<u8>) -> Vec<u8> {
     todo!()

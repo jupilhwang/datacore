@@ -1,5 +1,4 @@
-// @generated from src/interface/rest/iceberg_rest_types.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl CatalogConfig {
     pub fn to_json(&self) -> String {

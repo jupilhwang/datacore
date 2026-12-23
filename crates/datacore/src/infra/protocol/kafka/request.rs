@@ -1,5 +1,4 @@
-// @generated from src/infra/protocol/kafka/request.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub struct RequestHeader {
     pub api_key: i16,

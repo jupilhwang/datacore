@@ -1,5 +1,4 @@
-// @generated from src/infra/encoding/thrift_compact.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl ThriftWriter {
     pub fn bytes(&self) -> Vec<u8> {

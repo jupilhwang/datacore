@@ -3,9 +3,5 @@ pub mod memory_store;
 pub use memory_store::*;
 pub mod postgres_store;
 pub use postgres_store::*;
-#[cfg(test)]
-mod postgres_store_test;
 pub mod s3_store;
 pub use s3_store::*;
-#[cfg(test)]
-mod s3_store_test;

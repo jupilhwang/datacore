@@ -1,5 +1,4 @@
-// @generated from src/infra/performance/engines/io_uring_server.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl IoUringServer {
     pub fn start(&mut self) -> Result<(), String> {

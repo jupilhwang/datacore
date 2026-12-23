@@ -1,5 +1,4 @@
-// @generated from src/infra/encoding/thrift_reader.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl ThriftReader {
     pub fn read_varint32(&mut self) -> Result<u32, String> {

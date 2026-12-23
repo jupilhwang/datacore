@@ -1,5 +1,4 @@
-// @generated from src/infra/performance/manager.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl PerformanceManager {
     pub fn get_buffer(&mut self, size: isize) -> Box<crate::infra::performance::core::Buffer> {

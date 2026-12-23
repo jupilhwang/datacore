@@ -79,11 +79,11 @@ v0.3.0에서 추가된 성능 최적화:
 
 | 최적화 | 구현 | 효과 |
 |--------|------|------|
-| **Buffer Pool** | `buffer_pool.v` | 메모리 재사용으로 GC 부하 감소 |
-| **Object Pool** | `object_pool.v` | Record/Batch/Request 객체 풀링 |
-| **Zero-Copy I/O** | `zero_copy.v` | sendfile() 기반 커널 직접 전송 |
-| **Performance Manager** | `manager.v` | 통합 성능 관리 |
-| **Integration** | `integration.v` | TCP/Storage/Fetch 통합 |
+| **Buffer Pool** | `buffer_pool.rs` | 메모리 재사용으로 GC 부하 감소 |
+| **Object Pool** | `object_pool.rs` | Record/Batch/Request 객체 풀링 |
+| **Zero-Copy I/O** | `zero_copy.rs` | sendfile() 기반 커널 직접 전송 |
+| **Performance Manager** | `manager.rs` | 통합 성능 관리 |
+| **Integration** | `integration.rs` | TCP/Storage/Fetch 통합 |
 
 ### 예상 성능 개선 (통합 적용 시)
 
@@ -167,7 +167,7 @@ Fetch Handler
 ./scripts/run_benchmark.sh
 
 # 또는 직접 실행
-v -prod -o bin/benchmark cmd/benchmark/ && ./bin/benchmark
+cargo build --release
 
 # Kafka 프로토콜 테스트 (Producer)
 kafka-producer-perf-test \

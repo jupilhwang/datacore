@@ -1,5 +1,4 @@
-// @generated from src/infra/performance/engines/numa.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl NumaBufferPool {
     pub fn get_buffer(&mut self) -> Option<NumaMemory> {

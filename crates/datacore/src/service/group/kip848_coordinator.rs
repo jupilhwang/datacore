@@ -1,5 +1,4 @@
-// @generated from src/service/group/kip848_coordinator.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl KIP848GroupCoordinator {
     pub fn process_heartbeat(

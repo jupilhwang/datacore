@@ -1,5 +1,4 @@
-// @generated from src/interface/server/rate_limiter.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl TokenBucket {
     pub fn try_consume(&mut self, tokens: f64) -> bool {

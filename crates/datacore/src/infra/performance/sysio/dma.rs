@@ -1,5 +1,4 @@
-// @generated from src/infra/performance/sysio/dma.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl DmaTransfer {
     pub fn scatter_read(&mut self, fd: isize, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {

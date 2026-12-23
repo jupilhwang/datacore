@@ -29,7 +29,7 @@ if ! nc -z localhost 9092 2>/dev/null; then
     echo -e "${RED}[ERROR]${NC} Cannot connect to broker at $BOOTSTRAP_SERVER"
     echo ""
     echo "Please start DataCore broker first:"
-    echo "  cd src && v run . broker start"
+    echo "  cargo run -- broker start"
     echo ""
     exit 1
 fi

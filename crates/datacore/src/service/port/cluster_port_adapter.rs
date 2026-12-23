@@ -1,5 +1,4 @@
-// @generated from src/service/port/cluster_port_adapter.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl ClusterPortAdapter {
     pub fn get_broker(&mut self, broker_id: i32) -> Result<crate::domain::BrokerInfo, String> {

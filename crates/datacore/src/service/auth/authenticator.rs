@@ -1,5 +1,4 @@
-// @generated from src/service/auth/authenticator.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl AuthMetrics {
     pub fn record_auth_attempt(&mut self, mechanism: String, latency_ms: i64, success: bool) {

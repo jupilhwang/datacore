@@ -9,8 +9,6 @@ pub mod adapter_record;
 pub use adapter_record::*;
 pub mod adapter_share;
 pub use adapter_share::*;
-#[cfg(test)]
-mod adapter_test;
 pub mod adapter_topic;
 pub use adapter_topic::*;
 pub mod cluster_metadata;

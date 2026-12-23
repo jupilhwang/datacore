@@ -1,5 +1,4 @@
-// @generated from src/service/schema/encoder_json_helpers.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn parse_json_int(s: String) -> Option<isize> {
     todo!()

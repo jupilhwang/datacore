@@ -1,5 +1,4 @@
-// @generated from src/interface/rest/server.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl RestServer {
     pub fn set_schema_api(&mut self, api: Box<crate::interface::rest::SchemaAPI>) {

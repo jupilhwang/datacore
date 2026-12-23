@@ -406,9 +406,9 @@ for batch in batches:
 ## 추가 리소스
 
 - **DataCore 문서**: `docs/TRD.md`
-- **gRPC 프로토콜**: `src/domain/grpc.v`
-- **gRPC 서비스**: `src/service/streaming/grpc_service.v`
-- **gRPC 핸들러**: `src/infra/protocol/grpc/handler.v`
+- **gRPC 프로토콜**: `crates/datacore/src/domain/grpc.rs`
+- **gRPC 서비스**: `crates/datacore/src/service/streaming/grpc_service.rs`
+- **gRPC 핸들러**: `crates/datacore/src/infra/protocol/grpc/handler.rs`
 
 ## 기여하기
 

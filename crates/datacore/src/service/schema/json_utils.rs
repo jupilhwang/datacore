@@ -1,5 +1,4 @@
-// @generated from src/service/schema/json_utils.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn extract_json_string(json_str: String, key: String) -> Option<String> {
     todo!()

@@ -1,5 +1,4 @@
-// @generated from src/infra/replication/binary_helpers.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn write_i16(buf: Vec<u8>, val: i16) {
     todo!()

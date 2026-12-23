@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/postgres/cluster_metadata.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl PostgresClusterMetadataPort {
     pub fn init_cluster_schema(&mut self) -> Result<(), String> {

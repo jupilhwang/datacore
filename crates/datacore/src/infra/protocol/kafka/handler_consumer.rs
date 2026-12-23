@@ -1,5 +1,4 @@
-// @generated from src/infra/protocol/kafka/handler_consumer.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl crate::infra::protocol::kafka::Handler {
     pub fn handle_join_group(&mut self, body: Vec<u8>, version: i16) -> Result<Vec<u8>, String> {

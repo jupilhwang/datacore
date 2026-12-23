@@ -1,5 +1,4 @@
-// @generated from src/service/topic/manager.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl TopicManager {
     pub fn create_topic(&mut self, req: CreateTopicRequest) -> CreateTopicResponse {

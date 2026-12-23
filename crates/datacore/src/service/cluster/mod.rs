@@ -7,9 +7,5 @@ pub mod broker_registry_queries;
 pub use broker_registry_queries::*;
 pub mod controller_election;
 pub use controller_election::*;
-#[cfg(test)]
-mod controller_election_test;
 pub mod partition_assigner;
 pub use partition_assigner::*;
-#[cfg(test)]
-mod partition_assigner_test;

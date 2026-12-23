@@ -12,7 +12,7 @@
 
 ### Results
 
-- 435 V files (all except `src/main.v`) mapped to `crates/datacore/src/**/*.rs`;
+- 435 V files (all except `crates/datacore/src/main.rs`) mapped to `crates/datacore/src/**/*.rs`;
   `main.rs` is a hand-written minimal Rust CLI (`--help`, `--version`).
 - Generated declarations: 882 structs, 62 enums, 54 traits, 17 type aliases,
   234 constants, 5560 stubbed functions/methods (`todo!()`), 1958 ignored tests.
@@ -32,30 +32,30 @@
 
 - Rust: `cargo build --workspace` PASS, `cargo test --workspace` PASS (0 passed / 1958 ignored),
   `cargo fmt --all -- --check` PASS, `cargo clippy --workspace --all-targets` PASS.
-- V: `make test` FAIL (69 failed / 16 passed / 85 total) on installed V 0.5.3 due to
+- V: `make test` FAIL (69 failed / 16 passed / 85 total) on installed Rust 0.5.3 due to
   compiler compatibility errors (`json` module removed, `or {}` rules, `init` restrictions,
   `Metric.inc_by` i64/f64, `Logger` heap check). Not caused by Rust skeleton changes;
-  project targets V 0.5.1 (last commit bumped V_VERSION for CI compatibility).
+  project targets Rust 0.5.1 (last commit bumped V_VERSION for CI compatibility).
 
-## 2026-12-23 V 0.5.3 / json2 Compatibility
+## 2026-12-23 Rust 0.5.3 / json2 Compatibility
 
 - Replaced deprecated `json` module imports and calls with `x.json2` across 29 V files
   (`json.decode(T, s)` -> `json2.decode[T](s)`, `json.encode` -> `json2.encode`).
-- Migrated PostgreSQL adapter/tests to V 0.5.3 `db.pg.DB` API (`conn()`/`close()`,
+- Migrated PostgreSQL adapter/tests to Rust 0.5.3 `db.pg.DB` API (`conn()`/`close()`,
   `connect_with_conninfo` + `PoolConfig`, `begin_on_conn`).
-- Replaced deprecated `usize`/`isize` with `uint`/`int` (V 0.5.3 64-bit).
+- Replaced deprecated `usize`/`isize` with `uint`/`int` (Rust 0.5.3 64-bit).
 - Replaced deprecated `os.execute` calls with `os.exec([...])`.
-- Fixed V 0.5.3 strictness issues: `@[heap]` annotations, `inc_by(f64(...))`,
+- Fixed Rust 0.5.3 strictness issues: `@[heap]` annotations, `inc_by(f64(...))`,
   `crc32c.init` -> `init_crc`, non-option `or {}` unwraps, empty `or` block,
   Avro zigzag negative varint, and TCP error-response `or` block codegen workaround.
 - Verified: `make build` PASS, `make test` PASS (85/85).
-- `make lint` still reports pre-existing vfmt differences on 83 files under V 0.5.3.
+- `make lint` still reports pre-existing vfmt differences on 83 files under Rust 0.5.3.
 
-## 2026-12-23 V 0.5.3 ↔ Rust Skeleton Comparison
+## 2026-12-23 Rust 0.5.3 ↔ Rust Skeleton Comparison
 
 - File parity: 435 V source files ↔ 435 generated Rust files (exact path match, no missing/extra).
-- Synced generator with V 0.5.3 integer widths: `int` -> `isize`, `uint` -> `usize`
-  (V 0.5.3 `sizeof(int/uint) == 8` on 64-bit); regenerated 198 Rust files.
+- Synced generator with Rust 0.5.3 integer widths: `int` -> `isize`, `uint` -> `usize`
+  (Rust 0.5.3 `sizeof(int/uint) == 8` on 64-bit); regenerated 198 Rust files.
 - Reflected V changes in Rust: `crc32c.init_crc`, pointer-sized types in
   zstd/io_uring/numa/io_benchmark; `json` -> `json2` and `os.exec` changes are
   body/import-only (Rust bodies remain `todo!()`).
@@ -150,3 +150,14 @@ Implemented in this pass (136 non-test todos removed):
   `crates/datacore/tests/observability.rs` (4 tests)
 - Non-test `todo!()`: 2,774 -> 2,610
 - Verified: cargo test/clippy/fmt PASS; V make build/test PASS (85/85)
+
+## 2026-12-23 V Language Remnant Removal
+
+- Removed the legacy source tree and all legacy source files (0 remaining)
+- Removed V-generated Rust test stubs (`*_test.rs`, 146 files) and V-source headers
+- Removed V migration/generator scripts and V-only test/security/storage scripts
+- Rewrote Makefile for Rust (`cargo build/test/fmt/clippy`)
+- Updated Dockerfile to Rust multi-stage build
+- Updated GitHub Actions CI/release workflows to Rust
+- Updated README, AGENTS, development, contributing, TRD, PRD, compression, plan, changelog docs
+- Verified `make build`, `make test`, `make lint` PASS

@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/cluster_metadata.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl S3ClusterMetadataAdapter {
     pub fn register_broker(

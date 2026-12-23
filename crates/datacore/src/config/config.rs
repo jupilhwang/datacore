@@ -1,5 +1,5 @@
 // Runtime configuration loading for the Rust broker.
-// Types are generated from src/config/config_types.v; this module implements
+// Types mirror the DataCore config schema; this module implements
 // defaults and TOML/CLI/env overrides.
 
 use crate::config::config_types::*;

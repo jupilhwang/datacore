@@ -1,5 +1,4 @@
-// @generated from src/infra/replication/manager_assignments.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl crate::infra::replication::Manager {
     pub fn assign_replicas(&mut self, topic: String, partition: i32) -> Result<(), String> {

@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/s3_record_codec.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub struct StoredRecord {
     pub offset: i64,

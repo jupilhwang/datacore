@@ -1,5 +1,4 @@
-// @generated from src/infra/performance/core/buffer_pool.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl Buffer {
     pub fn write(&mut self, data: Vec<u8>) -> isize {

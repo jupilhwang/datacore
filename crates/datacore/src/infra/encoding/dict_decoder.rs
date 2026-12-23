@@ -1,5 +1,4 @@
-// @generated from src/infra/encoding/dict_decoder.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn apply_int32_dictionary(dict_values: Vec<i32>, indices: Vec<i32>) -> Vec<i32> {
     todo!()

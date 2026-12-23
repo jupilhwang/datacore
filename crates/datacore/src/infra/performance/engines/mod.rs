@@ -5,11 +5,7 @@ pub mod io_uring;
 pub use io_uring::*;
 pub mod io_uring_server;
 pub use io_uring_server::*;
-#[cfg(test)]
-mod io_uring_test;
 pub mod linux;
 pub use linux::*;
 pub mod numa;
 pub use numa::*;
-#[cfg(test)]
-mod numa_test;

@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/iceberg_rest_types.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub struct IcebergDeleteFile {
     pub content_type: String,

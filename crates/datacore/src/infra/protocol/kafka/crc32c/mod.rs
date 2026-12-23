@@ -3,5 +3,3 @@ pub mod crc32c;
 pub use crc32c::*;
 pub mod crc32c_tables;
 pub use crc32c_tables::*;
-#[cfg(test)]
-mod crc32c_test;

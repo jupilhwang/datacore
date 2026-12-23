@@ -1,5 +1,4 @@
-// @generated from src/service/cluster/broker_registry_heartbeat.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl crate::service::cluster::BrokerRegistry {
     pub fn send_heartbeat(&mut self, load: crate::domain::BrokerLoad) -> Result<(), String> {

@@ -1,5 +1,4 @@
-// @generated from src/service/cluster/broker_registry.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl BrokerRegistry {
     pub fn set_metrics_provider(&mut self, provider: MetricsProvider) {

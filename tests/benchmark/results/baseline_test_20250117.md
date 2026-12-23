@@ -74,4 +74,4 @@ The DataCore broker demonstrates excellent performance characteristics:
 - Producer throughput exceeds 138K msg/sec at scale
 - Latency percentiles remain consistent under load
 - Successfully processed 100K messages without errors
-- Memory-efficient operation with V language runtime
+- Memory-efficient operation with Rust runtime

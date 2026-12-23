@@ -2,8 +2,6 @@
 pub mod acl;
 pub use acl::*;
 pub mod broker_client;
-#[cfg(test)]
-mod cli_commands_test;
 pub mod cluster;
 pub use cluster::*;
 pub mod cmd;

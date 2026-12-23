@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/postgres/adapter_topic.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl crate::infra::storage::plugins::postgres::PostgresStorageAdapter {
     pub fn inc_topic_create(&mut self) {

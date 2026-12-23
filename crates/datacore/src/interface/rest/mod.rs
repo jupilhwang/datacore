@@ -3,8 +3,6 @@ pub mod health_handler;
 pub use health_handler::*;
 pub mod iceberg_catalog_api;
 pub use iceberg_catalog_api::*;
-#[cfg(test)]
-mod iceberg_catalog_api_test;
 pub mod iceberg_rest_types;
 pub use iceberg_rest_types::*;
 pub mod message_handler;
@@ -13,11 +11,7 @@ pub mod metrics_handler;
 pub use metrics_handler::*;
 pub mod schema_api;
 pub use schema_api::*;
-#[cfg(test)]
-mod schema_api_test;
 pub mod server;
 pub use server::*;
-#[cfg(test)]
-mod server_dip_test;
 pub mod topic_handler;
 pub use topic_handler::*;

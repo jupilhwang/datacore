@@ -1,5 +1,4 @@
-// @generated from src/infra/protocol/kafka/handler_metadata.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl MetadataResponse {
     pub fn encode(&self, version: i16) -> Vec<u8> {

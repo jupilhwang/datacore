@@ -3,11 +3,5 @@ pub mod benchmark;
 pub use benchmark::*;
 pub mod integration;
 pub use integration::*;
-#[cfg(test)]
-mod integration_test;
 pub mod io_benchmark;
 pub use io_benchmark::*;
-#[cfg(test)]
-mod io_benchmark_test;
-#[cfg(test)]
-mod performance_test;

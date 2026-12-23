@@ -1,5 +1,4 @@
-// @generated from src/service/schema/avro_encoder.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl AvroEncoder {
     pub fn format(&mut self) -> crate::service::schema::Format {

@@ -1,5 +1,4 @@
-// @generated from src/config/config_types.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub const default_max_request_size: i64 = 104857600;
 

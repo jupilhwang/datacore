@@ -1,5 +1,4 @@
-// @generated from src/service/group/share_coordinator.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl ShareGroupCoordinator {
     pub fn get_or_create_group(&mut self, group_id: String) -> Box<crate::domain::ShareGroup> {

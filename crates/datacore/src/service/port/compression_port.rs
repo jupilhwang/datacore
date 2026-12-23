@@ -1,5 +1,4 @@
-// @generated from src/service/port/compression_port.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub const compression_none: i64 = 0;
 

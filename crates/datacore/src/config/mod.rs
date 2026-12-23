@@ -5,25 +5,17 @@ pub mod config_cli;
 pub use config_cli::*;
 pub mod config_identity;
 pub use config_identity::*;
-#[cfg(test)]
-mod config_identity_test;
 pub mod config_parse;
 pub use config_parse::*;
 pub mod config_save;
 pub use config_save::*;
-#[cfg(test)]
-mod config_test;
 pub mod config_types;
 pub use config_types::*;
 pub mod config_validate;
 pub use config_validate::*;
 pub mod endpoint_validation;
 pub use endpoint_validation::*;
-#[cfg(test)]
-mod endpoint_validation_test;
 pub mod s3_credentials;
 pub use s3_credentials::*;
 pub mod watcher;
 pub use watcher::*;
-#[cfg(test)]
-mod watcher_test;

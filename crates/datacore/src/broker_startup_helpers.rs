@@ -1,5 +1,4 @@
-// @generated from src/broker_startup_helpers.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn init_broker_logging(
     conf: crate::config::Config,

@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/partition_index.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl LogSegment {
     pub fn find_byte_range(&self, target_offset: i64, max_bytes: isize) -> (i64, i64) {

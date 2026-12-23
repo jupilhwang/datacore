@@ -1,5 +1,4 @@
-// @generated from src/service/port/iceberg_catalog_port.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub trait IcebergCatalog {
     fn create_table(

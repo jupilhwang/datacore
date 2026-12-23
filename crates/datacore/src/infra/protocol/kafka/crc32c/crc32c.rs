@@ -1,5 +1,4 @@
-// @generated from src/infra/protocol/kafka/crc32c/crc32c.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub const crc32c_table: &'static [i64] = &[
     0, 4067132163, 3778769143, 324072436, 3348797215, 904991772, 648144872, 3570033899, 2329499855,

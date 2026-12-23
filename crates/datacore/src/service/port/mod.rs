@@ -9,12 +9,8 @@ pub mod cluster_port_adapter;
 pub use cluster_port_adapter::*;
 pub mod compression_port;
 pub use compression_port::*;
-#[cfg(test)]
-mod compression_port_test;
 pub mod glob_match;
 pub use glob_match::*;
-#[cfg(test)]
-mod glob_match_test;
 pub mod iceberg_catalog_port;
 pub use iceberg_catalog_port::*;
 pub mod log_field;
@@ -25,8 +21,6 @@ pub mod metrics_port;
 pub use metrics_port::*;
 pub mod object_store_port;
 pub use object_store_port::*;
-#[cfg(test)]
-mod object_store_port_test;
 pub mod offset_port;
 pub use offset_port::*;
 pub mod partition_assigner_port;
@@ -37,8 +31,6 @@ pub mod replication_port;
 pub use replication_port::*;
 pub mod schema_encoder_port;
 pub use schema_encoder_port::*;
-#[cfg(test)]
-mod schema_encoder_port_test;
 pub mod schema_port;
 pub use schema_port::*;
 pub mod share_group_port;

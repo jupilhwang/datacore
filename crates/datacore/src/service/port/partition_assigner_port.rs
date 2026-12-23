@@ -1,5 +1,4 @@
-// @generated from src/service/port/partition_assigner_port.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub trait PartitionAssignerPort {
     fn get_partition_leader(&mut self, topic_name: String, partition: i32) -> Result<i32, String>

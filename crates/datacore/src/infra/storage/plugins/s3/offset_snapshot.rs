@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/offset_snapshot.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub const offset_snapshot_magic: i64 = 56321;
 

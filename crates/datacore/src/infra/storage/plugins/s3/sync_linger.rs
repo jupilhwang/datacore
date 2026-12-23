@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/sync_linger.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn add_to_sync_linger_buffer(

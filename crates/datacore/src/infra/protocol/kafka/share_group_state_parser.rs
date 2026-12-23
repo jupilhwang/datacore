@@ -1,5 +1,4 @@
-// @generated from src/infra/protocol/kafka/share_group_state_parser.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn parse_initialize_share_group_state_request(
     reader: crate::infra::protocol::kafka::BinaryReader,

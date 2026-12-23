@@ -1,6 +1,3 @@
-# DataCore CI/CD Pipeline
-# Runs on every push and pull request
-
 name: CI
 
 on:
@@ -9,26 +6,19 @@ on:
   pull_request:
     branches: [main]
 
-env:
-  V_VERSION: "0.5.1"
-
 jobs:
   lint:
     name: Lint & Format Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Setup V
-        uses: vlang/setup-v@v1.4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          version: ${{ env.V_VERSION }}
-      
+          components: rustfmt, clippy
       - name: Check formatting
-        run: v fmt -verify src/
-      
-      - name: Run vet
-        run: v vet src/
+        run: cargo fmt --all -- --check
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets
 
   test:
     name: Unit Tests
@@ -36,20 +26,9 @@ jobs:
     needs: lint
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Setup V
-        uses: vlang/setup-v@v1.4
-        with:
-          version: ${{ env.V_VERSION }}
-      
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libssl-dev libsnappy-dev liblz4-dev libzstd-dev libpq-dev libnuma-dev liburing-dev zlib1g-dev
-
-      - name: Run unit tests
-        run: |
-          v -enable-globals test src/
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run tests
+        run: cargo test --workspace
 
   build:
     name: Build (${{ matrix.os }})
@@ -59,45 +38,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - os: ubuntu-latest
+            asset_name: datacore-linux-amd64
           - os: macos-latest
-            target: darwin-amd64
-            artifact_name: datacore
             asset_name: datacore-darwin-amd64
           - os: macos-14
-            target: darwin-arm64
-            artifact_name: datacore
             asset_name: datacore-darwin-arm64
-    
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Setup V
-        uses: vlang/setup-v@v1.4
-        with:
-          version: ${{ env.V_VERSION }}
-      
-      - name: Install dependencies (macOS)
-        run: |
-          brew install openssl snappy lz4 zstd postgresql
-
+      - uses: dtolnay/rust-toolchain@stable
       - name: Build
+        run: cargo build --release --workspace
+      - name: Prepare artifact
         run: |
-          cd src
-          if [ "${{ runner.os }}" == "macOS" ]; then
-            v -prod -enable-globals -d use_openssl -o ../bin/${{ matrix.artifact_name }} .
-          else
-            v -prod -enable-globals -d use_openssl -cflags -static -o ../bin/${{ matrix.artifact_name }} .
-          fi
-
-      - name: Create archive
-        run: |
-          cd bin
-          if [ "${{ runner.os }}" == "Windows" ]; then
-            7z a ../${{ matrix.asset_name }}.zip ${{ matrix.artifact_name }}
-          else
-            tar -czvf ../${{ matrix.asset_name }}.tar.gz ${{ matrix.artifact_name }}
-          fi
-      
+          mkdir -p dist
+          cp target/release/datacore dist/datacore
+          tar -C dist -czvf ${{ matrix.asset_name }}.tar.gz datacore
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

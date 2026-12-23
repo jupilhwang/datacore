@@ -1,5 +1,4 @@
-// @generated from src/service/port/logger_port.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl NoopLogger {
     pub fn debug(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {

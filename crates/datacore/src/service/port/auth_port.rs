@@ -1,5 +1,4 @@
-// @generated from src/service/port/auth_port.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub trait UserStore {
     fn get_user(&mut self, username: String) -> Result<crate::domain::User, String>

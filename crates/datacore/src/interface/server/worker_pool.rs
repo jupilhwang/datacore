@@ -1,5 +1,4 @@
-// @generated from src/interface/server/worker_pool.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl WorkerPool {
     pub fn acquire(&mut self) -> bool {

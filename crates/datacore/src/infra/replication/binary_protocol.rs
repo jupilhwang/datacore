@@ -1,5 +1,4 @@
-// @generated from src/infra/replication/binary_protocol.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl BinaryProtocol {
     pub fn encode(&self, msg: crate::domain::ReplicationMessage) -> Result<Vec<u8>, String> {

@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/adapter.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl S3Metrics {
     pub fn reset(&mut self) {

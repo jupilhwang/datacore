@@ -1,5 +1,4 @@
-// @generated from src/infra/encoding/rle_decoder.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn decode_rle_definition_levels(
     data: Vec<u8>,

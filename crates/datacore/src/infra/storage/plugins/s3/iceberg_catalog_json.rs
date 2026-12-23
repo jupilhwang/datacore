@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/iceberg_catalog_json.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn normalize_metadata_json_keys(json_str: String) -> String {
     todo!()

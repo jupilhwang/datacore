@@ -1,5 +1,4 @@
-// @generated from src/service/schema/registry.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl SchemaRegistry {
     pub fn load_from_storage(&mut self) -> Result<(), String> {

@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/adapter_topic_id_index.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn topic_id_index_key(&self) -> String {

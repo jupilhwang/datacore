@@ -1,5 +1,4 @@
-// @generated from src/domain/partition.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub struct Partition {
     pub topic: String,

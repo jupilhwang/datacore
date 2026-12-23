@@ -1,5 +1,4 @@
-// @generated from src/service/auth/oauthbearer.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl OAuthBearerAuthenticator {
     pub fn mechanism(&self) -> crate::domain::SaslMechanism {

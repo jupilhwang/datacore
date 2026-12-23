@@ -154,3 +154,149 @@ fn test_protocol_metrics() {
     let summary = m.get_summary();
     assert!(summary.contains("Total Errors: 0"));
 }
+
+#[test]
+fn test_atomic_metrics() {
+    let mut c = new_sharded_counter();
+    c.inc();
+    c.inc_by(5);
+    c.dec();
+    assert_eq!(c.get(), 5);
+    c.set(100);
+    assert_eq!(c.get(), 100);
+    c.reset();
+    assert_eq!(c.get(), 0);
+    let mut m = new_sharded_metrics();
+    m.record_append(2, 100, 5000);
+    m.record_fetch(3, 200, 10000);
+    m.record_topic_create();
+    m.record_topic_delete();
+    m.record_topic_lookup();
+    m.record_offset_commit(2);
+    m.record_offset_fetch(1);
+    m.record_group_save();
+    m.record_group_load();
+    m.record_group_delete();
+    m.record_error();
+    m.record_delete_records();
+    let s = m.get_summary();
+    assert_eq!(s.append_count, 1);
+    assert_eq!(s.append_record_count, 2);
+    assert_eq!(s.fetch_bytes, 200);
+    assert_eq!(s.get_append_latency_avg_ms(), 5.0);
+    assert!(s.to_string().contains("[ShardedMetrics]"));
+    m.reset();
+    assert_eq!(m.get_summary().append_count, 0);
+}
+
+#[test]
+fn test_metrics_helpers() {
+    let mut m = new_datacore_metrics();
+    m.record_produce("t".to_string(), 100, 2, true, 1.5);
+    m.record_fetch("t".to_string(), 50, 1, false, 2.5);
+    m.record_connection_open();
+    m.record_connection_close();
+    m.record_connection_rejected();
+    m.record_auth_success();
+    m.record_auth_failure();
+    m.record_group_state("consumer".to_string(), "stable".to_string(), 1);
+    m.record_group_state("classic".to_string(), "stable".to_string(), 1);
+    m.record_offset_commit();
+    m.record_storage_append(10, 0.1);
+    m.record_storage_fetch(20, 0.2);
+    m.record_request_timing(1.0, 2.0, 3.0, 4.0);
+    m.update_gauges(1, 2, 3, 4);
+    m.record_share_group_acquire(1);
+    m.record_share_group_ack(1);
+    m.record_share_group_release(1);
+    m.record_share_group_reject(1);
+    m.update_share_group_sessions(2);
+    m.record_grpc_request(true, 0.01);
+    m.update_grpc_connections(3);
+    m.update_partition_metrics(100, 5, 2);
+    m.update_consumer_group_metrics(4, 10);
+    assert_eq!(m.messages_produced_total.get_value(), 2.0);
+    let _ = new_broker_topic_metrics();
+    let _ = new_request_metrics();
+    let _ = new_socket_server_metrics();
+    let _ = new_group_coordinator_metrics();
+    let _ = new_log_metrics();
+    let _ = new_auth_metrics();
+    let _ = new_storage_metrics();
+    let _ = new_schema_registry_metrics();
+    let _ = new_share_group_metrics();
+    let _ = new_grpc_gateway_metrics();
+    let _ = new_partition_detail_metrics();
+    let _ = new_consumer_group_detail_metrics();
+}
+
+#[test]
+fn test_tracing_and_otlp() {
+    let mut tracer = new_default_tracer();
+    let mut span = tracer.start_span(
+        "op".to_string(),
+        vec![
+            with_kind(SpanKind::server),
+            with_attributes(vec![attr_string("k".to_string(), "v".to_string())]),
+        ],
+    );
+    assert!(span.context.is_valid());
+    span.set_attribute(attr_int("n".to_string(), 3));
+    span.set_attribute(attr_bool("b".to_string(), true));
+    span.set_attribute(attr_float("f".to_string(), 1.5));
+    span.add_event("ev".to_string(), vec![]);
+    span.set_status(SpanStatus::ok, String::new());
+    span.end();
+    assert!(span.ended);
+    assert!(span.duration() >= 0);
+    assert_eq!(span.attributes.len(), 4);
+    let mut headers = HashMap::new();
+    inject_context(span.context.clone(), &mut headers);
+    let extracted = extract_context(headers);
+    assert_eq!(extracted.trace_id, span.context.trace_id);
+    assert!(extracted.is_sampled());
+    assert_eq!(format_span_value(SpanValue::String("x".to_string())), "x");
+    let json = export_span_json(span, new_default_tracer());
+    assert!(json.contains("\"name\":\"op\""));
+
+    let cfg = OTLPConfig {
+        endpoint: "http://127.0.0.1:1".to_string(),
+        batch_size: 1,
+        ..Default::default()
+    };
+    let mut exp = new_otlp_exporter(cfg);
+    exp.add_log(LogEntry {
+        timestamp: 1,
+        level: LogLevel::info,
+        message: "m".to_string(),
+        logger_name: "l".to_string(),
+        fields: vec![field_string("a".to_string(), "b".to_string())],
+        context: LogContext::default(),
+    });
+    let payload = exp.build_logs_payload(vec![LogEntry {
+        timestamp: 1,
+        level: LogLevel::info,
+        message: "m".to_string(),
+        logger_name: "l".to_string(),
+        fields: vec![],
+        context: LogContext::default(),
+    }]);
+    assert!(payload.contains("service.version"));
+    assert!(!now_unix_nano().is_empty());
+    let _ = get_otlp_exporter();
+    shutdown_otlp_exporter();
+}
+
+#[test]
+fn test_provider_and_metrics_server() {
+    let mut p = new_telemetry_provider_default();
+    p.init();
+    p.start_metrics_export();
+    p.metrics_export_loop();
+    p.shutdown();
+    let server = new_metrics_server("127.0.0.1".to_string(), 0);
+    assert!(server.health_response().contains("healthy"));
+    assert!(server.ready_response().contains("ready"));
+    assert!(server.not_found_response().contains("404"));
+    let _ = server.metrics_response();
+}

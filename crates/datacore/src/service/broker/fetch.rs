@@ -1,5 +1,4 @@
-// @generated from src/service/broker/fetch.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl FetchUseCase {
     pub fn execute(&mut self, req: FetchRequest) -> FetchResponse {

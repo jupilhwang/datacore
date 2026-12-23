@@ -1,5 +1,4 @@
-// @generated from src/interface/rest/iceberg_catalog_api.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl IcebergCatalogAPI {
     pub fn handle_request(

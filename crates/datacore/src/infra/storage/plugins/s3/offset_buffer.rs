@@ -1,5 +1,4 @@
-// @generated from src/infra/storage/plugins/s3/offset_buffer.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn buffer_offset(

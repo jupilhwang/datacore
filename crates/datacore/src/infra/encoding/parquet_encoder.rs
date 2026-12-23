@@ -1,5 +1,4 @@
-// @generated from src/infra/encoding/parquet_encoder.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl ParquetEncoder {
     pub fn add_record(

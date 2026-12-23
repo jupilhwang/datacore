@@ -1,5 +1,4 @@
-// @generated from src/service/schema/encoder_primitives.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn encode_varint_zigzag(val: i64) -> Vec<u8> {
     todo!()

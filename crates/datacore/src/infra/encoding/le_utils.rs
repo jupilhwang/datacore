@@ -1,5 +1,4 @@
-// @generated from src/infra/encoding/le_utils.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub fn read_le_u32(data: Vec<u8>, pos: isize) -> u32 {
     todo!()

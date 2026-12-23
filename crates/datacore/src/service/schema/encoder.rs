@@ -1,5 +1,4 @@
-// @generated from src/service/schema/encoder.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 pub enum Format {
     avro,

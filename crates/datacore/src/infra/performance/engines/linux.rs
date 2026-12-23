@@ -1,5 +1,4 @@
-// @generated from src/infra/performance/engines/linux.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// DataCore Rust implementation.
 
 impl LinuxPerformanceEngine {
     pub fn name(&self) -> String {
