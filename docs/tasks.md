@@ -209,3 +209,11 @@ Implemented in this pass (136 non-test todos removed):
 - Implemented `service/cluster` completely (0 todos): broker registry, queries/heartbeat, controller election, task runner, partition assigner, cluster port adapter
 - Added `crates/datacore/tests/services.rs` (6 tests)
 - Non-test `todo!()`: 2,096 -> 1,934
+
+## 2026-12-23 Kafka Codec and Record Batch
+
+- Implemented `infra/protocol/kafka/codec.rs` and `record_batch.rs` (0 todos)
+  - BinaryReader/BinaryWriter primitives, varint/compact/flexible encodings, ByteView
+  - Record batch v2 encode/parse with CRC32C validation, legacy message set parsing
+- Added `crates/datacore/tests/kafka_codec.rs` (4 tests)
+- Non-test `todo!()`: 1,934 -> 1,862
