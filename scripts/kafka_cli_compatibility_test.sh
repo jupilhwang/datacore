@@ -3,7 +3,7 @@
 # Kafka CLI Compatibility Test Script
 # 표준 Kafka CLI 도구로 DataCore 호환성 테스트
 
-set -e
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -84,12 +84,57 @@ fi
 kafka_tool() {
     local tool="$1"
     if [ -x "$KAFKA_BIN/${tool}.sh" ]; then
-        echo "$KAFKA_BIN/${tool}.sh"
-    elif [ -x "$KAFKA_BIN/${tool}" ]; then
-        echo "$KAFKA_BIN/${tool}"
-    else
-        command -v "${tool}" || command -v "${tool}.sh" || echo "$KAFKA_BIN/${tool}"
+        printf '%s\n' "$KAFKA_BIN/${tool}.sh"
+        return 0
     fi
+    if [ -x "$KAFKA_BIN/${tool}" ]; then
+        printf '%s\n' "$KAFKA_BIN/${tool}"
+        return 0
+    fi
+    if command -v "${tool}" >/dev/null 2>&1; then
+        command -v "${tool}"
+        return 0
+    fi
+    if command -v "${tool}.sh" >/dev/null 2>&1; then
+        command -v "${tool}.sh"
+        return 0
+    fi
+    return 1
+}
+
+require_kafka_tool() {
+    local tool="$1"
+    local resolved
+    if ! resolved=$(kafka_tool "$tool"); then
+        log_error "Kafka CLI tool not found: $tool (KAFKA_HOME=$KAFKA_HOME)"
+        exit 1
+    fi
+    printf '%s\n' "$resolved"
+}
+
+KAFKA_TOPICS=$(require_kafka_tool kafka-topics)
+KAFKA_PRODUCER=$(require_kafka_tool kafka-console-producer)
+KAFKA_CONSUMER=$(require_kafka_tool kafka-console-consumer)
+KAFKA_GROUPS=$(require_kafka_tool kafka-consumer-groups)
+
+PASSED_TESTS=0
+FAILED_TESTS=0
+SKIPPED_TESTS=0
+TOTAL_TESTS=7
+
+pass_test() {
+    PASSED_TESTS=$((PASSED_TESTS + 1))
+    log_success "✓ $1"
+}
+
+fail_test() {
+    FAILED_TESTS=$((FAILED_TESTS + 1))
+    log_error "✗ $1"
+}
+
+skip_test() {
+    SKIPPED_TESTS=$((SKIPPED_TESTS + 1))
+    log_info "$1"
 }
 
 log_success "Found Kafka CLI tools at $KAFKA_BIN"
@@ -98,127 +143,150 @@ echo ""
 TEST_TOPIC="kafka-cli-test-topic"
 TEST_MESSAGES=100
 
-# 테스트 1: kafka-topics.sh - 토픽 생성
-log_info "Test 1: Creating topic with kafka-topics.sh..."
-if "$(kafka_tool kafka-topics)" --create \
+# 테스트 1: kafka-topics - 토픽 생성
+log_info "Test 1: Creating topic with kafka-topics..."
+"$KAFKA_TOPICS" --create \
     --bootstrap-server localhost:9092 \
     --topic "$TEST_TOPIC" \
     --partitions 3 \
-    --replication-factor 1 2>&1 | tee "$RESULTS_DIR/test1_create_topic.log"; then
-    log_success "✓ Topic creation test passed"
+    --replication-factor 1 2>&1 | tee "$RESULTS_DIR/test1_create_topic.log"
+status1=("${PIPESTATUS[@]}")
+if [ "${status1[0]}" -eq 0 ]; then
+    pass_test "Topic creation test passed"
 else
-    log_error "✗ Topic creation test failed"
+    fail_test "Topic creation test failed"
 fi
 echo ""
 
-# 테스트 2: kafka-topics.sh - 토픽 조회
-log_info "Test 2: Listing topics with kafka-topics.sh..."
-if "$(kafka_tool kafka-topics)" --list \
-    --bootstrap-server localhost:9092 2>&1 | tee "$RESULTS_DIR/test2_list_topics.log" | grep -q "$TEST_TOPIC"; then
-    log_success "✓ Topic listing test passed"
+# 테스트 2: kafka-topics - 토픽 조회
+log_info "Test 2: Listing topics with kafka-topics..."
+"$KAFKA_TOPICS" --list \
+    --bootstrap-server localhost:9092 2>&1 | tee "$RESULTS_DIR/test2_list_topics.log" | grep -q "$TEST_TOPIC"
+status2=("${PIPESTATUS[@]}")
+if [ "${status2[0]}" -eq 0 ] && [ "${status2[2]}" -eq 0 ]; then
+    pass_test "Topic listing test passed"
 else
-    log_error "✗ Topic listing test failed"
+    fail_test "Topic listing test failed"
 fi
 echo ""
 
-# 테스트 3: kafka-console-producer.sh - 메시지 전송
-log_info "Test 3: Producing messages with kafka-console-producer.sh..."
+# 테스트 3: kafka-console-producer - 메시지 전송
+log_info "Test 3: Producing messages with kafka-console-producer..."
 {
     for i in $(seq 1 $TEST_MESSAGES); do
         echo "test-message-$i"
     done
-} | "$(kafka_tool kafka-console-producer)" \
+} | "$KAFKA_PRODUCER" \
     --bootstrap-server localhost:9092 \
     --topic "$TEST_TOPIC" 2>&1 | tee "$RESULTS_DIR/test3_produce.log"
-
-if [ ${PIPESTATUS[1]} -eq 0 ]; then
-    log_success "✓ Message production test passed ($TEST_MESSAGES messages)"
+status3=("${PIPESTATUS[@]}")
+if [ "${status3[1]}" -eq 0 ]; then
+    pass_test "Message production test passed ($TEST_MESSAGES messages)"
 else
-    log_error "✗ Message production test failed"
+    fail_test "Message production test failed"
 fi
 echo ""
 
-# 테스트 4: kafka-console-consumer.sh - 메시지 소비
-log_info "Test 4: Consuming messages with kafka-console-consumer.sh..."
-timeout 10 "$(kafka_tool kafka-console-consumer)" \
+# 테스트 4: kafka-console-consumer - 메시지 소비
+log_info "Test 4: Consuming messages with kafka-console-consumer..."
+timeout 10 "$KAFKA_CONSUMER" \
     --bootstrap-server localhost:9092 \
     --topic "$TEST_TOPIC" \
     --from-beginning \
     --max-messages $TEST_MESSAGES 2>&1 | tee "$RESULTS_DIR/test4_consume.log"
-
+status4=("${PIPESTATUS[@]}")
 consumed_count=$(grep -c "test-message" "$RESULTS_DIR/test4_consume.log" || true)
+consumed_count=${consumed_count:-0}
 if [ "$consumed_count" -ge "$TEST_MESSAGES" ]; then
-    log_success "✓ Message consumption test passed ($consumed_count/$TEST_MESSAGES messages)"
+    pass_test "Message consumption test passed ($consumed_count/$TEST_MESSAGES messages)"
 else
-    log_error "✗ Message consumption test failed ($consumed_count/$TEST_MESSAGES messages)"
+    fail_test "Message consumption test failed ($consumed_count/$TEST_MESSAGES messages, exit=${status4[0]})"
 fi
 echo ""
 
-# 테스트 5: kafka-consumer-groups.sh - Consumer Group 조회
-log_info "Test 5: Listing consumer groups with kafka-consumer-groups.sh..."
-if "$(kafka_tool kafka-consumer-groups)" --list \
-    --bootstrap-server localhost:9092 2>&1 | tee "$RESULTS_DIR/test5_groups.log"; then
-    log_success "✓ Consumer group listing test passed"
+# 테스트 5: kafka-consumer-groups - Consumer Group 조회
+log_info "Test 5: Listing consumer groups with kafka-consumer-groups..."
+"$KAFKA_GROUPS" --list \
+    --bootstrap-server localhost:9092 2>&1 | tee "$RESULTS_DIR/test5_groups.log"
+status5=("${PIPESTATUS[@]}")
+if [ "${status5[0]}" -eq 0 ]; then
+    pass_test "Consumer group listing test passed"
 else
-    log_error "✗ Consumer group listing test failed"
+    fail_test "Consumer group listing test failed"
 fi
 echo ""
 
 # 테스트 6: kcat (kafkacat) - 호환성 테스트
 if command -v kcat &> /dev/null; then
     log_info "Test 6: Testing with kcat..."
-    
+    kcat_ok=1
+
     # kcat으로 메타데이터 조회
-    if kcat -b localhost:9092 -L 2>&1 | tee "$RESULTS_DIR/test6_kcat_metadata.log" | grep -q "topic"; then
-        log_success "✓ kcat metadata test passed"
-    else
-        log_error "✗ kcat metadata test failed"
+    kcat -b localhost:9092 -L 2>&1 | tee "$RESULTS_DIR/test6_kcat_metadata.log" | grep -q "topic"
+    kstatus=("${PIPESTATUS[@]}")
+    if [ "${kstatus[0]}" -ne 0 ] || [ "${kstatus[2]}" -ne 0 ]; then
+        kcat_ok=0
     fi
-    
+
     # kcat으로 메시지 전송
     echo "kcat-test-message" | kcat -b localhost:9092 -t "$TEST_TOPIC" -P 2>&1 | tee "$RESULTS_DIR/test6_kcat_produce.log"
-    
+    kstatus=("${PIPESTATUS[@]}")
+    if [ "${kstatus[1]}" -ne 0 ]; then
+        kcat_ok=0
+    fi
+
     # kcat으로 메시지 소비
     kcat -b localhost:9092 -t "$TEST_TOPIC" -C -c 1 -o -1 2>&1 | tee "$RESULTS_DIR/test6_kcat_consume.log"
-    
-    log_success "✓ kcat compatibility test passed"
+    kstatus=("${PIPESTATUS[@]}")
+    if [ "${kstatus[0]}" -ne 0 ]; then
+        kcat_ok=0
+    fi
+
+    if [ "$kcat_ok" -eq 1 ]; then
+        pass_test "kcat compatibility test passed"
+    else
+        fail_test "kcat compatibility test failed"
+    fi
 else
-    log_info "Test 6: kcat not installed, skipping"
+    skip_test "Test 6: kcat not installed, skipping"
 fi
 echo ""
 
 # 압축 테스트
 log_info "Test 7: Testing compression with kafka-console-producer..."
+compression_failed=0
 for compression in "snappy" "gzip" "lz4" "zstd"; do
     log_info "  Testing $compression compression..."
-    echo "compressed-message-$compression" | "$(kafka_tool kafka-console-producer)" \
+    echo "compressed-message-$compression" | "$KAFKA_PRODUCER" \
         --bootstrap-server localhost:9092 \
         --topic "${TEST_TOPIC}-${compression}" \
         --compression-codec "$compression" 2>&1 | tee "$RESULTS_DIR/test7_${compression}.log"
-    
-    if [ ${PIPESTATUS[1]} -eq 0 ]; then
+    cstatus=("${PIPESTATUS[@]}")
+    if [ "${cstatus[1]}" -eq 0 ]; then
         log_success "  ✓ $compression compression test passed"
     else
         log_error "  ✗ $compression compression test failed"
+        compression_failed=$((compression_failed + 1))
     fi
 done
+if [ "$compression_failed" -eq 0 ]; then
+    pass_test "Compression test passed"
+else
+    fail_test "Compression test failed ($compression_failed/4 codecs failed)"
+fi
 echo ""
 
 # 최종 리포트
 log_info "=== Test Summary ==="
-total_tests=7
-passed_tests=0
-
-[ -f "$RESULTS_DIR/test1_create_topic.log" ] && ((passed_tests++))
-[ -f "$RESULTS_DIR/test2_list_topics.log" ] && ((passed_tests++))
-[ -f "$RESULTS_DIR/test3_produce.log" ] && ((passed_tests++))
-[ "$consumed_count" -ge "$TEST_MESSAGES" ] && ((passed_tests++))
-[ -f "$RESULTS_DIR/test5_groups.log" ] && ((passed_tests++))
-command -v kcat &> /dev/null && [ -f "$RESULTS_DIR/test6_kcat_metadata.log" ] && ((passed_tests++))
-[ -f "$RESULTS_DIR/test7_snappy.log" ] && ((passed_tests++))
-
 echo ""
-echo -e "${GREEN}Passed: $passed_tests / $total_tests tests${NC}"
+echo -e "Passed: $PASSED_TESTS, Failed: $FAILED_TESTS, Skipped: $SKIPPED_TESTS (Total: $TOTAL_TESTS)"
 echo ""
-log_success "Kafka CLI compatibility test completed!"
-log_info "Detailed logs saved in: $RESULTS_DIR"
+if [ "$FAILED_TESTS" -eq 0 ]; then
+    log_success "Kafka CLI compatibility test completed!"
+    log_info "Detailed logs saved in: $RESULTS_DIR"
+    exit 0
+else
+    log_error "Kafka CLI compatibility test completed with failures"
+    log_info "Detailed logs saved in: $RESULTS_DIR"
+    exit 1
+fi

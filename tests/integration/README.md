@@ -212,9 +212,10 @@ python3 -c "import grpc_client"
 ### Kafka CLI not found
 
 ```bash
-# PATH 확인
-which kafka-topics.sh
+# PATH 확인 (Kafka 4.x는 .sh 접미사 없는 실행 파일을 제공)
 which kafka-topics
+# 레거시 Kafka(<4.x)에서는 .sh 파일을 사용합니다
+which kafka-topics.sh
 
 # Kafka 설치 경로를 PATH에 추가
 export PATH=$PATH:/path/to/kafka/bin
@@ -233,10 +234,12 @@ which kafka-avro-console-producer
 
 ### Kafka CLI 예제
 
+> Kafka 4.x는 `.sh` 접미사 없는 도구 이름을 사용합니다. 레거시 Kafka(<4.x)에서는 아래 명령의 `kafka-topics` 대신 `kafka-topics.sh`처럼 `.sh`를 붙여 실행하세요.
+
 #### 토픽 생성
 
 ```bash
-kafka-topics.sh --bootstrap-server localhost:9092 \
+kafka-topics --bootstrap-server localhost:9092 \
     --create \
     --topic my-topic \
     --partitions 3 \
@@ -246,7 +249,7 @@ kafka-topics.sh --bootstrap-server localhost:9092 \
 #### 메시지 전송
 
 ```bash
-echo "Hello DataCore" | kafka-console-producer.sh \
+echo "Hello DataCore" | kafka-console-producer \
     --bootstrap-server localhost:9092 \
     --topic my-topic
 ```
@@ -254,7 +257,7 @@ echo "Hello DataCore" | kafka-console-producer.sh \
 #### 메시지 수신
 
 ```bash
-kafka-console-consumer.sh \
+kafka-console-consumer \
     --bootstrap-server localhost:9092 \
     --topic my-topic \
     --from-beginning
