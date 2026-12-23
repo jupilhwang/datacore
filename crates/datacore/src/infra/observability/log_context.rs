@@ -1,5 +1,4 @@
-// @generated from src/infra/observability/log_context.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// Shared structured logging helper.
 
 pub fn log_with_context(
     prefix: String,
@@ -8,5 +7,14 @@ pub fn log_with_context(
     message: String,
     context: std::collections::HashMap<String, String>,
 ) {
-    todo!()
+    use crate::infra::observability::logger::get_named_logger;
+    let mut logger = get_named_logger(format!("{}.{}", prefix, component));
+    match level {
+        crate::infra::observability::LogLevel::trace
+        | crate::infra::observability::LogLevel::debug => logger.debug_map(message, context),
+        crate::infra::observability::LogLevel::info => logger.info_map(message, context),
+        crate::infra::observability::LogLevel::warn => logger.warn_map(message, context),
+        crate::infra::observability::LogLevel::error => logger.error_map(message, context),
+        crate::infra::observability::LogLevel::fatal => logger.fatal_map(message, context),
+    }
 }

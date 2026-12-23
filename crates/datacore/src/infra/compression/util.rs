@@ -1,10 +1,13 @@
-// @generated from src/infra/compression/util.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// Compression utility helpers (safe Rust equivalents of C interop helpers).
 
 pub fn cstring_to_string(cstr: u8) -> String {
-    todo!()
+    if cstr == 0 {
+        String::new()
+    } else {
+        (cstr as char).to_string()
+    }
 }
 
 pub fn isnulptr(ptr: u8) -> bool {
-    todo!()
+    ptr == 0
 }

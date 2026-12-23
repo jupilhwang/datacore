@@ -135,3 +135,18 @@ Implemented in this pass (136 non-test todos removed):
 - Remaining non-test `todo!()`: 2,774
 - Verified: `cargo test --workspace` PASS (5 broker + 7 common/domain tests),
   `cargo clippy --workspace --all-targets` PASS, `cargo fmt --check` PASS
+
+## 2026-12-23 Sequential Implementation (Priority 2)
+
+- Implemented compression module (0 non-test todos):
+  - gzip (flate2, Kafka 4-byte prefix), snappy (raw + xerial/PPY framing),
+    lz4 (frame format + xxh32 header checksum), zstd (zstd crate),
+    noop, factory, service, metrics, util
+- Implemented observability core:
+  - logger (JSON/text formatting, context, global logger, OTLP payload builders)
+  - metrics registry/metric/histogram/Prometheus export, protocol metrics,
+    log_with_context, logger adapter, port LogField constructors
+- Added `crates/datacore/tests/compression.rs` (6 tests) and
+  `crates/datacore/tests/observability.rs` (4 tests)
+- Non-test `todo!()`: 2,774 -> 2,610
+- Verified: cargo test/clippy/fmt PASS; V make build/test PASS (85/85)

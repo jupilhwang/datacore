@@ -2,6 +2,11 @@
 
 ## [Unreleased] -- 2026-12-23
 
+### Rust Compression & Observability Core
+- Implemented gzip/snappy/lz4/zstd/noop compression, factory, service, metrics
+- Implemented structured logger, metrics registry/Prometheus export, protocol metrics, logger adapter, log fields
+- Reduced non-test `todo!()` stubs to 2,610; added 10 compression/observability tests
+
 ### Rust Foundation Implementation
 - Implemented common utilities (binary utils, config utils, CRC32 IEEE/C, UUID v4)
 - Implemented domain models (errors, ACL, auth, consumer group, transaction, schema, cluster, share group, streaming, gRPC, replication metrics)

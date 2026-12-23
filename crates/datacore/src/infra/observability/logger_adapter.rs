@@ -1,21 +1,20 @@
-// @generated from src/infra/observability/logger_adapter.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// LoggerAdapter wraps observability.Logger for the port.LoggerPort interface.
 
 impl LoggerAdapter {
     pub fn debug(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
-        todo!()
+        self.logger.debug(msg, fields);
     }
     pub fn info(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
-        todo!()
+        self.logger.info(msg, fields);
     }
     pub fn warn(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
-        todo!()
+        self.logger.warn(msg, fields);
     }
     pub fn error(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
-        todo!()
+        self.logger.error(msg, fields);
     }
     pub fn trace(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
-        todo!()
+        self.logger.trace(msg, fields);
     }
 }
 
@@ -24,5 +23,5 @@ pub struct LoggerAdapter {
 }
 
 pub fn new_logger_adapter(logger: Box<crate::infra::observability::Logger>) -> Box<LoggerAdapter> {
-    todo!()
+    Box::new(LoggerAdapter { logger })
 }
