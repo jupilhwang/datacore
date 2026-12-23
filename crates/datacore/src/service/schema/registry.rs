@@ -355,3 +355,58 @@ pub fn compute_fingerprint(schema_str: String) -> String {
     let digest = Sha256::digest(schema_str.as_bytes());
     digest.iter().map(|b| format!("{:02x}", b)).collect()
 }
+
+impl crate::service::port::SchemaRegistryPort for SchemaRegistry {
+    fn get_schema_by_subject(&mut self, subject: String, version: isize) -> Result<Schema, String> {
+        SchemaRegistry::get_schema_by_subject(self, subject, version)
+    }
+}
+
+impl crate::service::port::SchemaRegistryRestPort for SchemaRegistry {
+    fn list_subjects(&mut self) -> Vec<String> {
+        SchemaRegistry::list_subjects(self)
+    }
+    fn list_versions(&mut self, subject: String) -> Result<Vec<isize>, String> {
+        SchemaRegistry::list_versions(self, subject)
+    }
+    fn delete_subject(&mut self, subject: String) -> Result<Vec<isize>, String> {
+        SchemaRegistry::delete_subject(self, subject)
+    }
+    fn register(
+        &mut self,
+        subject: String,
+        schema_str: String,
+        schema_type: SchemaType,
+    ) -> Result<isize, String> {
+        SchemaRegistry::register(self, subject, schema_str, schema_type)
+    }
+    fn get_schema_by_subject(&mut self, subject: String, version: isize) -> Result<Schema, String> {
+        SchemaRegistry::get_schema_by_subject(self, subject, version)
+    }
+    fn get_schema(&mut self, schema_id: isize) -> Result<Schema, String> {
+        SchemaRegistry::get_schema(self, schema_id)
+    }
+    fn delete_version(&mut self, subject: String, version: isize) -> Result<isize, String> {
+        SchemaRegistry::delete_version(self, subject, version)
+    }
+    fn get_global_config(&mut self) -> SubjectConfig {
+        SchemaRegistry::get_global_config(self)
+    }
+    fn set_global_config(&mut self, config: SubjectConfig) {
+        SchemaRegistry::set_global_config(self, config)
+    }
+    fn get_compatibility(&mut self, subject: String) -> CompatibilityLevel {
+        SchemaRegistry::get_compatibility(self, subject)
+    }
+    fn set_compatibility(&mut self, subject: String, level: CompatibilityLevel) {
+        SchemaRegistry::set_compatibility(self, subject, level)
+    }
+    fn test_compatibility(
+        &mut self,
+        subject: String,
+        schema_str: String,
+        schema_type: SchemaType,
+    ) -> Result<bool, String> {
+        SchemaRegistry::test_compatibility(self, subject, schema_str, schema_type)
+    }
+}

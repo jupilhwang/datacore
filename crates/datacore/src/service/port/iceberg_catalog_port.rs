@@ -25,17 +25,20 @@ pub trait IcebergCatalog {
     fn create_namespace(&mut self, namespace: Vec<String>) -> Result<(), String>;
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergTableIdentifier {
     pub namespace: Vec<String>,
     pub name: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergSchema {
     pub schema_id: isize,
     pub fields: Vec<IcebergField>,
     pub identifier_field_ids: Vec<isize>,
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergField {
     pub id: isize,
     pub name: String,
@@ -44,11 +47,13 @@ pub struct IcebergField {
     pub default_value: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergPartitionSpec {
     pub spec_id: isize,
     pub fields: Vec<IcebergPartitionField>,
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergPartitionField {
     pub source_id: isize,
     pub field_id: isize,
@@ -57,6 +62,7 @@ pub struct IcebergPartitionField {
     pub transform_args: Vec<String>,
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergSnapshot {
     pub snapshot_id: i64,
     pub timestamp_ms: i64,
@@ -65,6 +71,7 @@ pub struct IcebergSnapshot {
     pub summary: std::collections::HashMap<String, String>,
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergMetadata {
     pub format_version: isize,
     pub table_uuid: String,

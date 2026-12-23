@@ -217,3 +217,10 @@ Implemented in this pass (136 non-test todos removed):
   - Record batch v2 encode/parse with CRC32C validation, legacy message set parsing
 - Added `crates/datacore/tests/kafka_codec.rs` (4 tests)
 - Non-test `todo!()`: 1,934 -> 1,862
+
+## 2026-12-23 REST and gRPC Interfaces
+
+- Implemented `interface/rest` (0 todos): REST server/routing, health/metrics/topics, SSE/WebSocket routes, Schema Registry API, Iceberg REST catalog API and types
+- Implemented `interface/grpc` and `infra/protocol/grpc` (0 todos): gRPC server lifecycle, binary frame handler, request/response codecs
+- Added `crates/datacore/tests/rest_grpc.rs` (4 tests)
+- Non-test `todo!()`: 1,862 -> 1,738

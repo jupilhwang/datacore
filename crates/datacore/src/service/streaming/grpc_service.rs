@@ -733,3 +733,37 @@ impl GrpcConfigExt for crate::domain::GrpcConfig {
         100
     }
 }
+
+impl crate::service::port::GrpcServicePort for GrpcService {
+    fn register_connection(&mut self, conn: GrpcConnection) -> Result<String, String> {
+        GrpcService::register_connection(self, conn)
+    }
+    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String> {
+        GrpcService::unregister_connection(self, conn_id)
+    }
+    fn get_send_channel(
+        &mut self,
+        conn_id: String,
+    ) -> Result<std::sync::mpsc::Sender<GrpcStreamResponse>, String> {
+        GrpcService::get_send_channel(self, conn_id)
+    }
+    fn get_connection(&mut self, conn_id: String) -> Result<GrpcConnection, String> {
+        GrpcService::get_connection(self, conn_id)
+    }
+    fn poll_and_send(&mut self) {
+        GrpcService::poll_and_send(self)
+    }
+    fn handle_stream_request(
+        &mut self,
+        conn_id: String,
+        req: GrpcStreamRequest,
+    ) -> GrpcStreamResponse {
+        GrpcService::handle_stream_request(self, conn_id, req)
+    }
+    fn get_stats(&mut self) -> GrpcServiceStats {
+        GrpcService::get_stats(self)
+    }
+    fn list_connections(&mut self) -> Vec<GrpcConnection> {
+        GrpcService::list_connections(self)
+    }
+}

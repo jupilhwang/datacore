@@ -3,6 +3,7 @@
 ## [Unreleased] -- 2026-12-23
 
 ### Rust Migration
+- Implemented REST server (health/metrics/topics/Schema Registry/Iceberg catalog APIs) and gRPC handler/server
 - Implemented Kafka binary codec primitives and record batch v2 encoding/parsing with CRC32C
 - Implemented streaming services (SSE/WebSocket/gRPC), transaction coordinator, cluster registry/election/partition assignment
 - Implemented classic, KIP-848, and share consumer group coordinators with assignors and share partition/session managers
