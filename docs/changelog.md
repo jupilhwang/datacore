@@ -3,6 +3,7 @@
 ## [Unreleased] -- 2026-12-23
 
 ### Rust Migration
+- Wired config-driven storage engine selection into broker main path (`BrokerStore` / `StoragePortBridge`), and added dynamic external plugin system (`libloading` + C ABI, `PluginManager`, `PluginStorageAdapter`, reference `plugin-memory` cdylib)
 - Added real spawned-broker Rust E2E test (CLI workflow) and broker throughput/latency performance test; added `make test-e2e` and `make test-perf`
 - Re-verified Kafka 4.4 CLI compatibility E2E (50/50 compatibility tests, CLI/compression scripts) and updated test scripts/docs for Kafka 4.x and Rust commands
 - Implemented all Kafka protocol handlers, parsers/encoders, framing, CRC32C, and handler factory (all Rust todo!() stubs eliminated)

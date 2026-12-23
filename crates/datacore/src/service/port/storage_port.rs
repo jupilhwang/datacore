@@ -63,6 +63,9 @@ pub trait OffsetStoragePort {
         group_id: String,
         partitions: Vec<crate::domain::TopicPartition>,
     ) -> Result<Vec<crate::domain::OffsetFetchResult>, String>;
+    fn list_group_offsets(&mut self, _group_id: String) -> Vec<(String, i32, i64)> {
+        Vec::new()
+    }
 }
 
 pub trait SharePartitionPort {
@@ -103,6 +106,7 @@ pub trait StoragePort:
     + OffsetStoragePort
     + SharePartitionPort
     + StorageHealthPort
+    + Send
 {
 }
 

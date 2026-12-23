@@ -301,3 +301,23 @@ Implemented in this pass (136 non-test todos removed):
   - Release perf 2000x1024: produce ~26,923 msg/s (26.29 MB/s), p50 0.030ms/p95 0.095ms/p99 0.109ms; consume ~1,764,317 msg/s
   - Release perf 20000x1024: produce ~47,973 msg/s (46.85 MB/s), p50 0.020ms/p95 0.025ms/p99 0.034ms; consume 20,000 records, ~3,544,894 msg/s
   - Workspace tests: 79 passed, 0 failed; `make lint` passed; `cargo test --release --test storage_perf` 5 passed with benchmark output
+
+## 2026-12-23 Config-Driven Broker Storage and Dynamic Plugin System
+
+- Wired configured storage engine into actual broker main path
+  - Added `BrokerStore` abstraction (`infra/protocol/kafka/broker_store.rs`) implemented by built-in `MemoryStore` and `StoragePortBridge`
+  - `StoragePortBridge` adapts any `StoragePort` (memory/s3/postgres/dynamic plugin) to broker raw record batch operations, offsets, and topic metadata
+  - Added `startup::init_broker_store`, `BrokerServer::new_with_store`, `start_broker_server_with_store`, `startup::init_storage` plugin dispatch
+  - `main.rs` now loads the configured storage engine instead of hardcoding memory; memory keeps raw `MemoryStore` path for compatibility, non-memory engines use `StoragePortBridge`
+- Implemented external dynamic plugin system
+  - Added `crates/datacore-plugin-api`: stable C ABI (`datacore_plugin_api`, ABI version 1, create/destroy/call/free_buffer)
+  - Added `crates/plugin-memory`: reference `cdylib` memory storage plugin implementing JSON RPC storage operations
+  - Added `infra/plugins`: `PluginManager` (`libloading`), library discovery/resolution, metadata/ABI validation, `PluginStorageAdapter` implementing full `StoragePort`
+  - Config syntax: `storage.engine = "s3" | "postgres" | "plugin"` or `plugin:<path-or-name>`; `DATACORE_PLUGIN_PATH` for bare plugin, `DATACORE_PLUGIN_DIR` search dir (default `./plugins`)
+- Added `crates/datacore/tests/plugin_system.rs` (3 tests): dynamic load/ops, BrokerStore bridge, config-driven S3/plugin/memory brokers spawned via real `datacore` binary
+- Verification:
+  - `cargo test --workspace`: 82 tests passed, 0 failed
+  - `make lint`: fmt check + clippy passed
+  - `make test-e2e`: passed
+  - `make build`: success
+  - Kafka 4.4 CLI compatibility script: `Passed: 6, Failed: 0, Skipped: 1 (Total: 7)` (kcat missing), rc=0

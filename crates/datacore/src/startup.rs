@@ -2,16 +2,70 @@
 
 use crate::config::Config;
 use crate::infra::observability::Logger;
+use crate::infra::protocol::kafka::{BrokerStore, StoragePortBridge};
 use crate::service::port::StoragePort;
+use std::sync::Arc;
 
 pub struct StorageResult {
     pub storage: Box<dyn StoragePort>,
     pub s3_adapter: Option<Box<crate::infra::storage::plugins::s3::S3StorageAdapter>>,
 }
 
+fn plugin_storage_config_json(conf: &Config) -> String {
+    serde_json::json!({
+        "engine": conf.storage.engine,
+        "broker_id": conf.broker.broker_id,
+        "cluster_id": conf.broker.cluster_id,
+        "s3": {
+            "endpoint": conf.storage.s3.endpoint,
+            "bucket": conf.storage.s3.bucket,
+            "region": conf.storage.s3.region,
+            "prefix": conf.storage.s3.prefix,
+        },
+        "postgres": {
+            "host": conf.storage.postgres.host,
+            "port": conf.storage.postgres.port,
+            "database": conf.storage.postgres.database,
+        }
+    })
+    .to_string()
+}
+
+pub fn resolve_plugin_spec(engine: &str) -> Result<String, String> {
+    let lower = engine.to_lowercase();
+    if lower == "plugin" {
+        return std::env::var("DATACORE_PLUGIN_PATH")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| {
+                "storage.engine=plugin requires plugin:<path/name> or DATACORE_PLUGIN_PATH"
+                    .to_string()
+            });
+    }
+    if lower.starts_with("plugin:") {
+        let spec = &engine["plugin:".len()..];
+        if spec.is_empty() {
+            return Err("plugin specification after 'plugin:' is empty".to_string());
+        }
+        return Ok(spec.to_string());
+    }
+    Err(format!("not a plugin engine: {}", engine))
+}
+
 pub fn init_storage(conf: Config, logger: Logger) -> Result<StorageResult, String> {
     let _ = &logger;
-    match conf.storage.engine.to_lowercase().as_str() {
+    let engine = conf.storage.engine.to_lowercase();
+    if engine == "plugin" || engine.starts_with("plugin:") {
+        let spec = resolve_plugin_spec(&conf.storage.engine)?;
+        let manager = crate::infra::plugins::PluginManager::from_env();
+        let config_json = plugin_storage_config_json(&conf);
+        let storage = manager.create_storage(&spec, &config_json)?;
+        return Ok(StorageResult {
+            storage,
+            s3_adapter: None,
+        });
+    }
+    match engine.as_str() {
         "s3" => init_s3_storage(conf, logger),
         "postgres" | "postgresql" => {
             let pg = crate::infra::storage::plugins::postgres::PostgresConfig {
@@ -35,6 +89,17 @@ pub fn init_storage(conf: Config, logger: Logger) -> Result<StorageResult, Strin
             s3_adapter: None,
         }),
     }
+}
+
+pub fn init_broker_store(conf: Config, logger: Logger) -> Result<Arc<dyn BrokerStore>, String> {
+    let engine = conf.storage.engine.to_lowercase();
+    if engine.is_empty() || engine == "memory" {
+        return Ok(Arc::new(
+            crate::infra::storage::plugins::memory::MemoryStore::new(),
+        ));
+    }
+    let result = init_storage(conf, logger)?;
+    Ok(Arc::new(StoragePortBridge::new(result.storage)))
 }
 
 pub fn init_s3_storage(conf: Config, logger: Logger) -> Result<StorageResult, String> {

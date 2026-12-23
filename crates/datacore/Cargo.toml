@@ -11,3 +11,8 @@ toml = "1"
 flate2 = "1"
 zstd = "0.13"
 sha2 = "0.10"
+libloading = "0.8"
+datacore-plugin-api = { path = "../datacore-plugin-api" }
+
+[dev-dependencies]
+datacore-plugin-memory = { path = "../plugin-memory" }

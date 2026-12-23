@@ -5,6 +5,7 @@ pub mod encoding;
 pub mod gateway;
 pub mod observability;
 pub mod performance;
+pub mod plugins;
 pub mod protocol;
 pub mod replication;
 pub mod storage;

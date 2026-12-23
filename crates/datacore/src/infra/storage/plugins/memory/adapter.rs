@@ -362,6 +362,20 @@ impl crate::service::port::OffsetStoragePort for MemoryStorageAdapter {
     ) -> Result<Vec<crate::domain::OffsetFetchResult>, String> {
         MemoryStorageAdapter::fetch_offsets(self, group_id, partitions)
     }
+    fn list_group_offsets(&mut self, group_id: String) -> Vec<(String, i32, i64)> {
+        let mut out = Vec::new();
+        if let Some(offs) = self.offsets.get(&group_id) {
+            for (k, v) in offs {
+                if let Some((topic, p)) = k.rsplit_once(':') {
+                    if let Ok(partition) = p.parse::<i32>() {
+                        out.push((topic.to_string(), partition, *v));
+                    }
+                }
+            }
+        }
+        out.sort();
+        out
+    }
 }
 
 impl crate::service::port::SharePartitionPort for MemoryStorageAdapter {

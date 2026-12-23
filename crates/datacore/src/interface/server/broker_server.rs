@@ -1,7 +1,7 @@
 // TCP server for the Rust Kafka broker core.
 
 use crate::config::Config;
-use crate::infra::protocol::kafka::KafkaBroker;
+use crate::infra::protocol::kafka::{BrokerStore, KafkaBroker};
 use crate::infra::storage::plugins::memory::MemoryStore;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -15,13 +15,18 @@ pub struct BrokerServer {
 
 impl BrokerServer {
     pub fn new(config: Config, store: Arc<MemoryStore>) -> Self {
+        let shared: Arc<dyn BrokerStore> = store;
+        Self::new_with_store(config, shared)
+    }
+
+    pub fn new_with_store(config: Config, store: Arc<dyn BrokerStore>) -> Self {
         let max_request_size = if config.broker.max_request_size <= 0 {
             100 * 1024 * 1024
         } else {
             config.broker.max_request_size as usize
         };
         Self {
-            broker: Arc::new(KafkaBroker::new(config, store)),
+            broker: Arc::new(KafkaBroker::new_with_store(config, store)),
             max_request_size,
         }
     }
@@ -107,8 +112,31 @@ pub fn start_on_listener(
     (addr, handle)
 }
 
+pub fn start_on_listener_with_store(
+    config: Config,
+    store: Arc<dyn BrokerStore>,
+    listener: TcpListener,
+) -> (SocketAddr, JoinHandle<()>) {
+    let addr = listener.local_addr().expect("listener local addr");
+    let server = BrokerServer::new_with_store(config, store);
+    let handle = thread::spawn(move || {
+        if let Err(e) = server.serve(listener) {
+            eprintln!("[datacore] server stopped: {}", e);
+        }
+    });
+    (addr, handle)
+}
+
 /// Binds and serves the broker on config.broker.host:config.broker.port.
 pub fn run_broker_server(config: Config, store: Arc<MemoryStore>) -> Result<(), String> {
+    let shared: Arc<dyn BrokerStore> = store;
+    run_broker_server_with_store(config, shared)
+}
+
+pub fn run_broker_server_with_store(
+    config: Config,
+    store: Arc<dyn BrokerStore>,
+) -> Result<(), String> {
     let addr = format!("{}:{}", config.broker.host, config.broker.port);
     let listener =
         TcpListener::bind(&addr).map_err(|e| format!("failed to bind {}: {}", addr, e))?;
@@ -116,6 +144,6 @@ pub fn run_broker_server(config: Config, store: Arc<MemoryStore>) -> Result<(), 
         "[datacore] Rust broker listening on {} (broker_id={}, cluster_id={}, storage={})",
         addr, config.broker.broker_id, config.broker.cluster_id, config.storage.engine
     );
-    let server = BrokerServer::new(config, store);
+    let server = BrokerServer::new_with_store(config, store);
     server.serve(listener)
 }

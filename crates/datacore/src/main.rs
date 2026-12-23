@@ -1,10 +1,8 @@
 // DataCore Rust broker entry point.
 use datacore::config;
-use datacore::infra::storage::plugins::memory::MemoryStore;
 use datacore::interface::server::broker_server;
 use std::collections::HashMap;
 use std::process::ExitCode;
-use std::sync::Arc;
 
 fn print_help() {
     println!("DataCore {} (Rust)", env!("CARGO_PKG_VERSION"));
@@ -86,14 +84,15 @@ fn main() -> ExitCode {
                     return ExitCode::from(1);
                 }
             };
-            if cfg.get_storage_engine() != "memory" {
-                eprintln!(
-                    "[datacore] storage engine '{}' not implemented in Rust core yet; using memory",
-                    cfg.storage.engine
-                );
-            }
-            let store = Arc::new(MemoryStore::new());
-            if let Err(e) = broker_server::run_broker_server(cfg, store) {
+            let logger = *datacore::infra::observability::new_default_logger();
+            let store = match datacore::startup::init_broker_store(cfg.clone(), logger) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("Error: {}", e);
+                    return ExitCode::from(1);
+                }
+            };
+            if let Err(e) = broker_server::run_broker_server_with_store(cfg, store) {
                 eprintln!("Error: {}", e);
                 return ExitCode::from(1);
             }

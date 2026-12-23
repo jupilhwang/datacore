@@ -17,6 +17,10 @@ impl BrokerHarness {
     }
 
     pub fn start() -> Self {
+        Self::start_with_engine("memory")
+    }
+
+    pub fn start_with_engine(engine: &str) -> Self {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind ephemeral port");
         let port = listener.local_addr().unwrap().port();
         drop(listener);
@@ -33,8 +37,9 @@ impl BrokerHarness {
         std::fs::create_dir_all(&dir).expect("create temp dir");
         let config_path = dir.join("config.toml");
         let config = format!(
-            "[broker]\nhost = \"127.0.0.1\"\nport = {}\nbroker_id = 1\ncluster_id = \"rust-e2e\"\n\n[storage]\nengine = \"memory\"\n\n[logging]\nlevel = \"warn\"\noutput = \"stdout\"\n",
-            port
+            "[broker]\nhost = \"127.0.0.1\"\nport = {}\nbroker_id = 1\ncluster_id = \"rust-e2e\"\n\n[storage]\nengine = \"{}\"\n\n[storage.s3]\nbucket = \"datacore-test\"\nregion = \"us-east-1\"\n\n[logging]\nlevel = \"warn\"\noutput = \"stdout\"\n",
+            port,
+            engine.replace('\\', "\\\\").replace('"', "\\\"")
         );
         std::fs::write(&config_path, config).expect("write config");
         let log_path = dir.join("broker.log");

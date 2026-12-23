@@ -1,0 +1,10 @@
+[package]
+name = "datacore-plugin-api"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Stable C ABI for DataCore dynamic plugins"
+
+[lib]
+name = "datacore_plugin_api"
+path = "src/lib.rs"

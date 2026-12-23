@@ -3,6 +3,7 @@
 // non-flexible protocol versions (ApiVersions v3 flexible body handled too).
 
 use crate::config::Config;
+use crate::infra::protocol::kafka::broker_store::BrokerStore;
 use crate::infra::storage::plugins::memory::MemoryStore;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -57,13 +58,17 @@ struct GroupState {
 
 pub struct KafkaBroker {
     config: Config,
-    store: Arc<MemoryStore>,
+    store: Arc<dyn BrokerStore>,
     groups: Mutex<HashMap<String, GroupState>>,
     next_producer_id: AtomicI64,
 }
 
 impl KafkaBroker {
     pub fn new(config: Config, store: Arc<MemoryStore>) -> Self {
+        Self::new_with_store(config, store)
+    }
+
+    pub fn new_with_store(config: Config, store: Arc<dyn BrokerStore>) -> Self {
         Self {
             config,
             store,
@@ -76,7 +81,7 @@ impl KafkaBroker {
         &self.config
     }
 
-    pub fn store(&self) -> &Arc<MemoryStore> {
+    pub fn store(&self) -> &Arc<dyn BrokerStore> {
         &self.store
     }
 
