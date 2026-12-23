@@ -1,5 +1,10 @@
-// DataCore Rust implementation.
+// Iceberg type helpers.
 
+use std::sync::atomic::{AtomicI64, Ordering};
+
+static SNAPSHOT_COUNTER: AtomicI64 = AtomicI64::new(1);
+
+#[derive(Clone, Debug)]
 pub struct IcebergManifest {
     pub manifest_path: String,
     pub manifest_length: i64,
@@ -10,6 +15,7 @@ pub struct IcebergManifest {
     pub deleted_rows: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergDataFile {
     pub file_path: String,
     pub file_format: String,
@@ -25,6 +31,7 @@ pub struct IcebergDataFile {
     pub row_lineage_last: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergCatalogConfig {
     pub catalog_type: String,
     pub warehouse: String,
@@ -34,9 +41,15 @@ pub struct IcebergCatalogConfig {
 }
 
 pub fn generate_snapshot_id() -> i64 {
-    todo!()
+    let c = SNAPSHOT_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let millis = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0);
+    (millis << 20) ^ (c & 0xfffff)
 }
 
+#[derive(Clone, Debug)]
 pub struct IcebergConfig {
     pub enabled: bool,
     pub format: String,
@@ -52,5 +65,16 @@ pub struct IcebergConfig {
 pub fn create_partition_spec_from_config(
     partition_by: Vec<String>,
 ) -> crate::service::port::IcebergPartitionSpec {
-    todo!()
+    let fields = partition_by
+        .into_iter()
+        .enumerate()
+        .map(|(i, name)| crate::service::port::IcebergPartitionField {
+            source_id: i as isize + 1,
+            field_id: i as isize + 1000,
+            name,
+            transform: "identity".to_string(),
+            transform_args: Vec::new(),
+        })
+        .collect();
+    crate::service::port::IcebergPartitionSpec { spec_id: 0, fields }
 }

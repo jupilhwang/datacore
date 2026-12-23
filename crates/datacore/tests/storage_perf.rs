@@ -1070,7 +1070,7 @@ fn test_performance_sysio_engines_and_benchmarks() {
     assert_eq!(fd, 42);
     assert!(!new_io_uring_server_fallback().available);
     assert!(!is_io_uring_server_available());
-    let _ = new_io_uring_server(IoUringServerConfig {
+    new_io_uring_server(IoUringServerConfig {
         host: "127.0.0.1".to_string(),
         port: 0,
         queue_depth: 2,

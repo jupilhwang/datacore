@@ -232,3 +232,13 @@ Implemented in this pass (136 non-test todos removed):
 - Implemented `infra/performance` (0 todos): core utils/pools/writer pool/manager/generic engine, NUMA/io_uring/Linux fallbacks, sysio (slice/mmap/zero-copy/DMA), benchmark suites
 - Added `crates/datacore/tests/storage_perf.rs` (5 tests)
 - Non-test `todo!()`: 1,738 -> 1,200
+
+## 2026-12-23 S3 Storage Plugin
+
+- Implemented `infra/storage/plugins/s3` completely (0 todos)
+  - S3StorageAdapter with in-memory object store, topic/record/group/offset/share adapters, partition index/segments, buffers, compaction, sync linger, offset snapshot/buffer
+  - S3 client ops, SigV4 signing, batch delete, multipart, server-side copy, cluster metadata adapter
+  - Iceberg writer/catalog/metadata/Avro/Glue catalog helpers and REST types
+  - Implemented StoragePort/ObjectStorePort traits for S3StorageAdapter
+- Added `crates/datacore/tests/s3.rs` (3 tests)
+- Non-test `todo!()`: 1,200 -> 847

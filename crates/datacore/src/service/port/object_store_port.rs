@@ -16,21 +16,13 @@ pub trait ObjectStoreReaderPort {
         arg3: String,
     ) where
         Self: Sized;
-    fn list_objects(&mut self, prefix: String) -> Result<Vec<ObjectInfo>, String>
-    where
-        Self: Sized;
+    fn list_objects(&mut self, prefix: String) -> Result<Vec<ObjectInfo>, String>;
 }
 
 pub trait ObjectStoreWriterPort {
-    fn put_object(&mut self, key: String, data: Vec<u8>) -> Result<(), String>
-    where
-        Self: Sized;
-    fn delete_object(&mut self, key: String) -> Result<(), String>
-    where
-        Self: Sized;
-    fn delete_objects_with_prefix(&mut self, prefix: String) -> Result<(), String>
-    where
-        Self: Sized;
+    fn put_object(&mut self, key: String, data: Vec<u8>) -> Result<(), String>;
+    fn delete_object(&mut self, key: String) -> Result<(), String>;
+    fn delete_objects_with_prefix(&mut self, prefix: String) -> Result<(), String>;
 }
 
 pub trait ObjectStorePort: ObjectStoreReaderPort + ObjectStoreWriterPort {}
