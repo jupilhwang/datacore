@@ -38,10 +38,6 @@ pub struct OffsetFetchResponse {
 }
 
 pub trait OffsetManagerPort {
-    fn commit_offsets(&mut self, req: OffsetCommitRequest) -> Result<OffsetCommitResponse, String>
-    where
-        Self: Sized;
-    fn fetch_offsets(&mut self, req: OffsetFetchRequest) -> Result<OffsetFetchResponse, String>
-    where
-        Self: Sized;
+    fn commit_offsets(&mut self, req: OffsetCommitRequest) -> Result<OffsetCommitResponse, String>;
+    fn fetch_offsets(&mut self, req: OffsetFetchRequest) -> Result<OffsetFetchResponse, String>;
 }

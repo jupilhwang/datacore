@@ -161,3 +161,17 @@ Implemented in this pass (136 non-test todos removed):
 - Updated GitHub Actions CI/release workflows to Rust
 - Updated README, AGENTS, development, contributing, TRD, PRD, compression, plan, changelog docs
 - Verified `make build`, `make test`, `make lint` PASS
+
+## 2026-12-23 Sequential Implementation (Config + Service Core)
+
+- Implemented config module remaining functions (config todos: 0)
+  - CLI parsing/env key mapping, deterministic broker identity, JSON config parsing,
+    TOML saving/escaping, validation, endpoint SSRF validation, credentials helper,
+    config watcher/reload detection
+- Implemented service managers and port helpers:
+  - TopicManager (validation/create/delete/list/get/add_partitions)
+  - OffsetManager (commit/fetch/by topic ID)
+  - NoopLogger/LoggerPort, metrics port no-ops, glob matcher,
+    compression port helpers, Iceberg catalog defaults
+- Added `crates/datacore/tests/config_service.rs` (5 tests)
+- Non-test `todo!()`: 2,470 -> 2,376; config non-test todos 0

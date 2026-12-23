@@ -7,37 +7,22 @@ pub trait IcebergCatalog {
         schema: IcebergSchema,
         spec: IcebergPartitionSpec,
         location: String,
-    ) -> Result<IcebergMetadata, String>
-    where
-        Self: Sized;
-    fn load_table(&mut self, identifier: IcebergTableIdentifier) -> Result<IcebergMetadata, String>
-    where
-        Self: Sized;
-    fn load_metadata_at(&mut self, metadata_location: String) -> Result<IcebergMetadata, String>
-    where
-        Self: Sized;
+    ) -> Result<IcebergMetadata, String>;
+    fn load_table(&mut self, identifier: IcebergTableIdentifier)
+        -> Result<IcebergMetadata, String>;
+    fn load_metadata_at(&mut self, metadata_location: String) -> Result<IcebergMetadata, String>;
     fn update_table(
         &mut self,
         identifier: IcebergTableIdentifier,
         metadata: IcebergMetadata,
-    ) -> Result<(), String>
-    where
-        Self: Sized;
-    fn drop_table(&mut self, identifier: IcebergTableIdentifier) -> Result<(), String>
-    where
-        Self: Sized;
+    ) -> Result<(), String>;
+    fn drop_table(&mut self, identifier: IcebergTableIdentifier) -> Result<(), String>;
     fn list_tables(
         &mut self,
         namespace: Vec<String>,
-    ) -> Result<Vec<IcebergTableIdentifier>, String>
-    where
-        Self: Sized;
-    fn namespace_exists(&mut self, namespace: Vec<String>) -> bool
-    where
-        Self: Sized;
-    fn create_namespace(&mut self, namespace: Vec<String>) -> Result<(), String>
-    where
-        Self: Sized;
+    ) -> Result<Vec<IcebergTableIdentifier>, String>;
+    fn namespace_exists(&mut self, namespace: Vec<String>) -> bool;
+    fn create_namespace(&mut self, namespace: Vec<String>) -> Result<(), String>;
 }
 
 pub struct IcebergTableIdentifier {
@@ -95,13 +80,36 @@ pub struct IcebergMetadata {
 }
 
 pub fn generate_table_uuid(seed: String) -> String {
-    todo!()
+    let mut h1: u64 = 0xcbf29ce484222325;
+    let mut h2: u64 = 0x84222325cbf29ce4;
+    for b in seed.bytes() {
+        h1 ^= b as u64;
+        h1 = h1.wrapping_mul(0x100000001b3);
+        h2 ^= (b as u64).rotate_left(3);
+        h2 = h2.wrapping_mul(0x100000001b3);
+    }
+    let hex = format!("{:016x}{:016x}", h1, h2);
+    format!(
+        "{}-{}-4{}-8{}-{}",
+        &hex[0..8],
+        &hex[8..12],
+        &hex[13..16],
+        &hex[17..20],
+        &hex[20..32]
+    )
 }
 
 pub fn create_default_schema() -> IcebergSchema {
-    todo!()
+    IcebergSchema {
+        schema_id: 0,
+        fields: Vec::new(),
+        identifier_field_ids: Vec::new(),
+    }
 }
 
 pub fn create_default_partition_spec() -> IcebergPartitionSpec {
-    todo!()
+    IcebergPartitionSpec {
+        spec_id: 0,
+        fields: Vec::new(),
+    }
 }

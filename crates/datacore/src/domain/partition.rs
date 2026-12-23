@@ -1,5 +1,6 @@
 // DataCore Rust implementation.
 
+#[derive(Clone, Debug)]
 pub struct Partition {
     pub topic: String,
     pub index: isize,
@@ -9,6 +10,7 @@ pub struct Partition {
     pub isr_nodes: Vec<i32>,
 }
 
+#[derive(Clone, Debug)]
 pub struct PartitionInfo {
     pub topic: String,
     pub partition: isize,
@@ -17,6 +19,7 @@ pub struct PartitionInfo {
     pub high_watermark: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct TopicPartition {
     pub topic: String,
     pub partition: isize,

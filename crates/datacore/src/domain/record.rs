@@ -1,5 +1,6 @@
 // DataCore Rust implementation.
 
+#[derive(Clone, Debug)]
 pub struct Record {
     pub key: Vec<u8>,
     pub value: Vec<u8>,
@@ -12,12 +13,14 @@ pub struct Record {
     pub producer_epoch: i16,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ControlRecordType {
     none = 0,
     abort = 1,
     commit = 2,
 }
 
+#[derive(Clone, Debug)]
 pub struct RecordBatch {
     pub base_offset: i64,
     pub partition_leader_epoch: i32,
@@ -33,6 +36,7 @@ pub struct RecordBatch {
     pub records: Vec<Record>,
 }
 
+#[derive(Clone, Debug)]
 pub struct AppendResult {
     pub base_offset: i64,
     pub log_append_time: i64,
@@ -40,6 +44,7 @@ pub struct AppendResult {
     pub record_count: isize,
 }
 
+#[derive(Clone, Debug)]
 pub struct FetchResult {
     pub records: Vec<Record>,
     pub first_offset: i64,

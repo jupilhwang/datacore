@@ -1,5 +1,6 @@
 // DataCore Rust implementation.
 
+#[derive(Clone, Debug)]
 pub struct Topic {
     pub name: String,
     pub partition_count: isize,
@@ -8,6 +9,7 @@ pub struct Topic {
     pub is_internal: bool,
 }
 
+#[derive(Clone, Debug)]
 pub struct TopicConfig {
     pub retention_ms: i64,
     pub retention_bytes: i64,
@@ -18,6 +20,7 @@ pub struct TopicConfig {
     pub compression_type: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct TopicMetadata {
     pub name: String,
     pub topic_id: Vec<u8>,

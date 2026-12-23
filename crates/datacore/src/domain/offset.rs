@@ -1,5 +1,6 @@
 // DataCore Rust implementation.
 
+#[derive(Clone, Debug)]
 pub struct PartitionOffset {
     pub topic: String,
     pub partition: isize,
@@ -8,6 +9,7 @@ pub struct PartitionOffset {
     pub metadata: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct OffsetCommit {
     pub group_id: String,
     pub generation_id: isize,
@@ -15,6 +17,7 @@ pub struct OffsetCommit {
     pub offsets: Vec<PartitionOffset>,
 }
 
+#[derive(Clone, Debug)]
 pub struct OffsetFetchResult {
     pub topic: String,
     pub partition: isize,

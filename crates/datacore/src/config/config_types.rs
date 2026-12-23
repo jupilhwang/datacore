@@ -56,6 +56,7 @@ pub const default_tracing_max_queue_size: i64 = 2048;
 
 pub const default_tracing_max_per_span: i64 = 128;
 
+#[derive(Clone, Debug)]
 pub struct Config {
     pub broker: BrokerConfig,
     pub rest: RestConfig,
@@ -65,6 +66,7 @@ pub struct Config {
     pub observability: ObservabilityConfig,
 }
 
+#[derive(Clone, Debug)]
 pub struct BrokerConfig {
     pub host: String,
     pub port: isize,
@@ -78,6 +80,7 @@ pub struct BrokerConfig {
     pub rate_limit: RateLimitConfig,
 }
 
+#[derive(Clone, Debug)]
 pub struct RateLimitConfig {
     pub enabled: bool,
     pub max_requests_per_sec: isize,
@@ -88,6 +91,7 @@ pub struct RateLimitConfig {
     pub window_ms: isize,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcGatewayConfig {
     pub enabled: bool,
     pub host: String,
@@ -96,6 +100,7 @@ pub struct GrpcGatewayConfig {
     pub max_message_size: isize,
 }
 
+#[derive(Clone, Debug)]
 pub struct RestConfig {
     pub enabled: bool,
     pub host: String,
@@ -108,6 +113,7 @@ pub struct RestConfig {
     pub ws_ping_interval_ms: isize,
 }
 
+#[derive(Clone, Debug)]
 pub struct StorageConfig {
     pub engine: String,
     pub memory: MemoryStorageConfig,
@@ -115,11 +121,13 @@ pub struct StorageConfig {
     pub postgres: PostgresStorageConfig,
 }
 
+#[derive(Clone, Debug)]
 pub struct MemoryStorageConfig {
     pub max_memory_mb: isize,
     pub segment_size_bytes: isize,
 }
 
+#[derive(Clone, Debug)]
 pub struct S3StorageConfig {
     pub endpoint: String,
     pub bucket: String,
@@ -153,6 +161,7 @@ pub struct S3StorageConfig {
     pub iceberg_format_version: isize,
 }
 
+#[derive(Clone, Debug)]
 pub struct PostgresStorageConfig {
     pub host: String,
     pub port: isize,
@@ -163,11 +172,13 @@ pub struct PostgresStorageConfig {
     pub sslmode: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct SchemaRegistryConfig {
     pub enabled: bool,
     pub topic: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct ObservabilityConfig {
     pub otel: OtelConfig,
     pub metrics: MetricsConfig,
@@ -175,6 +186,7 @@ pub struct ObservabilityConfig {
     pub tracing: TracingConfig,
 }
 
+#[derive(Clone, Debug)]
 pub struct OtelConfig {
     pub enabled: bool,
     pub service_name: String,
@@ -185,6 +197,7 @@ pub struct OtelConfig {
     pub otlp_http_endpoint: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct MetricsConfig {
     pub enabled: bool,
     pub exporter: String,
@@ -194,6 +207,7 @@ pub struct MetricsConfig {
     pub collection_interval: isize,
 }
 
+#[derive(Clone, Debug)]
 pub struct LoggingConfig {
     pub enabled: bool,
     pub level: String,
@@ -205,6 +219,7 @@ pub struct LoggingConfig {
     pub inject_trace_context: bool,
 }
 
+#[derive(Clone, Debug)]
 pub struct TracingConfig {
     pub enabled: bool,
     pub otlp_endpoint: String,
