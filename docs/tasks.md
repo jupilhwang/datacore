@@ -201,3 +201,11 @@ Implemented in this pass (136 non-test todos removed):
   - Share group coordinator, simple assignor, session manager, share partition manager
 - Added `crates/datacore/tests/group.rs` (4 tests)
 - Non-test `todo!()`: 2,179 -> 2,096
+
+## 2026-12-23 Streaming, Transaction, Cluster Modules
+
+- Implemented `service/streaming` completely (0 todos): SSE, WebSocket, gRPC streaming services + streaming port helpers
+- Implemented `service/transaction` completely (0 todos): coordinator, producer id/epoch, markers, end_txn
+- Implemented `service/cluster` completely (0 todos): broker registry, queries/heartbeat, controller election, task runner, partition assigner, cluster port adapter
+- Added `crates/datacore/tests/services.rs` (6 tests)
+- Non-test `todo!()`: 2,096 -> 1,934

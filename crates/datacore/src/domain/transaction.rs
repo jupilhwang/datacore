@@ -22,6 +22,7 @@ impl TransactionResult {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TransactionState {
     empty = 0,
     ongoing = 1,
@@ -33,11 +34,13 @@ pub enum TransactionState {
     prepare_epoch_fence = 7,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TransactionResult {
     commit = 0,
     abort = 1,
 }
 
+#[derive(Clone, Debug)]
 pub struct TransactionMetadata {
     pub transactional_id: String,
     pub producer_id: i64,
@@ -63,11 +66,13 @@ pub fn transaction_state_from_string(s: String) -> TransactionState {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct InitProducerIdResult {
     pub producer_id: i64,
     pub producer_epoch: i16,
 }
 
+#[derive(Clone, Debug)]
 pub struct WriteTxnMarker {
     pub producer_id: i64,
     pub producer_epoch: i16,
@@ -75,21 +80,25 @@ pub struct WriteTxnMarker {
     pub topics: Vec<WriteTxnMarkerTopic>,
 }
 
+#[derive(Clone, Debug)]
 pub struct WriteTxnMarkerTopic {
     pub name: String,
     pub partitions: Vec<isize>,
 }
 
+#[derive(Clone, Debug)]
 pub struct WriteTxnMarkerResult {
     pub producer_id: i64,
     pub topics: Vec<WriteTxnMarkerTopicResult>,
 }
 
+#[derive(Clone, Debug)]
 pub struct WriteTxnMarkerTopicResult {
     pub name: String,
     pub partitions: Vec<WriteTxnMarkerPartitionResult>,
 }
 
+#[derive(Clone, Debug)]
 pub struct WriteTxnMarkerPartitionResult {
     pub partition: isize,
     pub error_code: i16,

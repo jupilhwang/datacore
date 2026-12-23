@@ -2,57 +2,58 @@
 
 impl SubscriptionFilter {
     pub fn matches(&self, record: crate::domain::Record) -> bool {
-        todo!()
+        if let Some(pattern) = &self.key_pattern {
+            let key = String::from_utf8_lossy(&record.key);
+            if !key.contains(pattern.as_str()) {
+                return false;
+            }
+        }
+        for (k, v) in &self.header_filters {
+            match record.headers.get(k) {
+                Some(val) if String::from_utf8_lossy(val) == *v => {}
+                _ => return false,
+            }
+        }
+        if let Some(needle) = &self.value_contains {
+            let val = String::from_utf8_lossy(&record.value);
+            if !val.contains(needle.as_str()) {
+                return false;
+            }
+        }
+        true
     }
 }
 
 pub trait StreamingPort {
-    fn register_connection(&mut self, conn: crate::domain::SSEConnection) -> Result<String, String>
-    where
-        Self: Sized;
-    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String>
-    where
-        Self: Sized;
-    fn get_connection(&mut self, conn_id: String) -> Result<crate::domain::SSEConnection, String>
-    where
-        Self: Sized;
-    fn list_connections(&mut self) -> Vec<crate::domain::SSEConnection>
-    where
-        Self: Sized;
+    fn register_connection(&mut self, conn: crate::domain::SSEConnection)
+        -> Result<String, String>;
+    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String>;
+    fn get_connection(&mut self, conn_id: String) -> Result<crate::domain::SSEConnection, String>;
+    fn list_connections(&mut self) -> Vec<crate::domain::SSEConnection>;
     fn subscribe(
         &mut self,
         conn_id: String,
         sub: crate::domain::Subscription,
-    ) -> Result<(), String>
-    where
-        Self: Sized;
+    ) -> Result<(), String>;
     fn unsubscribe(
         &mut self,
         conn_id: String,
         topic: String,
         partition: Option<i32>,
-    ) -> Result<(), String>
-    where
-        Self: Sized;
-    fn get_subscriptions(&mut self, conn_id: String) -> Vec<crate::domain::Subscription>
-    where
-        Self: Sized;
-    fn send_event(&mut self, conn_id: String, event: crate::domain::SSEEvent) -> Result<(), String>
-    where
-        Self: Sized;
+    ) -> Result<(), String>;
+    fn get_subscriptions(&mut self, conn_id: String) -> Vec<crate::domain::Subscription>;
+    fn send_event(&mut self, conn_id: String, event: crate::domain::SSEEvent)
+        -> Result<(), String>;
     fn broadcast_event(
         &mut self,
         topic: String,
         partition: i32,
         event: crate::domain::SSEEvent,
-    ) -> Result<(), String>
-    where
-        Self: Sized;
-    fn get_stats(&mut self) -> StreamingStats
-    where
-        Self: Sized;
+    ) -> Result<(), String>;
+    fn get_stats(&mut self) -> StreamingStats;
 }
 
+#[derive(Clone, Debug, Default)]
 pub struct StreamingStats {
     pub active_connections: isize,
     pub total_subscriptions: isize,
@@ -63,18 +64,10 @@ pub struct StreamingStats {
 }
 
 pub trait SSEWriterPort {
-    fn write_event(&mut self, event: crate::domain::SSEEvent) -> Result<(), String>
-    where
-        Self: Sized;
-    fn flush(&mut self) -> Result<(), String>
-    where
-        Self: Sized;
-    fn is_alive(&mut self) -> bool
-    where
-        Self: Sized;
-    fn close(&mut self) -> Result<(), String>
-    where
-        Self: Sized;
+    fn write_event(&mut self, event: crate::domain::SSEEvent) -> Result<(), String>;
+    fn flush(&mut self) -> Result<(), String>;
+    fn is_alive(&mut self) -> bool;
+    fn close(&mut self) -> Result<(), String>;
 }
 
 pub struct SubscriptionFilter {
@@ -96,46 +89,42 @@ pub enum StreamingError {
 }
 
 pub fn streaming_error_message(err: StreamingError) -> String {
-    todo!()
+    match err {
+        StreamingError::connection_not_found => "connection not found",
+        StreamingError::subscription_not_found => "subscription not found",
+        StreamingError::max_connections_reached => "max connections reached",
+        StreamingError::max_subscriptions_reached => "max subscriptions reached",
+        StreamingError::topic_not_found => "topic not found",
+        StreamingError::partition_not_found => "partition not found",
+        StreamingError::invalid_offset => "invalid offset",
+        StreamingError::connection_closed => "connection closed",
+        StreamingError::write_failed => "write failed",
+    }
+    .to_string()
 }
 
 pub trait GrpcServicePort {
     fn register_connection(
         &mut self,
         conn: crate::domain::GrpcConnection,
-    ) -> Result<String, String>
-    where
-        Self: Sized;
-    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String>
-    where
-        Self: Sized;
+    ) -> Result<String, String>;
+    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String>;
     fn get_send_channel(
         &mut self,
         conn_id: String,
-    ) -> Result<std::sync::mpsc::Sender<crate::domain::GrpcStreamResponse>, String>
-    where
-        Self: Sized;
-    fn get_connection(&mut self, conn_id: String) -> Result<crate::domain::GrpcConnection, String>
-    where
-        Self: Sized;
-    fn poll_and_send(&mut self)
-    where
-        Self: Sized;
+    ) -> Result<std::sync::mpsc::Sender<crate::domain::GrpcStreamResponse>, String>;
+    fn get_connection(&mut self, conn_id: String) -> Result<crate::domain::GrpcConnection, String>;
+    fn poll_and_send(&mut self);
     fn handle_stream_request(
         &mut self,
         conn_id: String,
         req: crate::domain::GrpcStreamRequest,
-    ) -> crate::domain::GrpcStreamResponse
-    where
-        Self: Sized;
-    fn get_stats(&mut self) -> GrpcServiceStats
-    where
-        Self: Sized;
-    fn list_connections(&mut self) -> Vec<crate::domain::GrpcConnection>
-    where
-        Self: Sized;
+    ) -> crate::domain::GrpcStreamResponse;
+    fn get_stats(&mut self) -> GrpcServiceStats;
+    fn list_connections(&mut self) -> Vec<crate::domain::GrpcConnection>;
 }
 
+#[derive(Clone, Debug, Default)]
 pub struct GrpcServiceStats {
     pub active_connections: isize,
     pub total_subscriptions: isize,
@@ -154,49 +143,32 @@ pub trait WebSocketServicePort {
     fn register_connection(
         &mut self,
         conn: crate::domain::WebSocketConnection,
-    ) -> Result<String, String>
-    where
-        Self: Sized;
-    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String>
-    where
-        Self: Sized;
+    ) -> Result<String, String>;
+    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String>;
     fn get_send_channel(
         &mut self,
         conn_id: String,
-    ) -> Result<std::sync::mpsc::Sender<String>, String>
-    where
-        Self: Sized;
+    ) -> Result<std::sync::mpsc::Sender<String>, String>;
     fn get_connection(
         &mut self,
         conn_id: String,
-    ) -> Result<crate::domain::WebSocketConnection, String>
-    where
-        Self: Sized;
-    fn poll_and_send(&mut self)
-    where
-        Self: Sized;
+    ) -> Result<crate::domain::WebSocketConnection, String>;
+    fn poll_and_send(&mut self);
     fn send_message(
         &mut self,
         conn_id: String,
         response: crate::domain::WebSocketResponse,
-    ) -> Result<(), String>
-    where
-        Self: Sized;
+    ) -> Result<(), String>;
     fn handle_message(
         &mut self,
         conn_id: String,
         msg: crate::domain::WebSocketMessage,
-    ) -> Result<crate::domain::WebSocketResponse, String>
-    where
-        Self: Sized;
-    fn get_stats(&mut self) -> WebSocketServiceStats
-    where
-        Self: Sized;
-    fn list_connections(&mut self) -> Vec<crate::domain::WebSocketConnection>
-    where
-        Self: Sized;
+    ) -> Result<crate::domain::WebSocketResponse, String>;
+    fn get_stats(&mut self) -> WebSocketServiceStats;
+    fn list_connections(&mut self) -> Vec<crate::domain::WebSocketConnection>;
 }
 
+#[derive(Clone, Debug, Default)]
 pub struct WebSocketServiceStats {
     pub active_connections: isize,
     pub total_subscriptions: isize,
@@ -209,35 +181,19 @@ pub struct WebSocketServiceStats {
 }
 
 pub trait SSEServicePort {
-    fn register_connection(&mut self, conn: crate::domain::SSEConnection) -> Result<String, String>
-    where
-        Self: Sized;
-    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String>
-    where
-        Self: Sized;
+    fn register_connection(&mut self, conn: crate::domain::SSEConnection)
+        -> Result<String, String>;
+    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String>;
     fn subscribe(
         &mut self,
         conn_id: String,
         sub: crate::domain::Subscription,
-    ) -> Result<(), String>
-    where
-        Self: Sized;
-    fn set_writer(&mut self, conn_id: String, writer: Box<dyn SSEWriterPort>) -> Result<(), String>
-    where
-        Self: Sized;
-    fn get_subscriptions(&mut self, conn_id: String) -> Vec<crate::domain::Subscription>
-    where
-        Self: Sized;
-    fn stream_messages(&mut self, conn_id: String, sub_id: String) -> Result<(), String>
-    where
-        Self: Sized;
-    fn poll_messages_for_connection(&mut self, conn_id: serde_json::Value, arg1: i64)
-    where
-        Self: Sized;
-    fn get_stats(&mut self) -> StreamingStats
-    where
-        Self: Sized;
-    fn list_connections(&mut self) -> Vec<crate::domain::SSEConnection>
-    where
-        Self: Sized;
+    ) -> Result<(), String>;
+    fn set_writer(&mut self, conn_id: String, writer: Box<dyn SSEWriterPort>)
+        -> Result<(), String>;
+    fn get_subscriptions(&mut self, conn_id: String) -> Vec<crate::domain::Subscription>;
+    fn stream_messages(&mut self, conn_id: String, sub_id: String) -> Result<(), String>;
+    fn poll_messages_for_connection(&mut self, conn_id: serde_json::Value, arg1: i64);
+    fn get_stats(&mut self) -> StreamingStats;
+    fn list_connections(&mut self) -> Vec<crate::domain::SSEConnection>;
 }

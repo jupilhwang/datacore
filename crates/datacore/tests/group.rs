@@ -25,7 +25,7 @@ impl TopicStoragePort for MockTopics {
         &mut self,
         name: String,
         partitions: isize,
-        config: TopicConfig,
+        _config: TopicConfig,
     ) -> Result<TopicMetadata, String> {
         let meta = TopicMetadata {
             name: name.clone(),

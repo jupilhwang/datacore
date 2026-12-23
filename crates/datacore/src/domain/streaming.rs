@@ -92,6 +92,7 @@ impl WebSocketResponse {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SSEEventType {
     message,
     heartbeat,
@@ -100,6 +101,7 @@ pub enum SSEEventType {
     subscribed,
 }
 
+#[derive(Clone, Debug)]
 pub struct SSEEvent {
     pub id: String,
     pub event_type: SSEEventType,
@@ -143,6 +145,7 @@ pub fn new_sse_close_event(reason: String) -> SSEEvent {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct SSEMessageData {
     pub topic: String,
     pub partition: i32,
@@ -153,6 +156,7 @@ pub struct SSEMessageData {
     pub headers: std::collections::HashMap<String, String>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SubscriptionOffset {
     earliest,
     latest,
@@ -167,6 +171,7 @@ pub fn subscription_offset_from_str(s: String) -> SubscriptionOffset {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct Subscription {
     pub id: String,
     pub topic: String,
@@ -207,6 +212,7 @@ pub fn generate_subscription_id() -> String {
     format!("sub-{}", now_nanos())
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SSEConnectionState {
     connecting,
     connected,
@@ -215,6 +221,7 @@ pub enum SSEConnectionState {
     closed,
 }
 
+#[derive(Clone, Debug)]
 pub struct SSEConnection {
     pub id: String,
     pub client_ip: String,
@@ -244,6 +251,7 @@ pub fn new_sse_connection(client_ip: String, user_agent: String) -> SSEConnectio
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct SSEConfig {
     pub heartbeat_interval_ms: isize,
     pub connection_timeout_ms: isize,
@@ -264,6 +272,7 @@ pub fn default_sse_config() -> SSEConfig {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WebSocketAction {
     subscribe,
     unsubscribe,
@@ -283,6 +292,7 @@ pub fn websocket_action_from_str(s: String) -> Option<WebSocketAction> {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct WebSocketMessage {
     pub action: WebSocketAction,
     pub topic: String,
@@ -294,6 +304,7 @@ pub struct WebSocketMessage {
     pub group_id: Option<String>,
 }
 
+#[derive(Clone, Debug)]
 pub struct WebSocketResponse {
     pub response_type: String,
     pub topic: String,
@@ -390,6 +401,7 @@ pub fn new_ws_pong_response() -> WebSocketResponse {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WebSocketConnectionState {
     connecting,
     open,
@@ -397,6 +409,7 @@ pub enum WebSocketConnectionState {
     closed,
 }
 
+#[derive(Clone, Debug)]
 pub struct WebSocketConnection {
     pub id: String,
     pub client_ip: String,
@@ -432,6 +445,7 @@ pub fn new_ws_connection(client_ip: String, user_agent: String) -> WebSocketConn
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct WebSocketConfig {
     pub ping_interval_ms: isize,
     pub pong_timeout_ms: isize,

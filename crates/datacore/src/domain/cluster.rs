@@ -1,5 +1,6 @@
 // DataCore Rust implementation.
 
+#[derive(Clone, Debug)]
 pub struct PartitionAssignment {
     pub topic_name: String,
     pub topic_id: Vec<u8>,
@@ -12,6 +13,7 @@ pub struct PartitionAssignment {
     pub reassigned_at: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct PartitionAssignmentSnapshot {
     pub cluster_id: String,
     pub version: i64,
@@ -20,18 +22,21 @@ pub struct PartitionAssignmentSnapshot {
     pub created_by: i32,
 }
 
+#[derive(Clone, Debug)]
 pub struct PartitionAssignerConfig {
     pub strategy: AssignmentStrategy,
     pub rack_aware: bool,
     pub sticky_assign: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AssignmentStrategy {
     round_robin,
     range,
     sticky,
 }
 
+#[derive(Clone, Debug)]
 pub struct BrokerInfo {
     pub broker_id: i32,
     pub host: String,
@@ -46,6 +51,7 @@ pub struct BrokerInfo {
     pub features: Vec<String>,
 }
 
+#[derive(Clone, Debug)]
 pub struct BrokerEndpoint {
     pub name: String,
     pub host: String,
@@ -53,6 +59,7 @@ pub struct BrokerEndpoint {
     pub security_protocol: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BrokerStatus {
     starting,
     active,
@@ -61,6 +68,7 @@ pub enum BrokerStatus {
     dead,
 }
 
+#[derive(Clone, Debug)]
 pub struct BrokerHeartbeat {
     pub broker_id: i32,
     pub timestamp: i64,
@@ -68,6 +76,7 @@ pub struct BrokerHeartbeat {
     pub wants_shutdown: bool,
 }
 
+#[derive(Clone, Debug)]
 pub struct BrokerLoad {
     pub connections: isize,
     pub requests_per_sec: f64,
@@ -77,6 +86,7 @@ pub struct BrokerLoad {
     pub memory_percent: f64,
 }
 
+#[derive(Clone, Debug)]
 pub struct ClusterMetadata {
     pub cluster_id: String,
     pub controller_id: i32,
@@ -99,6 +109,7 @@ pub fn new_cluster_metadata(cluster_id: String) -> ClusterMetadata {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct StorageCapability {
     pub name: String,
     pub supports_multi_broker: bool,
@@ -114,6 +125,7 @@ pub const s3_storage_capability: &'static str = "";
 
 pub const postgresql_storage_capability: &'static str = "";
 
+#[derive(Clone, Debug)]
 pub struct ClusterConfig {
     pub cluster_id: String,
     pub broker_heartbeat_interval_ms: i32,
@@ -122,6 +134,7 @@ pub struct ClusterConfig {
     pub multi_broker_enabled: bool,
 }
 
+#[derive(Clone, Debug)]
 pub struct ClusterEvent {
     pub event_type: ClusterEventType,
     pub broker_id: i32,
@@ -129,6 +142,7 @@ pub struct ClusterEvent {
     pub details: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ClusterEventType {
     broker_joined,
     broker_left,

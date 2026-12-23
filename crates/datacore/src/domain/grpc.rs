@@ -36,12 +36,14 @@ impl GrpcRecord {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcProduceRequest {
     pub topic: String,
     pub partition: Option<i32>,
     pub records: Vec<GrpcRecord>,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcRecord {
     pub key: Vec<u8>,
     pub value: Vec<u8>,
@@ -49,6 +51,7 @@ pub struct GrpcRecord {
     pub timestamp: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcProduceResponse {
     pub topic: String,
     pub partition: i32,
@@ -93,6 +96,7 @@ pub fn new_grpc_produce_error(
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcConsumeRequest {
     pub topic: String,
     pub partition: i32,
@@ -102,6 +106,7 @@ pub struct GrpcConsumeRequest {
     pub group_id: Option<String>,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcConsumeResponse {
     pub topic: String,
     pub partition: i32,
@@ -147,6 +152,7 @@ pub fn new_grpc_consume_error(
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcStreamRequest {
     pub request_type: GrpcStreamRequestType,
     pub produce: Option<GrpcProduceRequest>,
@@ -155,6 +161,7 @@ pub struct GrpcStreamRequest {
     pub ack: Option<GrpcAckRequest>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GrpcStreamRequestType {
     produce,
     subscribe,
@@ -173,11 +180,13 @@ pub fn grpc_stream_request_type_from_int(i: isize) -> GrpcStreamRequestType {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcCommitRequest {
     pub group_id: String,
     pub offsets: Vec<GrpcPartitionOffset>,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcPartitionOffset {
     pub topic: String,
     pub partition: i32,
@@ -185,12 +194,14 @@ pub struct GrpcPartitionOffset {
     pub metadata: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcAckRequest {
     pub topic: String,
     pub partition: i32,
     pub offset: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcStreamResponse {
     pub response_type: GrpcStreamResponseType,
     pub produce: Option<GrpcProduceResponse>,
@@ -200,6 +211,7 @@ pub struct GrpcStreamResponse {
     pub pong: Option<GrpcPongResponse>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GrpcStreamResponseType {
     produce_ack,
     message,
@@ -208,6 +220,7 @@ pub enum GrpcStreamResponseType {
     pong,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcMessageResponse {
     pub topic: String,
     pub partition: i32,
@@ -218,20 +231,24 @@ pub struct GrpcMessageResponse {
     pub headers: std::collections::HashMap<String, Vec<u8>>,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcCommitResponse {
     pub success: bool,
     pub message: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcErrorResponse {
     pub code: i32,
     pub message: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcPongResponse {
     pub timestamp: i64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GrpcConnectionState {
     connecting,
     ready,
@@ -240,6 +257,7 @@ pub enum GrpcConnectionState {
     closed,
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcConnection {
     pub id: String,
     pub client_ip: String,
@@ -254,6 +272,7 @@ pub struct GrpcConnection {
     pub stream_type: GrpcStreamType,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GrpcStreamType {
     unary,
     server_streaming,
@@ -278,6 +297,7 @@ pub fn new_grpc_connection(client_ip: String, stream_type: GrpcStreamType) -> Gr
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct GrpcConfig {
     pub port: isize,
     pub max_connections: isize,
