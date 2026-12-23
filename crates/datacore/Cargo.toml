@@ -1,0 +1,9 @@
+[package]
+name = "datacore"
+version = "0.55.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Kafka-compatible message broker (Rust skeleton port of the V implementation)"
+
+[dependencies]
+serde_json = "1"

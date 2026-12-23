@@ -1,5 +1,15 @@
 # DataCore Changelog
 
+## [Unreleased] -- 2026-12-23
+
+### Rust Skeleton Port
+- Added Cargo workspace (`Cargo.toml`) and `crates/datacore` crate mirroring `src/` layers
+- Added `scripts/v_to_rust_skeleton.py` to convert all 435 V files into Rust modules
+- Generated 882 structs, 62 enums, 54 traits, 17 type aliases, 234 constants, and 5560 `todo!()` stubs
+- Added minimal Rust CLI (`main.rs`) with `--help` and `--version`
+- V sources, tests, and Makefile kept intact until Rust parity
+- Verified with `cargo check --workspace` and `cargo test --workspace --no-run`
+
 ## [v0.55.0] -- 2026-03-29
 
 ### Performance

@@ -1,6 +1,30 @@
 # DataCore Remaining Issues Plan
 
-Updated: 2026-03-29 | Version: v0.55.0 | Branch: feature/codebase-health-v6
+Updated: 2026-12-23 | Version: v0.55.0 | Branch: feature/rust-migration
+
+## Rust Migration Skeleton (2026-12-23)
+
+User-approved scope: convert the full V codebase into a compilable Rust skeleton
+while keeping the V code and Makefile until Rust reaches feature parity.
+
+- [x] Create Cargo workspace/crate at `crates/datacore` mirroring `src/` modules
+      (`common`, `config`, `domain`, `service`, `infra`, `interface`, root CLI).
+- [x] Generate Rust structs/enums/traits/type aliases/constants and stubbed
+      functions/methods (`todo!()`) from all V source and test files.
+- [x] Normalize V types to Rust equivalents (primitives, Vec/HashMap/Option/Result,
+      tuples, references/Box, interfaces to `Box<dyn Trait>`).
+- [x] Verify `cargo check` / `cargo test --no-run` pass; add minimal Rust CLI
+      (`--help`, `--version`) in `main.rs`.
+- [x] Record generated-file mapping and remaining stub work in `docs/tasks.md`
+      and `docs/changelog.md`; commit on `feature/rust-migration` (no push/merge).
+
+Acceptance criteria:
+- `cargo check --workspace` succeeds.
+- `cargo test --workspace --no-run` compiles (V-derived tests marked ignored).
+- All 436 V files have a corresponding Rust module or documented mapping.
+- Existing V sources, tests, and Makefile targets are untouched.
+
+---
 
 ## Session History (v0.50.9 ~ v0.55.0)
 
