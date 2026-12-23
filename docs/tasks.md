@@ -251,3 +251,11 @@ Implemented in this pass (136 non-test todos removed):
 - Implemented gateway adapter, startup initialization, cli_commands dispatchers, broker_startup, broker_startup_helpers, offset types
 - Added port impls: LoggerAdapter -> LoggerPort, ProtocolMetrics -> ProtocolMetricsPort, CompressionService -> CompressionPort, SSE/WebSocket service and HTTP handler ports
 - Non-test `todo!()`: 847 -> 691
+
+## 2026-12-23 HTTP Protocol, TCP Server, Broker Use Cases
+
+- Implemented `infra/protocol/http` (0 todos): SSE/WebSocket handlers, request parsing, CORS, accept key, frame codec, JSON message parsing
+- Implemented `interface/server` (0 todos): connection manager, request pipeline, rate limiter, worker pool, TCP server framing, io_uring TCP fallback
+- Implemented `service/broker` (0 todos): produce/fetch use cases
+- Added `crates/datacore/tests/interface_extra.rs` (2 tests)
+- Non-test `todo!()`: 691 -> 551

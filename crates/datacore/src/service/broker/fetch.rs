@@ -1,24 +1,106 @@
-// DataCore Rust implementation.
+// Fetch use case (sequential/parallel partition fetch).
 
 impl FetchUseCase {
     pub fn execute(&mut self, req: FetchRequest) -> FetchResponse {
-        todo!()
+        if req.partitions.len() as i64 > parallel_threshold {
+            self.execute_parallel(req)
+        } else {
+            self.execute_sequential(req)
+        }
     }
     pub fn execute_sequential(&mut self, req: FetchRequest) -> FetchResponse {
-        todo!()
+        let partitions: Vec<FetchPartitionResponse> = req
+            .partitions
+            .into_iter()
+            .map(|p| self.fetch_partition(p))
+            .collect();
+        FetchResponse {
+            throttle_time_ms: 0,
+            error_code: 0,
+            partitions,
+        }
     }
     pub fn execute_parallel(&mut self, req: FetchRequest) -> FetchResponse {
-        todo!()
+        let (tx, rx) = std::sync::mpsc::channel();
+        let count = req.partitions.len();
+        for p in req.partitions {
+            self.fetch_partition_async(p, tx.clone());
+        }
+        drop(tx);
+        let mut partitions = Vec::with_capacity(count);
+        for resp in rx {
+            partitions.push(resp);
+        }
+        FetchResponse {
+            throttle_time_ms: 0,
+            error_code: 0,
+            partitions,
+        }
     }
     pub fn fetch_partition_async(
         &mut self,
         part_req: FetchPartitionRequest,
         ch: std::sync::mpsc::Sender<FetchPartitionResponse>,
     ) {
-        todo!()
+        let resp = self.fetch_partition(part_req);
+        let _ = ch.send(resp);
     }
     pub fn fetch_partition(&mut self, part_req: FetchPartitionRequest) -> FetchPartitionResponse {
-        todo!()
+        let topic = match self.topic_storage.get_topic(part_req.topic.clone()) {
+            Ok(t) => t,
+            Err(e) => {
+                return FetchPartitionResponse {
+                    topic: part_req.topic,
+                    partition: part_req.partition,
+                    error_code: crate::domain::ErrorCode::unknown_topic_or_partition as i16,
+                    high_watermark: 0,
+                    last_stable_offset: 0,
+                    log_start_offset: 0,
+                    records: Vec::new(),
+                }
+            }
+        };
+        if part_req.partition < 0 || part_req.partition >= topic.partition_count {
+            return FetchPartitionResponse {
+                topic: part_req.topic,
+                partition: part_req.partition,
+                error_code: crate::domain::ErrorCode::unknown_topic_or_partition as i16,
+                high_watermark: 0,
+                last_stable_offset: 0,
+                log_start_offset: 0,
+                records: Vec::new(),
+            };
+        }
+        let max_bytes = if part_req.max_bytes > 0 {
+            part_req.max_bytes
+        } else {
+            1024 * 1024
+        };
+        match self.record_storage.fetch(
+            part_req.topic.clone(),
+            part_req.partition,
+            part_req.fetch_offset,
+            max_bytes,
+        ) {
+            Ok(res) => FetchPartitionResponse {
+                topic: part_req.topic,
+                partition: part_req.partition,
+                error_code: 0,
+                high_watermark: res.high_watermark,
+                last_stable_offset: res.last_stable_offset,
+                log_start_offset: res.log_start_offset,
+                records: res.records,
+            },
+            Err(e) => FetchPartitionResponse {
+                topic: part_req.topic,
+                partition: part_req.partition,
+                error_code: crate::domain::ErrorCode::unknown_server_error as i16,
+                high_watermark: 0,
+                last_stable_offset: 0,
+                log_start_offset: 0,
+                records: Vec::new(),
+            },
+        }
     }
 }
 
@@ -32,7 +114,11 @@ pub fn new_fetch_usecase(
     topic_storage: Box<dyn crate::service::port::TopicStoragePort>,
     record_storage: Box<dyn crate::service::port::RecordStoragePort>,
 ) -> Box<FetchUseCase> {
-    todo!()
+    Box::new(FetchUseCase {
+        topic_storage,
+        record_storage,
+        logger: crate::service::port::logger_port::new_noop_logger(),
+    })
 }
 
 pub struct FetchPartitionRequest {

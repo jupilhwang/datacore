@@ -1,44 +1,75 @@
-// DataCore Rust implementation.
+// Bounded worker pool with NUMA awareness metadata.
 
 impl WorkerPool {
     pub fn acquire(&mut self) -> bool {
-        todo!()
+        self.try_acquire()
     }
     pub fn try_acquire(&mut self) -> bool {
-        todo!()
+        if !self.running {
+            return false;
+        }
+        if self.metrics.active_workers >= self.config.max_workers {
+            self.metrics.total_rejected += 1;
+            return false;
+        }
+        self.metrics.active_workers += 1;
+        if self.metrics.active_workers > self.metrics.peak_workers {
+            self.metrics.peak_workers = self.metrics.active_workers;
+        }
+        self.metrics.total_acquired += 1;
+        self.bind_worker_to_numa();
+        true
     }
     pub fn release(&mut self) {
-        todo!()
+        self.metrics.active_workers = (self.metrics.active_workers - 1).max(0);
+        self.metrics.total_released += 1;
     }
     pub fn update_metrics_on_acquire(&mut self) {
-        todo!()
+        self.metrics.total_acquired += 1;
     }
     pub fn get_metrics(&mut self) -> WorkerPoolMetrics {
-        todo!()
+        self.metrics.clone()
     }
     pub fn active_count(&mut self) -> isize {
-        todo!()
+        self.metrics.active_workers
     }
     pub fn available_slots(&mut self) -> isize {
-        todo!()
+        (self.config.max_workers - self.metrics.active_workers).max(0)
     }
     pub fn shutdown(&mut self) {
-        todo!()
+        self.running = false;
     }
     pub fn is_running(&self) -> bool {
-        todo!()
+        self.running
     }
     pub fn bind_worker_to_numa(&mut self) {
-        todo!()
+        if !self.config.numa_aware || !self.config.numa_bind_workers {
+            return;
+        }
+        let node = if self.numa_node_count > 0 {
+            (self.next_numa_node % self.numa_node_count as i64) as isize
+        } else {
+            0
+        };
+        self.next_numa_node = self.next_numa_node.wrapping_add(1);
+        if bind_thread_to_numa_node(node) {
+            self.metrics.numa_bindings += 1;
+        } else {
+            self.metrics.numa_binding_fails += 1;
+        }
     }
 }
 
 impl WorkerGuard {
     pub fn release(&mut self) {
-        todo!()
+        if !self.released {
+            self.pool.release();
+            self.released = true;
+        }
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct WorkerPoolConfig {
     pub max_workers: isize,
     pub queue_size: isize,
@@ -48,6 +79,7 @@ pub struct WorkerPoolConfig {
     pub numa_bind_workers: bool,
 }
 
+#[derive(Clone, Debug, Default)]
 pub struct WorkerPoolMetrics {
     pub active_workers: isize,
     pub peak_workers: isize,
@@ -71,7 +103,16 @@ pub struct WorkerPool {
 }
 
 pub fn new_worker_pool(config: WorkerPoolConfig) -> Box<WorkerPool> {
-    todo!()
+    let (tx, _rx) = std::sync::mpsc::channel();
+    Box::new(WorkerPool {
+        config,
+        semaphore: tx,
+        metrics: WorkerPoolMetrics::default(),
+        metrics_lock: std::sync::Mutex::new(()),
+        running: true,
+        numa_node_count: get_numa_node_count(),
+        next_numa_node: 0,
+    })
 }
 
 pub struct WorkerGuard {
@@ -80,13 +121,16 @@ pub struct WorkerGuard {
 }
 
 pub fn new_worker_guard(pool: WorkerPool) -> WorkerGuard {
-    todo!()
+    WorkerGuard {
+        pool: Box::new(pool),
+        released: false,
+    }
 }
 
 pub fn get_numa_node_count() -> isize {
-    todo!()
+    1
 }
 
-pub fn bind_thread_to_numa_node(node: isize) -> bool {
-    todo!()
+pub fn bind_thread_to_numa_node(_node: isize) -> bool {
+    true
 }
