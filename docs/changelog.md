@@ -3,6 +3,7 @@
 ## [Unreleased] -- 2026-12-23
 
 ### Rust Migration
+- Implemented CLI commands, option parsers, protocol builders/parsers, and health probes
 - Implemented Parquet encoder/decoder, Thrift compact protocol, RLE/bit-packed and dictionary decoders, and little-endian helpers
 - Implemented HTTP SSE/WebSocket handlers, TCP server components (connection manager, pipeline, rate limiter, worker pool, io_uring fallback), and broker produce/fetch use cases
 - Implemented auth stores/ACL/audit, transaction stores, memory storage adapter/mmap, gateway adapter, startup/CLI wiring, and missing port implementations

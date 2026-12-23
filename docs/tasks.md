@@ -265,3 +265,9 @@ Implemented in this pass (136 non-test todos removed):
 - Implemented `infra/encoding` (0 todos): Thrift compact writer/reader, RLE/bit-packed decoder, dictionary decoding, LE utils, Parquet types, encoder (pages + Thrift FileMetaData footer), metadata parser, decoder
 - Added `crates/datacore/tests/encoding.rs` (3 tests)
 - Non-test `todo!()`: 551 -> 434
+
+## 2026-12-23 CLI Commands
+
+- Implemented `interface/cli` (0 todos): cmd options/PID/output helpers, topic/produce/consume/group/share-group/offset/acl/cluster/health option parsers, Kafka request builders/response parsers, run commands
+- Added `crates/datacore/tests/cli.rs` (1 test)
+- Non-test `todo!()`: 434 -> 285
