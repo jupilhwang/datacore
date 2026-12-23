@@ -259,3 +259,9 @@ Implemented in this pass (136 non-test todos removed):
 - Implemented `service/broker` (0 todos): produce/fetch use cases
 - Added `crates/datacore/tests/interface_extra.rs` (2 tests)
 - Non-test `todo!()`: 691 -> 551
+
+## 2026-12-23 Parquet and Encoding Subsystem
+
+- Implemented `infra/encoding` (0 todos): Thrift compact writer/reader, RLE/bit-packed decoder, dictionary decoding, LE utils, Parquet types, encoder (pages + Thrift FileMetaData footer), metadata parser, decoder
+- Added `crates/datacore/tests/encoding.rs` (3 tests)
+- Non-test `todo!()`: 551 -> 434
