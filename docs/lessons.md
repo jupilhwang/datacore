@@ -228,3 +228,10 @@
 - **Mistake**: cargo check만 실행하고 기존 V 테스트/빌드와 Rust 전체 build/test를 실행하지 않은 채 완료로 보고함
 - **Rule**: 변환 작업 완료 보고 전 기존 V 테스트(make test 또는 v test)와 Rust build/test(cargo build, cargo test, cargo clippy, cargo fmt --check)를 모두 실행하고 결과를 기록한다.
 - **Project**: DataCore
+
+## ErrorPattern_2612230929_check-kafka-client-before-skipping-e2e
+
+- **Trigger**: 외부 Kafka 클라이언트로 E2E 검증이 필요한 상황
+- **Mistake**: kcat/kafka-console-*만 찾고 없다고 판단해 Kafka 클라이언트 E2E 검증을 생략함
+- **Rule**: E2E 검증 전 kcat, kafka-* CLI, Python kafka 모듈, 컨테이너 등 사용 가능한 Kafka 클라이언트를 모두 탐색하고 실제 produce/consume/metadata를 검증한다.
+- **Project**: DataCore

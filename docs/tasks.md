@@ -99,3 +99,21 @@
 - Remaining: 5,546 generated `todo!()` stubs in non-core modules/tests
   (schema registry, transactions, REST/gRPC/streaming, S3/Postgres, replication,
   compression, observability, performance, auth/ACL, generated tests).
+
+## 2026-12-23 Kafka 4.4 CLI E2E Verification
+
+- Found local Kafka 4.4.0 CLI (`/opt/homebrew/bin/kafka-*`).
+- Fixed Rust broker compatibility with Kafka 4.4 client:
+  - ApiVersions request header v2 tagged fields for v3+ and v5 request fields
+    (ClusterId/NodeId); ApiVersions max version 5.
+  - Added InitProducerId (v0-v1) for idempotent producer support.
+  - Added DescribeConfigs (v1-v3) for `kafka-topics --describe`.
+  - Fixed DescribeGroups v4 fields (`group_instance_id`, `authorized_operations`).
+- Verified against Rust broker with Kafka 4.4 CLI:
+  - `kafka-broker-api-versions`: PASS
+  - `kafka-topics --create/--list/--describe/--delete`: PASS
+  - `kafka-console-producer`: PASS (idempotent producer)
+  - `kafka-console-consumer` simple and `--group`: PASS (2/2 messages)
+  - `kafka-consumer-groups --list/--describe`: PASS
+- Verified Rust CLI smoke, `cargo test --workspace` (5 passed),
+  `cargo clippy`, `cargo fmt --check`, V `make build`, V `make test` (85/85).

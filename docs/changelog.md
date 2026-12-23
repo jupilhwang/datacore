@@ -2,6 +2,11 @@
 
 ## [Unreleased] -- 2026-12-23
 
+### Kafka 4.4 CLI E2E Compatibility
+- Fixed ApiVersions v5 request/header parsing and InitProducerId for idempotent producers
+- Added DescribeConfigs and fixed DescribeGroups v4 response fields
+- Verified full Kafka 4.4 CLI workflow: api-versions, topics CRUD, produce, consume, consumer groups
+
 ### Rust Core Broker (Phase 2)
 - Added consumer group coordinator APIs (JoinGroup/SyncGroup/Heartbeat/LeaveGroup/ListGroups/DescribeGroups/DeleteGroups)
 - Added CLI Kafka client and `topic`, `produce`, `consume`, `health` commands

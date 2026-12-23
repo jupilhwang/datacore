@@ -220,8 +220,9 @@ fn test_broker_core_protocol() {
     }
     let _throttle = c.i32();
 
-    // ApiVersions v3 flexible request/response
+    // ApiVersions v3 flexible request/response (request header v2 has tagged fields)
     let mut req = request_header(18, 3, 2, "test");
+    req.push(0); // request header tagged fields
     let mut body = Vec::new();
     let name = b"test-client";
     put_uvarint(&mut body, name.len() as u64 + 1);

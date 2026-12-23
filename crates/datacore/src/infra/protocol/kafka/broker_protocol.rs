@@ -5,6 +5,7 @@
 use crate::config::Config;
 use crate::infra::storage::plugins::memory::MemoryStore;
 use std::collections::{BTreeMap, HashMap};
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
 const API_PRODUCE: i16 = 0;
@@ -23,6 +24,8 @@ const API_LIST_GROUPS: i16 = 16;
 const API_API_VERSIONS: i16 = 18;
 const API_CREATE_TOPICS: i16 = 19;
 const API_DELETE_TOPICS: i16 = 20;
+const API_INIT_PRODUCER_ID: i16 = 22;
+const API_DESCRIBE_CONFIGS: i16 = 32;
 const API_DELETE_GROUPS: i16 = 42;
 
 const ERR_NONE: i16 = 0;
@@ -56,6 +59,7 @@ pub struct KafkaBroker {
     config: Config,
     store: Arc<MemoryStore>,
     groups: Mutex<HashMap<String, GroupState>>,
+    next_producer_id: AtomicI64,
 }
 
 impl KafkaBroker {
@@ -64,6 +68,7 @@ impl KafkaBroker {
             config,
             store,
             groups: Mutex::new(HashMap::new()),
+            next_producer_id: AtomicI64::new(1000),
         }
     }
 
@@ -92,7 +97,7 @@ impl KafkaBroker {
 
         let (response_body, response_version) = match api_key {
             API_API_VERSIONS => {
-                let ver = api_version.min(3);
+                let ver = api_version.min(5);
                 (self.handle_api_versions(body, ver)?, ver)
             }
             API_METADATA => {
@@ -200,6 +205,30 @@ impl KafkaBroker {
                 }
                 (self.handle_delete_groups(body, api_version)?, api_version)
             }
+            API_INIT_PRODUCER_ID => {
+                if api_version > 1 {
+                    return Err(format!(
+                        "unsupported InitProducerId version {}",
+                        api_version
+                    ));
+                }
+                (
+                    self.handle_init_producer_id(body, api_version)?,
+                    api_version,
+                )
+            }
+            API_DESCRIBE_CONFIGS => {
+                if !(1..=3).contains(&api_version) {
+                    return Err(format!(
+                        "unsupported DescribeConfigs version {}",
+                        api_version
+                    ));
+                }
+                (
+                    self.handle_describe_configs(body, api_version)?,
+                    api_version,
+                )
+            }
             other => return Err(format!("unsupported API key {}", other)),
         };
 
@@ -219,9 +248,13 @@ impl KafkaBroker {
             let mut r = Reader::new(body);
             let _name = r.read_compact_string()?;
             let _ver = r.read_compact_string()?;
+            if version >= 5 {
+                let _cluster_id = r.read_compact_nullable_string()?;
+                let _node_id = r.read_i32()?;
+            }
             r.skip_tagged_fields()?;
         }
-        let supported: [(i16, i16, i16); 17] = [
+        let supported: [(i16, i16, i16); 19] = [
             (API_PRODUCE, 0, 8),
             (API_FETCH, 0, 11),
             (API_LIST_OFFSETS, 0, 5),
@@ -235,9 +268,11 @@ impl KafkaBroker {
             (API_SYNC_GROUP, 0, 3),
             (API_DESCRIBE_GROUPS, 0, 4),
             (API_LIST_GROUPS, 0, 2),
-            (API_API_VERSIONS, 0, 3),
+            (API_API_VERSIONS, 0, 5),
             (API_CREATE_TOPICS, 0, 4),
             (API_DELETE_TOPICS, 0, 3),
+            (API_INIT_PRODUCER_ID, 0, 1),
+            (API_DESCRIBE_CONFIGS, 1, 3),
             (API_DELETE_GROUPS, 0, 1),
         ];
         let mut w = Writer::new();
@@ -1190,10 +1225,16 @@ impl KafkaBroker {
                     w.put_array_len(g.members.len());
                     for (mid, m) in &g.members {
                         w.put_string(mid);
+                        if version >= 4 {
+                            w.put_nullable_string(m.group_instance_id.as_deref());
+                        }
                         w.put_string("");
                         w.put_string("");
                         w.put_bytes(&m.metadata);
                         w.put_bytes(&m.assignment);
+                    }
+                    if version >= 3 {
+                        w.put_i32(i32::MIN);
                     }
                 }
                 None => {
@@ -1203,6 +1244,9 @@ impl KafkaBroker {
                     w.put_string("");
                     w.put_string("");
                     w.put_array_len(0);
+                    if version >= 3 {
+                        w.put_i32(i32::MIN);
+                    }
                 }
             }
         }
@@ -1236,6 +1280,75 @@ impl KafkaBroker {
         }
         Ok(w.into_bytes())
     }
+
+    fn handle_init_producer_id(&self, body: &[u8], _version: i16) -> Result<Vec<u8>, String> {
+        let mut r = Reader::new(body);
+        let _transactional_id = r.read_nullable_string()?;
+        let _transaction_timeout_ms = r.read_i32()?;
+        let producer_id = self.next_producer_id.fetch_add(1, Ordering::Relaxed);
+        let mut w = Writer::new();
+        w.put_i32(0); // throttle_time_ms
+        w.put_i16(ERR_NONE);
+        w.put_i64(producer_id);
+        w.put_i16(0); // producer_epoch
+        Ok(w.into_bytes())
+    }
+
+    fn handle_describe_configs(&self, body: &[u8], version: i16) -> Result<Vec<u8>, String> {
+        let mut r = Reader::new(body);
+        let count = r.read_array_len()?;
+        struct Res {
+            resource_type: i8,
+            resource_name: String,
+            error_code: i16,
+        }
+        let mut resources = Vec::new();
+        for _ in 0..count.max(0) {
+            let resource_type = r.read_i8()?;
+            let resource_name = r.read_string()?;
+            let key_count = r.read_array_len()?;
+            if key_count > 0 {
+                for _ in 0..key_count {
+                    let _ = r.read_string()?;
+                }
+            }
+            let error_code = if resource_type == 2 {
+                if self.store.get_topic(&resource_name).is_some() {
+                    ERR_NONE
+                } else {
+                    ERR_UNKNOWN_TOPIC_OR_PARTITION
+                }
+            } else {
+                ERR_NONE
+            };
+            resources.push(Res {
+                resource_type,
+                resource_name,
+                error_code,
+            });
+        }
+        if version >= 1 {
+            let _include_synonyms = r.read_i8()?;
+        }
+        if version >= 3 {
+            let _include_documentation = r.read_i8()?;
+        }
+        let mut w = Writer::new();
+        w.put_i32(0); // throttle_time_ms
+        w.put_array_len(resources.len());
+        for res in &resources {
+            w.put_i16(res.error_code);
+            if res.error_code == ERR_NONE {
+                w.put_nullable_string(None);
+            } else {
+                w.put_nullable_string(Some("unknown topic"));
+            }
+            w.put_i8(res.resource_type);
+            w.put_string(&res.resource_name);
+            w.put_array_len(0); // configs
+        }
+        Ok(w.into_bytes())
+    }
 }
 
 fn is_flexible_request_header(api_key: i16, version: i16) -> bool {
@@ -1244,7 +1357,7 @@ fn is_flexible_request_header(api_key: i16, version: i16) -> bool {
         API_FETCH => version >= 12,
         API_LIST_OFFSETS => version >= 6,
         API_METADATA => version >= 9,
-        API_API_VERSIONS => false,
+        API_API_VERSIONS => version >= 3,
         _ => false,
     }
 }
@@ -1347,6 +1460,16 @@ impl<'a> Reader<'a> {
         let actual = (len - 1) as usize;
         let bytes = self.take(actual)?;
         Ok(String::from_utf8_lossy(bytes).into_owned())
+    }
+
+    fn read_compact_nullable_string(&mut self) -> Result<Option<String>, String> {
+        let len = self.read_uvarint()?;
+        if len == 0 {
+            return Ok(None);
+        }
+        let actual = (len - 1) as usize;
+        let bytes = self.take(actual)?;
+        Ok(Some(String::from_utf8_lossy(bytes).into_owned()))
     }
 
     fn skip_tagged_fields(&mut self) -> Result<(), String> {
