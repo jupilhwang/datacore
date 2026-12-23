@@ -52,8 +52,8 @@ impl crate::interface::rest::RestServer {
 }
 
 pub struct SSEStatsResponse {
-    pub active_connections: i32,
-    pub total_subscriptions: i32,
+    pub active_connections: isize,
+    pub total_subscriptions: isize,
     pub messages_sent: i64,
     pub bytes_sent: i64,
     pub connections_created: i64,
@@ -61,8 +61,8 @@ pub struct SSEStatsResponse {
 }
 
 pub struct WSStatsResponse {
-    pub active_connections: i32,
-    pub total_subscriptions: i32,
+    pub active_connections: isize,
+    pub total_subscriptions: isize,
     pub messages_sent: i64,
     pub messages_received: i64,
     pub bytes_sent: i64,

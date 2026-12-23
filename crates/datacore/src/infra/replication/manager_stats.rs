@@ -31,7 +31,7 @@ impl crate::infra::replication::Manager {
     pub fn record_stats_heartbeat(&mut self) {
         todo!()
     }
-    pub fn record_stats_orphans_cleaned(&mut self, count: i32) {
+    pub fn record_stats_orphans_cleaned(&mut self, count: isize) {
         todo!()
     }
     pub fn record_stats_ttl_dropped(&mut self, count: i64) {

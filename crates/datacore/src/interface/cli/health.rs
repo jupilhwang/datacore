@@ -5,7 +5,7 @@ pub struct HealthOptions {
     pub bootstrap_server: String,
     pub rest_endpoint: String,
     pub pid_path: String,
-    pub timeout_sec: i32,
+    pub timeout_sec: isize,
 }
 
 pub fn parse_health_options(args: Vec<String>) -> HealthOptions {
@@ -28,11 +28,11 @@ pub fn print_health_help() {
     todo!()
 }
 
-pub fn check_kafka_connectivity(addr: String, timeout_sec: i32) -> bool {
+pub fn check_kafka_connectivity(addr: String, timeout_sec: isize) -> bool {
     todo!()
 }
 
-pub fn check_rest_api(endpoint: String, timeout_sec: i32) -> bool {
+pub fn check_rest_api(endpoint: String, timeout_sec: isize) -> bool {
     todo!()
 }
 

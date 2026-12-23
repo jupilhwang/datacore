@@ -21,7 +21,7 @@ pub fn new_produce_usecase(
 
 pub struct ProduceRequest {
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub records: Vec<crate::domain::Record>,
     pub acks: i16,
     pub timeout_ms: i32,
@@ -29,7 +29,7 @@ pub struct ProduceRequest {
 
 pub struct ProduceResponse {
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub error_code: i16,
     pub base_offset: i64,
     pub log_append_time: i64,

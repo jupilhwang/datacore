@@ -9,6 +9,7 @@
 - Fixed V 0.5.3 compiler strictness issues (`@[heap]`, `or {}` unwraps, empty `or` block, `init` name, `inc_by` type)
 - Fixed Avro zigzag varint encoding for negative i64 and TCP error-response codegen workaround
 - Verified `make build` and `make test` (85/85 pass)
+- Synced Rust skeleton with V 0.5.3 integer widths (`int` -> `isize`, `uint` -> `usize`) and `init_crc` rename
 
 ### Rust Skeleton Port
 - Added Cargo workspace (`Cargo.toml`) and `crates/datacore` crate mirroring `src/` layers

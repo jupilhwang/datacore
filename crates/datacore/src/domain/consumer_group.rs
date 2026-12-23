@@ -9,13 +9,13 @@ impl GroupState {
 
 pub struct ConsumerGroup {
     pub group_id: String,
-    pub generation_id: i32,
+    pub generation_id: isize,
     pub protocol_type: String,
     pub protocol: String,
     pub leader: String,
     pub state: GroupState,
     pub members: Vec<GroupMember>,
-    pub members_map: std::collections::HashMap<String, i32>,
+    pub members_map: std::collections::HashMap<String, isize>,
 }
 
 pub enum GroupState {

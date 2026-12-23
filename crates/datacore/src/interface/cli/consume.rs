@@ -4,35 +4,39 @@
 pub struct ConsumeOptions {
     pub bootstrap_server: String,
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub group: String,
     pub offset: String,
-    pub max_messages: i32,
-    pub timeout_ms: i32,
+    pub max_messages: isize,
+    pub timeout_ms: isize,
     pub from_beginning: bool,
 }
 
-pub fn set_bootstrap_server_opt(opts: ConsumeOptions, args: Vec<String>, i: i32) -> ConsumeOptions {
+pub fn set_bootstrap_server_opt(
+    opts: ConsumeOptions,
+    args: Vec<String>,
+    i: isize,
+) -> ConsumeOptions {
     todo!()
 }
 
-pub fn set_topic_opt(opts: ConsumeOptions, args: Vec<String>, i: i32) -> ConsumeOptions {
+pub fn set_topic_opt(opts: ConsumeOptions, args: Vec<String>, i: isize) -> ConsumeOptions {
     todo!()
 }
 
-pub fn set_partition_opt(opts: ConsumeOptions, args: Vec<String>, i: i32) -> ConsumeOptions {
+pub fn set_partition_opt(opts: ConsumeOptions, args: Vec<String>, i: isize) -> ConsumeOptions {
     todo!()
 }
 
-pub fn set_group_opt(opts: ConsumeOptions, args: Vec<String>, i: i32) -> ConsumeOptions {
+pub fn set_group_opt(opts: ConsumeOptions, args: Vec<String>, i: isize) -> ConsumeOptions {
     todo!()
 }
 
-pub fn set_offset_opt(opts: ConsumeOptions, args: Vec<String>, i: i32) -> ConsumeOptions {
+pub fn set_offset_opt(opts: ConsumeOptions, args: Vec<String>, i: isize) -> ConsumeOptions {
     todo!()
 }
 
-pub fn set_max_messages_opt(opts: ConsumeOptions, args: Vec<String>, i: i32) -> ConsumeOptions {
+pub fn set_max_messages_opt(opts: ConsumeOptions, args: Vec<String>, i: isize) -> ConsumeOptions {
     todo!()
 }
 
@@ -52,12 +56,12 @@ pub fn print_record(
     record: ConsumedRecord,
     opts: ConsumeOptions,
     topic: String,
-    partition: i32,
+    partition: isize,
 ) -> i64 {
     todo!()
 }
 
-pub fn should_stop_consuming(message_count: i32, max_messages: i32) -> bool {
+pub fn should_stop_consuming(message_count: isize, max_messages: isize) -> bool {
     todo!()
 }
 
@@ -65,8 +69,8 @@ pub fn fetch_and_process_records(
     conn: std::net::TcpStream,
     opts: ConsumeOptions,
     fetch_offset: i64,
-    message_count: i32,
-) -> (i64, i32, bool) {
+    message_count: isize,
+) -> (i64, isize, bool) {
     todo!()
 }
 
@@ -88,13 +92,13 @@ pub fn get_starting_offset(conn: std::net::TcpStream, opts: ConsumeOptions) -> R
 pub fn get_list_offset(
     conn: std::net::TcpStream,
     topic: String,
-    partition: i32,
+    partition: isize,
     timestamp: i64,
 ) -> Result<i64, String> {
     todo!()
 }
 
-pub fn build_list_offsets_request(topic: String, partition: i32, timestamp: i64) -> Vec<u8> {
+pub fn build_list_offsets_request(topic: String, partition: isize, timestamp: i64) -> Vec<u8> {
     todo!()
 }
 
@@ -106,16 +110,16 @@ pub fn write_negative_i32(body: Vec<u8>) {
     todo!()
 }
 
-pub fn write_zeroes(body: Vec<u8>, count: i32) {
+pub fn write_zeroes(body: Vec<u8>, count: isize) {
     todo!()
 }
 
 pub fn build_fetch_request(
     topic: String,
-    partition: i32,
+    partition: isize,
     offset: i64,
-    max_bytes: i32,
-    timeout_ms: i32,
+    max_bytes: isize,
+    timeout_ms: isize,
 ) -> Vec<u8> {
     todo!()
 }
@@ -124,7 +128,7 @@ pub fn parse_fetch_response(response: Vec<u8>) -> Vec<ConsumedRecord> {
     todo!()
 }
 
-pub fn try_parse_record_batch(data: Vec<u8>, start: i32) -> Vec<ConsumedRecord> {
+pub fn try_parse_record_batch(data: Vec<u8>, start: isize) -> Vec<ConsumedRecord> {
     todo!()
 }
 

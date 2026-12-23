@@ -27,7 +27,7 @@ pub struct GrpcProduceResponse {
     pub topic: String,
     pub partition: i32,
     pub base_offset: i64,
-    pub record_count: i32,
+    pub record_count: isize,
     pub timestamp: i64,
     pub error_code: i32,
     pub error_msg: String,
@@ -37,7 +37,7 @@ pub fn new_grpc_produce_response(
     topic: String,
     partition: i32,
     base_offset: i64,
-    count: i32,
+    count: isize,
 ) -> GrpcProduceResponse {
     todo!()
 }
@@ -55,8 +55,8 @@ pub struct GrpcConsumeRequest {
     pub topic: String,
     pub partition: i32,
     pub offset: i64,
-    pub max_records: i32,
-    pub max_bytes: i32,
+    pub max_records: isize,
+    pub max_bytes: isize,
     pub group_id: Option<String>,
 }
 
@@ -105,7 +105,7 @@ pub enum GrpcStreamRequestType {
     ping,
 }
 
-pub fn grpc_stream_request_type_from_int(i: i32) -> GrpcStreamRequestType {
+pub fn grpc_stream_request_type_from_int(i: isize) -> GrpcStreamRequestType {
     todo!()
 }
 
@@ -202,14 +202,14 @@ pub fn new_grpc_connection(client_ip: String, stream_type: GrpcStreamType) -> Gr
 }
 
 pub struct GrpcConfig {
-    pub port: i32,
-    pub max_connections: i32,
-    pub max_message_size: i32,
-    pub max_concurrent_streams: i32,
-    pub keepalive_time_ms: i32,
-    pub keepalive_timeout_ms: i32,
-    pub connection_timeout_ms: i32,
-    pub max_batch_size: i32,
+    pub port: isize,
+    pub max_connections: isize,
+    pub max_message_size: isize,
+    pub max_concurrent_streams: isize,
+    pub keepalive_time_ms: isize,
+    pub keepalive_timeout_ms: isize,
+    pub connection_timeout_ms: isize,
+    pub max_batch_size: isize,
     pub enable_reflection: bool,
 }
 

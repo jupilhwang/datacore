@@ -42,25 +42,25 @@ pub fn decode_message(reader: ProtoReader, schema: ProtoMessage) -> Result<Strin
 pub fn decode_field(
     reader: ProtoReader,
     field: ProtoField,
-    wire_type: i32,
+    wire_type: isize,
 ) -> Result<String, String> {
     todo!()
 }
 
-pub fn skip_field(reader: ProtoReader, wire_type: i32) -> Result<(), String> {
+pub fn skip_field(reader: ProtoReader, wire_type: isize) -> Result<(), String> {
     todo!()
 }
 
 pub struct ProtoReader {
     pub data: Vec<u8>,
-    pub pos: i32,
+    pub pos: isize,
 }
 
 pub fn proto_decode_varint(reader: ProtoReader) -> Result<u64, String> {
     todo!()
 }
 
-pub fn proto_decode_zigzag32(reader: ProtoReader) -> Result<i32, String> {
+pub fn proto_decode_zigzag32(reader: ProtoReader) -> Result<isize, String> {
     todo!()
 }
 
@@ -76,7 +76,7 @@ pub fn proto_decode_fixed64(reader: ProtoReader) -> Result<u64, String> {
     todo!()
 }
 
-pub fn get_wire_type(field_type: String) -> i32 {
+pub fn get_wire_type(field_type: String) -> isize {
     todo!()
 }
 
@@ -88,7 +88,7 @@ pub struct ProtoMessage {
 pub struct ProtoField {
     pub name: String,
     pub field_type: String,
-    pub number: i32,
+    pub number: isize,
     pub is_repeated: bool,
     pub is_optional: bool,
     pub is_enum: bool,

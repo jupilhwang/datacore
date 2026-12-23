@@ -38,14 +38,14 @@ pub fn new_fetch_usecase(
 
 pub struct FetchPartitionRequest {
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub fetch_offset: i64,
-    pub max_bytes: i32,
+    pub max_bytes: isize,
 }
 
 pub struct FetchPartitionResponse {
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub error_code: i16,
     pub high_watermark: i64,
     pub last_stable_offset: i64,

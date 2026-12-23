@@ -23,7 +23,7 @@ pub struct ShareMemberSubscription {
 pub struct ShareTopicMetadata {
     pub topic_id: Vec<u8>,
     pub topic_name: String,
-    pub partition_count: i32,
+    pub partition_count: isize,
 }
 
 pub struct ShareGroupSimpleAssignor {}

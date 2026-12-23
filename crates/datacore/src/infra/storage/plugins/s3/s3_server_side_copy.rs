@@ -8,7 +8,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn merge_segments_server_side(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         index: crate::infra::storage::plugins::s3::PartitionIndex,
         segments: Vec<crate::infra::storage::plugins::s3::LogSegment>,
     ) -> Result<(), String> {

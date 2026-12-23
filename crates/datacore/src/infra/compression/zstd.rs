@@ -14,7 +14,7 @@ impl ZstdCompressor {
 }
 
 pub struct ZstdCompressor {
-    pub level: i32,
+    pub level: isize,
 }
 
 pub const zstd_magic_number: i64 = 4247762216;
@@ -23,7 +23,7 @@ pub fn new_zstd_compressor() -> Box<ZstdCompressor> {
     todo!()
 }
 
-pub fn new_zstd_compressor_with_level(level: i32) -> Box<ZstdCompressor> {
+pub fn new_zstd_compressor_with_level(level: isize) -> Box<ZstdCompressor> {
     todo!()
 }
 

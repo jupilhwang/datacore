@@ -9,7 +9,7 @@ pub fn new_compressor(
 
 pub fn new_compressor_with_level(
     compression_type: crate::infra::compression::CompressionType,
-    level: i32,
+    level: isize,
 ) -> Result<Box<dyn crate::infra::compression::Compressor>, String> {
     todo!()
 }

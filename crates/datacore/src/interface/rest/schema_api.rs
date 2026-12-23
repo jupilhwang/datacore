@@ -2,7 +2,12 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 impl SchemaAPI {
-    pub fn handle_request(&mut self, method: String, path: String, body: String) -> (i32, String) {
+    pub fn handle_request(
+        &mut self,
+        method: String,
+        path: String,
+        body: String,
+    ) -> (isize, String) {
         todo!()
     }
     pub fn handle_subjects(
@@ -10,7 +15,7 @@ impl SchemaAPI {
         method: String,
         parts: Vec<String>,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
     pub fn handle_schemas(
@@ -18,7 +23,7 @@ impl SchemaAPI {
         method: String,
         parts: Vec<String>,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
     pub fn handle_config(
@@ -26,7 +31,7 @@ impl SchemaAPI {
         method: String,
         parts: Vec<String>,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
     pub fn handle_compatibility(
@@ -34,60 +39,65 @@ impl SchemaAPI {
         method: String,
         parts: Vec<String>,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
-    pub fn list_subjects(&mut self) -> (i32, String) {
+    pub fn list_subjects(&mut self) -> (isize, String) {
         todo!()
     }
-    pub fn get_subject(&mut self, subject: String) -> (i32, String) {
+    pub fn get_subject(&mut self, subject: String) -> (isize, String) {
         todo!()
     }
-    pub fn delete_subject(&mut self, subject: String) -> (i32, String) {
+    pub fn delete_subject(&mut self, subject: String) -> (isize, String) {
         todo!()
     }
-    pub fn list_versions(&mut self, subject: String) -> (i32, String) {
+    pub fn list_versions(&mut self, subject: String) -> (isize, String) {
         todo!()
     }
-    pub fn register_schema(&mut self, subject: String, body: String) -> (i32, String) {
+    pub fn register_schema(&mut self, subject: String, body: String) -> (isize, String) {
         todo!()
     }
-    pub fn get_schema_by_version(&mut self, subject: String, version: i32) -> (i32, String) {
+    pub fn get_schema_by_version(&mut self, subject: String, version: isize) -> (isize, String) {
         todo!()
     }
-    pub fn delete_version(&mut self, subject: String, version: i32) -> (i32, String) {
+    pub fn delete_version(&mut self, subject: String, version: isize) -> (isize, String) {
         todo!()
     }
-    pub fn get_raw_schema(&mut self, subject: String, version: i32) -> (i32, String) {
+    pub fn get_raw_schema(&mut self, subject: String, version: isize) -> (isize, String) {
         todo!()
     }
-    pub fn get_schema_by_id(&mut self, schema_id: i32) -> (i32, String) {
+    pub fn get_schema_by_id(&mut self, schema_id: isize) -> (isize, String) {
         todo!()
     }
-    pub fn get_raw_schema_by_id(&mut self, schema_id: i32) -> (i32, String) {
+    pub fn get_raw_schema_by_id(&mut self, schema_id: isize) -> (isize, String) {
         todo!()
     }
-    pub fn get_global_config(&mut self) -> (i32, String) {
+    pub fn get_global_config(&mut self) -> (isize, String) {
         todo!()
     }
-    pub fn set_global_config(&mut self, body: String) -> (i32, String) {
+    pub fn set_global_config(&mut self, body: String) -> (isize, String) {
         todo!()
     }
-    pub fn get_subject_config(&mut self, subject: String) -> (i32, String) {
+    pub fn get_subject_config(&mut self, subject: String) -> (isize, String) {
         todo!()
     }
-    pub fn set_subject_config(&mut self, subject: String, body: String) -> (i32, String) {
+    pub fn set_subject_config(&mut self, subject: String, body: String) -> (isize, String) {
         todo!()
     }
     pub fn check_compatibility(
         &mut self,
         subject: String,
-        version: i32,
+        version: isize,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
-    pub fn error_response(&self, status: i32, error_code: i32, message: String) -> (i32, String) {
+    pub fn error_response(
+        &self,
+        status: isize,
+        error_code: isize,
+        message: String,
+    ) -> (isize, String) {
         todo!()
     }
 }
@@ -111,7 +121,7 @@ pub struct RegisterSchemaRequest {
 pub struct ReferenceRequest {
     pub name: String,
     pub subject: String,
-    pub version: i32,
+    pub version: isize,
 }
 
 pub struct SchemaResponse {
@@ -120,13 +130,13 @@ pub struct SchemaResponse {
 }
 
 pub struct RegisterResponse {
-    pub id: i32,
+    pub id: isize,
 }
 
 pub struct VersionResponse {
     pub subject: String,
-    pub id: i32,
-    pub version: i32,
+    pub id: isize,
+    pub version: isize,
     pub schema: String,
     pub schema_type: String,
 }
@@ -144,6 +154,6 @@ pub struct CompatibilityCheckResponse {
 }
 
 pub struct ErrorResponse {
-    pub error_code: i32,
+    pub error_code: isize,
     pub message: String,
 }

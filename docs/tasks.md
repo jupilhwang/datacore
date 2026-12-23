@@ -50,3 +50,17 @@
   Avro zigzag negative varint, and TCP error-response `or` block codegen workaround.
 - Verified: `make build` PASS, `make test` PASS (85/85).
 - `make lint` still reports pre-existing vfmt differences on 83 files under V 0.5.3.
+
+## 2026-12-23 V 0.5.3 ↔ Rust Skeleton Comparison
+
+- File parity: 435 V source files ↔ 435 generated Rust files (exact path match, no missing/extra).
+- Synced generator with V 0.5.3 integer widths: `int` -> `isize`, `uint` -> `usize`
+  (V 0.5.3 `sizeof(int/uint) == 8` on 64-bit); regenerated 198 Rust files.
+- Reflected V changes in Rust: `crc32c.init_crc`, pointer-sized types in
+  zstd/io_uring/numa/io_benchmark; `json` -> `json2` and `os.exec` changes are
+  body/import-only (Rust bodies remain `todo!()`).
+- Remaining known gaps: 29 methods skipped (external/interface receivers),
+  74 `serde_json::Value` fallbacks for unresolved/external types, all 5,560
+  function bodies still stubbed.
+- Verified: V `make build` PASS, V `make test` 85/85 PASS; Rust `cargo check`,
+  `cargo test --no-run`, `cargo clippy`, `cargo fmt --check` PASS.

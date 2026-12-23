@@ -11,7 +11,7 @@ impl IoUring {
     pub fn submit_sqe(&mut self) {
         todo!()
     }
-    pub fn submit(&mut self, wait_nr: u32) -> Result<i32, String> {
+    pub fn submit(&mut self, wait_nr: u32) -> Result<isize, String> {
         todo!()
     }
     pub fn peek_cqe(&self) -> Option<Box<IoUringCqe>> {
@@ -26,40 +26,40 @@ impl IoUring {
     pub fn get_stats(&self) -> IoUringStats {
         todo!()
     }
-    pub fn prep_read(&mut self, fd: i32, buf: Vec<u8>, offset: i64, user_data: u64) -> bool {
+    pub fn prep_read(&mut self, fd: isize, buf: Vec<u8>, offset: i64, user_data: u64) -> bool {
         todo!()
     }
-    pub fn prep_write(&mut self, fd: i32, buf: Vec<u8>, offset: i64, user_data: u64) -> bool {
+    pub fn prep_write(&mut self, fd: isize, buf: Vec<u8>, offset: i64, user_data: u64) -> bool {
         todo!()
     }
-    pub fn prep_fsync(&mut self, fd: i32, user_data: u64) -> bool {
+    pub fn prep_fsync(&mut self, fd: isize, user_data: u64) -> bool {
         todo!()
     }
     pub fn prep_nop(&mut self, user_data: u64) -> bool {
         todo!()
     }
-    pub fn prep_accept(&mut self, listen_fd: i32, user_data: u64) -> bool {
+    pub fn prep_accept(&mut self, listen_fd: isize, user_data: u64) -> bool {
         todo!()
     }
     pub fn prep_accept_with_addr(
         &mut self,
-        listen_fd: i32,
+        listen_fd: isize,
         addr: Box<SockaddrIn>,
         addrlen: u32,
         user_data: u64,
     ) -> bool {
         todo!()
     }
-    pub fn prep_recv(&mut self, fd: i32, buf: Vec<u8>, flags: u32, user_data: u64) -> bool {
+    pub fn prep_recv(&mut self, fd: isize, buf: Vec<u8>, flags: u32, user_data: u64) -> bool {
         todo!()
     }
-    pub fn prep_send(&mut self, fd: i32, buf: Vec<u8>, flags: u32, user_data: u64) -> bool {
+    pub fn prep_send(&mut self, fd: isize, buf: Vec<u8>, flags: u32, user_data: u64) -> bool {
         todo!()
     }
-    pub fn submit_batch(&mut self, ops: Vec<BatchOp>) -> Result<i32, String> {
+    pub fn submit_batch(&mut self, ops: Vec<BatchOp>) -> Result<isize, String> {
         todo!()
     }
-    pub fn wait_batch(&mut self, count: i32) -> Result<Vec<IoUringResult>, String> {
+    pub fn wait_batch(&mut self, count: isize) -> Result<Vec<IoUringResult>, String> {
         todo!()
     }
 }
@@ -70,7 +70,7 @@ impl IoUringFallback {
         file: std::fs::File,
         buf: Vec<u8>,
         offset: i64,
-    ) -> Result<i32, String> {
+    ) -> Result<isize, String> {
         todo!()
     }
     pub fn sync_write(
@@ -78,7 +78,7 @@ impl IoUringFallback {
         file: std::fs::File,
         buf: Vec<u8>,
         offset: i64,
-    ) -> Result<i32, String> {
+    ) -> Result<isize, String> {
         todo!()
     }
 }
@@ -164,7 +164,7 @@ pub struct IoUringCqe {
 }
 
 pub struct IoUring {
-    pub ring_fd: i32,
+    pub ring_fd: isize,
     pub sq_ring_ptr: serde_json::Value,
     pub cq_ring_ptr: serde_json::Value,
     pub sqes: serde_json::Value,
@@ -206,7 +206,7 @@ pub struct SockaddrIn {
 }
 
 pub struct AcceptResult {
-    pub client_fd: i32,
+    pub client_fd: isize,
     pub client_addr: String,
     pub success: bool,
 }
@@ -222,17 +222,17 @@ pub fn new_io_uring(config: IoUringConfig) -> Result<IoUring, String> {
     todo!()
 }
 
-pub fn create_listen_socket(host: String, port: i32, backlog: i32) -> Result<i32, String> {
+pub fn create_listen_socket(host: String, port: isize, backlog: isize) -> Result<isize, String> {
     todo!()
 }
 
-pub fn close_socket(fd: i32) {
+pub fn close_socket(fd: isize) {
     todo!()
 }
 
 pub struct BatchOp {
     pub op_type: BatchOpType,
-    pub fd: i32,
+    pub fd: isize,
     pub buf: Vec<u8>,
     pub offset: i64,
     pub user_data: u64,

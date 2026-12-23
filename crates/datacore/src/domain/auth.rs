@@ -62,7 +62,7 @@ pub struct User {
 pub struct ScramCredentials {
     pub username: String,
     pub salt: Vec<u8>,
-    pub iterations: i32,
+    pub iterations: isize,
     pub stored_key: Vec<u8>,
     pub server_key: Vec<u8>,
 }

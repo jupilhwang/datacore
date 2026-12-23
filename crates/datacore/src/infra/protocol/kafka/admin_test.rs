@@ -5,7 +5,7 @@ impl MockStorage {
     pub fn create_topic(
         &mut self,
         name: String,
-        partitions: i32,
+        partitions: isize,
         config: crate::domain::TopicConfig,
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
@@ -25,13 +25,13 @@ impl MockStorage {
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
     }
-    pub fn add_partitions(&mut self, name: String, new_count: i32) -> Result<(), String> {
+    pub fn add_partitions(&mut self, name: String, new_count: isize) -> Result<(), String> {
         todo!()
     }
     pub fn append(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         required_acks: i16,
     ) -> Result<crate::domain::AppendResult, String> {
@@ -40,16 +40,16 @@ impl MockStorage {
     pub fn fetch(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         offset: i64,
-        max_bytes: i32,
+        max_bytes: isize,
     ) -> Result<crate::domain::FetchResult, String> {
         todo!()
     }
     pub fn delete_records(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         before_offset: i64,
     ) -> Result<(), String> {
         todo!()
@@ -57,7 +57,7 @@ impl MockStorage {
     pub fn get_partition_info(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<crate::domain::PartitionInfo, String> {
         todo!()
     }
@@ -131,7 +131,7 @@ impl MockStorage {
 pub struct MockStorage {
     pub topics: std::collections::HashMap<String, crate::domain::TopicMetadata>,
     pub groups: std::collections::HashMap<String, crate::domain::ConsumerGroup>,
-    pub call_count: i32,
+    pub call_count: isize,
     pub fail_create: bool,
     pub fail_delete: bool,
 }

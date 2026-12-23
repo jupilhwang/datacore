@@ -17,7 +17,7 @@ impl PartitionAssigner {
     pub fn assign_partitions(
         &mut self,
         topic_name: String,
-        partition_count: i32,
+        partition_count: isize,
         brokers: Vec<crate::domain::BrokerInfo>,
     ) -> Result<Vec<crate::domain::PartitionAssignment>, String> {
         todo!()
@@ -65,8 +65,8 @@ impl PartitionAssigner {
         &mut self,
         current: Vec<crate::domain::PartitionAssignment>,
         brokers: Vec<crate::domain::BrokerInfo>,
-        target: i32,
-        extra: i32,
+        target: isize,
+        extra: isize,
     ) -> Vec<crate::domain::PartitionAssignment> {
         todo!()
     }

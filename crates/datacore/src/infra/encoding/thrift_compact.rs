@@ -47,7 +47,7 @@ impl ThriftWriter {
     pub fn write_raw_string(&mut self, val: String) {
         todo!()
     }
-    pub fn write_list_begin(&mut self, field_id: i16, elem_type: u8, count: i32) {
+    pub fn write_list_begin(&mut self, field_id: i16, elem_type: u8, count: isize) {
         todo!()
     }
     pub fn write_raw_i32(&mut self, val: i32) {

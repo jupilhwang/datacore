@@ -31,7 +31,7 @@ pub struct SSEEvent {
     pub id: String,
     pub event_type: SSEEventType,
     pub data: String,
-    pub retry: i32,
+    pub retry: isize,
 }
 
 pub fn new_sse_message_event(topic: String, partition: i32, offset: i64, data: String) -> SSEEvent {
@@ -124,12 +124,12 @@ pub fn new_sse_connection(client_ip: String, user_agent: String) -> SSEConnectio
 }
 
 pub struct SSEConfig {
-    pub heartbeat_interval_ms: i32,
-    pub connection_timeout_ms: i32,
-    pub max_connections: i32,
-    pub max_subscriptions: i32,
-    pub buffer_size: i32,
-    pub retry_interval_ms: i32,
+    pub heartbeat_interval_ms: isize,
+    pub connection_timeout_ms: isize,
+    pub max_connections: isize,
+    pub max_subscriptions: isize,
+    pub buffer_size: isize,
+    pub retry_interval_ms: isize,
 }
 
 pub fn default_sse_config() -> SSEConfig {
@@ -228,12 +228,12 @@ pub fn new_ws_connection(client_ip: String, user_agent: String) -> WebSocketConn
 }
 
 pub struct WebSocketConfig {
-    pub ping_interval_ms: i32,
-    pub pong_timeout_ms: i32,
-    pub connection_timeout_ms: i32,
-    pub max_connections: i32,
-    pub max_subscriptions: i32,
-    pub max_message_size: i32,
+    pub ping_interval_ms: isize,
+    pub pong_timeout_ms: isize,
+    pub connection_timeout_ms: isize,
+    pub max_connections: isize,
+    pub max_subscriptions: isize,
+    pub max_message_size: isize,
 }
 
 pub fn default_ws_config() -> WebSocketConfig {

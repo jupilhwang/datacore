@@ -47,7 +47,7 @@ pub fn gather_write(
     todo!()
 }
 
-pub fn fast_copy(dst: Vec<u8>, src: Vec<u8>) -> i32 {
+pub fn fast_copy(dst: Vec<u8>, src: Vec<u8>) -> isize {
     todo!()
 }
 
@@ -57,7 +57,7 @@ pub fn fast_zero(buf: Vec<u8>) {
 
 pub const page_size: i64 = 4096;
 
-pub fn allocate_page_aligned(size: i32) -> Vec<u8> {
+pub fn allocate_page_aligned(size: isize) -> Vec<u8> {
     todo!()
 }
 

@@ -10,14 +10,17 @@ impl ParquetMetadataParser {
     }
     pub fn parse_schema_elements(
         &mut self,
-        count: i32,
+        count: isize,
     ) -> Result<Vec<ParsedSchemaElement>, String> {
         todo!()
     }
-    pub fn parse_row_groups(&mut self, count: i32) -> Result<Vec<ParsedRowGroup>, String> {
+    pub fn parse_row_groups(&mut self, count: isize) -> Result<Vec<ParsedRowGroup>, String> {
         todo!()
     }
-    pub fn parse_column_chunks(&mut self, count: i32) -> Result<Vec<ParsedColumnMetadata>, String> {
+    pub fn parse_column_chunks(
+        &mut self,
+        count: isize,
+    ) -> Result<Vec<ParsedColumnMetadata>, String> {
         todo!()
     }
     pub fn parse_column_metadata(&mut self) -> Result<ParsedColumnMetadata, String> {
@@ -35,7 +38,7 @@ pub struct ParsedSchemaElement {
     pub name: String,
     pub typ: crate::infra::encoding::ParquetDataType,
     pub repetition: ParquetRepetitionType,
-    pub num_children: i32,
+    pub num_children: isize,
     pub converted_type: i32,
 }
 

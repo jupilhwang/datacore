@@ -58,7 +58,7 @@ pub struct WriteTxnMarker {
 
 pub struct WriteTxnMarkerTopic {
     pub name: String,
-    pub partitions: Vec<i32>,
+    pub partitions: Vec<isize>,
 }
 
 pub struct WriteTxnMarkerResult {
@@ -72,6 +72,6 @@ pub struct WriteTxnMarkerTopicResult {
 }
 
 pub struct WriteTxnMarkerPartitionResult {
-    pub partition: i32,
+    pub partition: isize,
     pub error_code: i16,
 }

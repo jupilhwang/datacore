@@ -20,15 +20,15 @@ impl IoUringTcpServer {
     pub fn io_uring_event_loop(&mut self) {
         todo!()
     }
-    pub fn handle_io_uring_accept(&mut self, client_fd: i32) {
+    pub fn handle_io_uring_accept(&mut self, client_fd: isize) {
         todo!()
     }
-    pub fn handle_io_uring_recv(&mut self, fd: i32, data: Vec<u8>) {
+    pub fn handle_io_uring_recv(&mut self, fd: isize, data: Vec<u8>) {
         todo!()
     }
     pub fn process_recv_buffer(
         &mut self,
-        fd: i32,
+        fd: isize,
         conn: IoUringConnInfo,
         uring: crate::infra::performance::engines::IoUringServer,
     ) {
@@ -37,7 +37,7 @@ impl IoUringTcpServer {
     pub fn create_error_response(&self, request_data: Vec<u8>) -> Vec<u8> {
         todo!()
     }
-    pub fn handle_io_uring_close(&mut self, fd: i32) {
+    pub fn handle_io_uring_close(&mut self, fd: isize) {
         todo!()
     }
     pub fn stop(&mut self) {
@@ -60,12 +60,12 @@ pub struct IoUringTcpServer {
     pub state_lock: std::sync::Mutex<()>,
     pub logger: Box<crate::infra::observability::Logger>,
     pub uring_server: Option<Box<crate::infra::performance::engines::IoUringServer>>,
-    pub conn_info: std::collections::HashMap<i32, Box<IoUringConnInfo>>,
+    pub conn_info: std::collections::HashMap<isize, Box<IoUringConnInfo>>,
     pub metrics: IoUringServerMetrics,
 }
 
 pub struct IoUringConnInfo {
-    pub fd: i32,
+    pub fd: isize,
     pub remote_addr: String,
     pub connected_at: i64,
     pub last_active_at: i64,
@@ -75,12 +75,12 @@ pub struct IoUringConnInfo {
     pub auth_state: crate::domain::AuthState,
     pub principal: Option<crate::domain::Principal>,
     pub recv_buf: Vec<u8>,
-    pub recv_offset: i32,
-    pub expected_size: i32,
+    pub recv_offset: isize,
+    pub expected_size: isize,
 }
 
 pub struct IoUringServerMetrics {
-    pub active_connections: i32,
+    pub active_connections: isize,
     pub total_connections: u64,
     pub total_requests: u64,
     pub total_bytes_received: u64,

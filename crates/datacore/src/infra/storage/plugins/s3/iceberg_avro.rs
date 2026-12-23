@@ -48,19 +48,22 @@ pub fn avro_write_manifest_entry(
     todo!()
 }
 
-pub fn avro_write_nullable_int_long_map(buf: Vec<u8>, m: std::collections::HashMap<i32, i64>) {
+pub fn avro_write_nullable_int_long_map(buf: Vec<u8>, m: std::collections::HashMap<isize, i64>) {
     todo!()
 }
 
-pub fn avro_write_nullable_int_bytes_map(buf: Vec<u8>, m: std::collections::HashMap<i32, Vec<u8>>) {
+pub fn avro_write_nullable_int_bytes_map(
+    buf: Vec<u8>,
+    m: std::collections::HashMap<isize, Vec<u8>>,
+) {
     todo!()
 }
 
-pub fn avro_write_int_long_map(buf: Vec<u8>, m: std::collections::HashMap<i32, i64>) {
+pub fn avro_write_int_long_map(buf: Vec<u8>, m: std::collections::HashMap<isize, i64>) {
     todo!()
 }
 
-pub fn avro_write_int_bytes_map(buf: Vec<u8>, m: std::collections::HashMap<i32, Vec<u8>>) {
+pub fn avro_write_int_bytes_map(buf: Vec<u8>, m: std::collections::HashMap<isize, Vec<u8>>) {
     todo!()
 }
 
@@ -71,7 +74,7 @@ pub fn avro_write_manifest_file_entry(
     todo!()
 }
 
-pub fn avro_write_nullable_int(buf: Vec<u8>, value: i32) {
+pub fn avro_write_nullable_int(buf: Vec<u8>, value: isize) {
     todo!()
 }
 

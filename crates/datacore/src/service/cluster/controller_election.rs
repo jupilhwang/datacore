@@ -88,7 +88,7 @@ pub struct ControllerElector {
 pub struct ControllerElectorConfig {
     pub broker_id: i32,
     pub lock_ttl_ms: i64,
-    pub refresh_interval_ms: i32,
+    pub refresh_interval_ms: isize,
 }
 
 pub fn new_controller_elector(

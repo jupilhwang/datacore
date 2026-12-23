@@ -5,28 +5,28 @@ impl ConnectionManager {
     pub fn accept(&mut self, conn: std::net::TcpStream) -> Result<Box<ClientConnection>, String> {
         todo!()
     }
-    pub fn close(&mut self, fd: i32) {
+    pub fn close(&mut self, fd: isize) {
         todo!()
     }
-    pub fn close_internal(&mut self, fd: i32) {
+    pub fn close_internal(&mut self, fd: isize) {
         todo!()
     }
-    pub fn cleanup_idle(&mut self) -> i32 {
+    pub fn cleanup_idle(&mut self) -> isize {
         todo!()
     }
-    pub fn get_connection(&mut self, fd: i32) -> Option<Box<ClientConnection>> {
+    pub fn get_connection(&mut self, fd: isize) -> Option<Box<ClientConnection>> {
         todo!()
     }
     pub fn update_client_info(
         &mut self,
-        fd: i32,
+        fd: isize,
         client_id: String,
         sw_name: String,
         sw_version: String,
     ) {
         todo!()
     }
-    pub fn active_count(&mut self) -> i32 {
+    pub fn active_count(&mut self) -> isize {
         todo!()
     }
     pub fn get_metrics(&mut self) -> ConnectionMetrics {
@@ -35,7 +35,7 @@ impl ConnectionManager {
     pub fn get_all_connections(&mut self) -> Vec<ClientConnection> {
         todo!()
     }
-    pub fn close_all(&mut self) -> i32 {
+    pub fn close_all(&mut self) -> isize {
         todo!()
     }
 }
@@ -62,7 +62,7 @@ impl ClientConnection {
 }
 
 pub struct ClientConnection {
-    pub fd: i32,
+    pub fd: isize,
     pub remote_addr: String,
     pub connected_at: i64,
     pub last_active_at: i64,
@@ -79,7 +79,7 @@ pub struct ClientConnection {
 }
 
 pub struct ConnectionMetrics {
-    pub active_connections: i32,
+    pub active_connections: isize,
     pub total_connections: u64,
     pub rejected_connections: u64,
     pub rejected_max_total: u64,
@@ -90,9 +90,9 @@ pub struct ConnectionMetrics {
 }
 
 pub struct ConnectionManager {
-    pub connections: std::collections::HashMap<i32, Box<ClientConnection>>,
+    pub connections: std::collections::HashMap<isize, Box<ClientConnection>>,
     pub config: crate::interface::server::ServerConfig,
-    pub ip_counts: std::collections::HashMap<String, i32>,
+    pub ip_counts: std::collections::HashMap<String, isize>,
     pub metrics: ConnectionMetrics,
     pub lock: std::sync::RwLock<()>,
 }

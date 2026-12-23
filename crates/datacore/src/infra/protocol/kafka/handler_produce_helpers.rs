@@ -31,7 +31,7 @@ impl crate::infra::protocol::kafka::Handler {
         topic_name: String,
         partition_index: i32,
         records_to_parse: Vec<u8>,
-        compression_type_val: i32,
+        compression_type_val: isize,
     ) -> Result<(Vec<u8>, u8), String> {
         todo!()
     }

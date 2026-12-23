@@ -2,7 +2,7 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 pub fn create_test_adapter_with_batch_config(
-    batch_size: i32,
+    batch_size: isize,
 ) -> crate::infra::storage::plugins::s3::S3StorageAdapter {
     todo!()
 }

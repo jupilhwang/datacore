@@ -11,7 +11,7 @@ impl GenericPerformanceEngine {
     ) -> Result<(), String> {
         todo!()
     }
-    pub fn get_buffer(&mut self, size: i32) -> Box<crate::infra::performance::core::Buffer> {
+    pub fn get_buffer(&mut self, size: isize) -> Box<crate::infra::performance::core::Buffer> {
         todo!()
     }
     pub fn put_buffer(&mut self, buf: Box<crate::infra::performance::core::Buffer>) {
@@ -39,7 +39,7 @@ impl GenericPerformanceEngine {
         &mut self,
         path: String,
         offset: i64,
-        size: i32,
+        size: isize,
     ) -> Result<Vec<u8>, String> {
         todo!()
     }

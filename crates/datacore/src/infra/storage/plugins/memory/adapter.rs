@@ -82,7 +82,7 @@ pub struct MemoryStorageAdapter {
 }
 
 pub struct MemoryConfig {
-    pub max_messages_per_partition: i32,
+    pub max_messages_per_partition: isize,
     pub max_bytes_per_partition: i64,
     pub retention_ms: i64,
     pub use_mmap: bool,
@@ -118,9 +118,9 @@ pub fn new_memory_adapter_with_config(config: MemoryConfig) -> Box<MemoryStorage
 }
 
 pub struct StorageStats {
-    pub topic_count: i32,
-    pub total_partitions: i32,
+    pub topic_count: isize,
+    pub total_partitions: isize,
     pub total_records: i64,
     pub total_bytes: i64,
-    pub group_count: i32,
+    pub group_count: isize,
 }

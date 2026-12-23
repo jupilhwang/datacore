@@ -31,19 +31,19 @@ impl S3StorageAdapter {
     pub fn topic_metadata_key(&self, name: String) -> String {
         todo!()
     }
-    pub fn partition_index_key(&self, topic: String, partition: i32) -> String {
+    pub fn partition_index_key(&self, topic: String, partition: isize) -> String {
         todo!()
     }
-    pub fn log_segment_key(&self, topic: String, partition: i32, start: i64, end: i64) -> String {
+    pub fn log_segment_key(&self, topic: String, partition: isize, start: i64, end: i64) -> String {
         todo!()
     }
     pub fn group_key(&self, group_id: String) -> String {
         todo!()
     }
-    pub fn offset_key(&self, group_id: String, topic: String, partition: i32) -> String {
+    pub fn offset_key(&self, group_id: String, topic: String, partition: isize) -> String {
         todo!()
     }
-    pub fn share_partition_key(&self, group_id: String, topic: String, partition: i32) -> String {
+    pub fn share_partition_key(&self, group_id: String, topic: String, partition: isize) -> String {
         todo!()
     }
     pub fn start_workers(&mut self) {
@@ -144,25 +144,25 @@ pub struct S3Config {
     pub access_key: String,
     pub secret_key: String,
     pub prefix: String,
-    pub max_retries: i32,
-    pub retry_delay_ms: i32,
+    pub max_retries: isize,
+    pub retry_delay_ms: isize,
     pub use_path_style: bool,
     pub timezone: String,
-    pub batch_timeout_ms: i32,
+    pub batch_timeout_ms: isize,
     pub batch_max_bytes: i64,
-    pub min_flush_bytes: i32,
-    pub max_flush_skip_count: i32,
-    pub compaction_interval_ms: i32,
+    pub min_flush_bytes: isize,
+    pub max_flush_skip_count: isize,
+    pub compaction_interval_ms: isize,
     pub target_segment_bytes: i64,
-    pub index_cache_ttl_ms: i32,
+    pub index_cache_ttl_ms: isize,
     pub broker_id: i32,
     pub cluster_id: String,
     pub offset_batch_enabled: bool,
-    pub offset_flush_interval_ms: i32,
-    pub offset_flush_threshold_count: i32,
-    pub index_batch_size: i32,
-    pub index_flush_interval_ms: i32,
-    pub sync_linger_ms: i32,
+    pub offset_flush_interval_ms: isize,
+    pub offset_flush_threshold_count: isize,
+    pub index_batch_size: isize,
+    pub index_flush_interval_ms: isize,
+    pub sync_linger_ms: isize,
     pub use_server_side_copy: bool,
 }
 
@@ -215,16 +215,16 @@ pub struct S3StorageAdapter {
     pub buffer_lock: std::sync::RwLock<()>,
     pub index_update_lock: std::sync::Mutex<()>,
     pub is_flushing_flag: i64,
-    pub flush_skip_counts: std::collections::HashMap<String, i32>,
+    pub flush_skip_counts: std::collections::HashMap<String, isize>,
     pub pending_index_updates:
         std::collections::HashMap<String, Vec<crate::infra::storage::plugins::s3::LogSegment>>,
-    pub index_flush_counter: std::collections::HashMap<String, i32>,
+    pub index_flush_counter: std::collections::HashMap<String, isize>,
     pub index_flush_lock: std::sync::Mutex<()>,
     pub last_index_flush_at: i64,
     pub is_running_flag: i64,
     pub worker_start_mu: std::sync::Mutex<()>,
     pub worker_wg: serde_json::Value,
-    pub min_segment_count_to_compact: i32,
+    pub min_segment_count_to_compact: isize,
     pub partition_append_locks: std::collections::HashMap<String, std::sync::Mutex<()>>,
     pub partition_append_mu: std::sync::Mutex<()>,
     pub signing_key_cache: crate::infra::storage::plugins::s3::CachedSigningKey,

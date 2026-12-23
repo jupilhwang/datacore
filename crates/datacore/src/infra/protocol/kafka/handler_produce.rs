@@ -24,7 +24,7 @@ impl crate::infra::protocol::kafka::Handler {
         p: ProduceRequestPartition,
         acks: i16,
         partitions: Vec<ProduceResponsePartition>,
-    ) -> i32 {
+    ) -> isize {
         todo!()
     }
     pub fn apply_produce_schema_encoding(

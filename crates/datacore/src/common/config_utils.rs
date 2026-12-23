@@ -12,7 +12,7 @@ pub fn parse_config_i64(
 pub fn parse_config_int(
     configs: std::collections::HashMap<String, String>,
     key: String,
-    default_val: i32,
-) -> i32 {
+    default_val: isize,
+) -> isize {
     todo!()
 }

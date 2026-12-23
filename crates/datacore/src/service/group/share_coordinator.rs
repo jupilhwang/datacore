@@ -54,7 +54,7 @@ impl ShareGroupCoordinator {
         member_id: String,
         topic_name: String,
         partition: i32,
-        max_records: i32,
+        max_records: isize,
     ) -> Vec<crate::domain::AcquiredRecordInfo> {
         todo!()
     }
@@ -121,8 +121,8 @@ pub type ShareGroupHeartbeatResponse = crate::service::port::ShareGroupHeartbeat
 
 pub struct ShareGroupStats {
     pub group_id: String,
-    pub member_count: i32,
-    pub partition_count: i32,
+    pub member_count: isize,
+    pub partition_count: isize,
     pub total_acquired: i64,
     pub total_acknowledged: i64,
     pub total_released: i64,

@@ -5,7 +5,7 @@ impl IcebergWriter {
     pub fn append_records(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         start_offset: i64,
     ) -> Result<(), String> {
@@ -29,7 +29,7 @@ impl IcebergWriter {
     pub fn flush_all_partitions(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<Vec<crate::infra::storage::plugins::s3::IcebergDataFile>, String> {
         todo!()
     }
@@ -46,7 +46,7 @@ impl IcebergWriter {
     pub fn generate_data_file_path(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         partition_key: String,
     ) -> String {
         todo!()
@@ -62,7 +62,7 @@ pub struct IcebergWriter {
     pub buffer_lock: std::sync::Mutex<()>,
     pub current_schema: crate::service::port::IcebergSchema,
     pub partition_spec: crate::service::port::IcebergPartitionSpec,
-    pub file_counter: i32,
+    pub file_counter: isize,
     pub table_identifier: crate::service::port::IcebergTableIdentifier,
 }
 

@@ -38,7 +38,7 @@ pub struct AppendResult {
     pub base_offset: i64,
     pub log_append_time: i64,
     pub log_start_offset: i64,
-    pub record_count: i32,
+    pub record_count: isize,
 }
 
 pub struct FetchResult {

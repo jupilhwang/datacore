@@ -20,7 +20,7 @@ pub enum SchemaType {
 }
 
 pub struct Schema {
-    pub id: i32,
+    pub id: isize,
     pub schema_type: SchemaType,
     pub schema_str: String,
     pub references: Vec<SchemaReference>,
@@ -30,12 +30,12 @@ pub struct Schema {
 pub struct SchemaReference {
     pub name: String,
     pub subject: String,
-    pub version: i32,
+    pub version: isize,
 }
 
 pub struct SchemaVersion {
-    pub version: i32,
-    pub schema_id: i32,
+    pub version: isize,
+    pub schema_id: isize,
     pub subject: String,
     pub compatibility: CompatibilityLevel,
     pub created_at: i64,
@@ -58,17 +58,17 @@ pub struct SubjectConfig {
 }
 
 pub struct SchemaInfo {
-    pub id: i32,
+    pub id: isize,
     pub schema_type: String,
     pub schema_str: String,
     pub subject: String,
-    pub version: i32,
+    pub version: isize,
     pub created_at: i64,
 }
 
 pub struct SubjectVersion {
     pub subject: String,
-    pub versions: Vec<i32>,
+    pub versions: Vec<isize>,
 }
 
 pub const default_compatibility: &'static str = "";

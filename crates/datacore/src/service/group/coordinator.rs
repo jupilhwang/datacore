@@ -52,7 +52,7 @@ pub struct Protocol {
 
 pub struct JoinGroupResponse {
     pub error_code: i16,
-    pub generation_id: i32,
+    pub generation_id: isize,
     pub protocol_type: String,
     pub protocol_name: String,
     pub leader: String,
@@ -62,7 +62,7 @@ pub struct JoinGroupResponse {
 
 pub struct SyncGroupRequest {
     pub group_id: String,
-    pub generation_id: i32,
+    pub generation_id: isize,
     pub member_id: String,
     pub assignments: Vec<MemberAssignment>,
 }
@@ -79,7 +79,7 @@ pub struct SyncGroupResponse {
 
 pub struct HeartbeatRequest {
     pub group_id: String,
-    pub generation_id: i32,
+    pub generation_id: isize,
     pub member_id: String,
 }
 

@@ -18,17 +18,17 @@ pub fn stop_broker(opts: crate::interface::cli::CliOptions) -> Result<(), String
 }
 
 pub struct BrokerStats {
-    pub topics: i32,
-    pub partitions: i32,
-    pub connections: i32,
+    pub topics: isize,
+    pub partitions: isize,
+    pub connections: isize,
     pub error_msg: String,
 }
 
-pub fn get_metric_value(body: String, name: String) -> i32 {
+pub fn get_metric_value(body: String, name: String) -> isize {
     todo!()
 }
 
-pub fn get_broker_stats(metrics_host: String, metrics_port: i32) -> BrokerStats {
+pub fn get_broker_stats(metrics_host: String, metrics_port: isize) -> BrokerStats {
     todo!()
 }
 

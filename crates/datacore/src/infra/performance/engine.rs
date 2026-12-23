@@ -15,7 +15,7 @@ pub trait PerformanceEngine {
     ) -> Result<(), String>
     where
         Self: Sized;
-    fn get_buffer(&mut self, size: i32) -> Box<crate::infra::performance::core::Buffer>
+    fn get_buffer(&mut self, size: isize) -> Box<crate::infra::performance::core::Buffer>
     where
         Self: Sized;
     fn put_buffer(&mut self, buf: Box<crate::infra::performance::core::Buffer>)
@@ -39,7 +39,7 @@ pub trait PerformanceEngine {
     fn put_request(&mut self, r: Box<crate::infra::performance::core::PooledRequest>)
     where
         Self: Sized;
-    fn read_file_at(&mut self, path: String, offset: i64, size: i32) -> Result<Vec<u8>, String>
+    fn read_file_at(&mut self, path: String, offset: i64, size: isize) -> Result<Vec<u8>, String>
     where
         Self: Sized;
     fn write_file_at(&mut self, path: String, offset: i64, data: Vec<u8>) -> Result<(), String>

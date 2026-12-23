@@ -9,8 +9,8 @@ pub fn create_fetch_test_storage(
 pub fn setup_topic_with_records(
     storage: crate::infra::storage::plugins::memory::MemoryStorageAdapter,
     topic: String,
-    partitions: i32,
-    records_per_partition: i32,
+    partitions: isize,
+    records_per_partition: isize,
 ) {
     todo!()
 }

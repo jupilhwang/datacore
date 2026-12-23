@@ -49,7 +49,7 @@ pub fn decode_column_by_name(name: String, col_data: Vec<u8>, cols: DecodedColum
 }
 
 pub fn build_records(
-    row_count: i32,
+    row_count: isize,
     cols: DecodedColumns,
 ) -> Vec<crate::infra::encoding::ParquetRecord> {
     todo!()
@@ -59,6 +59,6 @@ pub fn decode_optional_byte_array_page(data: Vec<u8>) -> Result<Vec<Vec<u8>>, St
     todo!()
 }
 
-pub fn skip_definition_levels_if_present(data: Vec<u8>, pos: i32) -> i32 {
+pub fn skip_definition_levels_if_present(data: Vec<u8>, pos: isize) -> isize {
     todo!()
 }

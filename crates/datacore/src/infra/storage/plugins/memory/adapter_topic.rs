@@ -14,7 +14,7 @@ impl crate::infra::storage::plugins::memory::MemoryStorageAdapter {
     pub fn create_topic(
         &mut self,
         name: String,
-        partitions: i32,
+        partitions: isize,
         config: crate::domain::TopicConfig,
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
@@ -34,7 +34,7 @@ impl crate::infra::storage::plugins::memory::MemoryStorageAdapter {
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
     }
-    pub fn add_partitions(&mut self, name: String, new_count: i32) -> Result<(), String> {
+    pub fn add_partitions(&mut self, name: String, new_count: isize) -> Result<(), String> {
         todo!()
     }
 }

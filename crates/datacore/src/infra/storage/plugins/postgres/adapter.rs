@@ -79,11 +79,11 @@ pub struct PostgresStorageAdapter {
 
 pub struct PostgresConfig {
     pub host: String,
-    pub port: i32,
+    pub port: isize,
     pub user: String,
     pub password: String,
     pub database: String,
-    pub pool_size: i32,
+    pub pool_size: isize,
     pub sslmode: String,
     pub cluster_id: String,
 }
@@ -94,30 +94,30 @@ pub fn new_postgres_adapter(config: PostgresConfig) -> Result<Box<PostgresStorag
     todo!()
 }
 
-pub fn get_row_str(row: serde_json::Value, idx: i32, default_val: String) -> String {
+pub fn get_row_str(row: serde_json::Value, idx: isize, default_val: String) -> String {
     todo!()
 }
 
-pub fn get_row_int(row: serde_json::Value, idx: i32, default_val: i32) -> i32 {
+pub fn get_row_int(row: serde_json::Value, idx: isize, default_val: isize) -> isize {
     todo!()
 }
 
-pub fn get_row_i64(row: serde_json::Value, idx: i32, default_val: i64) -> i64 {
+pub fn get_row_i64(row: serde_json::Value, idx: isize, default_val: i64) -> i64 {
     todo!()
 }
 
 pub fn build_batch_insert_query(
     table: String,
     columns: Vec<String>,
-    params_per_row: i32,
-    row_count: i32,
+    params_per_row: isize,
+    row_count: isize,
 ) -> String {
     todo!()
 }
 
 pub struct StorageStats {
-    pub topic_count: i32,
-    pub total_partitions: i32,
+    pub topic_count: isize,
+    pub total_partitions: isize,
     pub total_records: i64,
-    pub group_count: i32,
+    pub group_count: isize,
 }

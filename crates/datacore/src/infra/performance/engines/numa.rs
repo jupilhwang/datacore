@@ -5,7 +5,7 @@ impl NumaBufferPool {
     pub fn get_buffer(&mut self) -> Option<NumaMemory> {
         todo!()
     }
-    pub fn get_from_node(&mut self, node: i32) -> Option<NumaMemory> {
+    pub fn get_from_node(&mut self, node: isize) -> Option<NumaMemory> {
         todo!()
     }
     pub fn put_buffer(&mut self, mem: NumaMemory) {
@@ -26,17 +26,17 @@ impl NumaArray {
     pub fn get_ptr(&self) -> serde_json::Value {
         todo!()
     }
-    pub fn get_node(&self) -> i32 {
+    pub fn get_node(&self) -> isize {
         todo!()
     }
 }
 
 pub struct NumaTopology {
     pub available: bool,
-    pub node_count: i32,
-    pub cpu_count: i32,
+    pub node_count: isize,
+    pub cpu_count: isize,
     pub nodes: Vec<serde_json::Value>,
-    pub local_node: i32,
+    pub local_node: isize,
 }
 
 pub struct NumaCapabilities {
@@ -56,7 +56,7 @@ pub fn get_numa_topology() -> NumaTopology {
     todo!()
 }
 
-pub fn get_current_node() -> i32 {
+pub fn get_current_node() -> isize {
     todo!()
 }
 
@@ -71,7 +71,7 @@ pub fn get_free_memory() -> i64 {
 pub struct NumaMemory {
     pub ptr: serde_json::Value,
     pub size: usize,
-    pub node: i32,
+    pub node: isize,
     pub policy: NumaPolicy,
     pub is_numa: bool,
 }
@@ -84,7 +84,7 @@ pub enum NumaPolicy {
     interleaved,
 }
 
-pub fn numa_alloc(size: usize, node: i32) -> NumaMemory {
+pub fn numa_alloc(size: usize, node: isize) -> NumaMemory {
     todo!()
 }
 
@@ -111,9 +111,9 @@ pub struct NumaBufferPool {
 }
 
 pub struct NodePool {
-    pub node: i32,
+    pub node: isize,
     pub buffers: Vec<NumaMemory>,
-    pub available: Vec<i32>,
+    pub available: Vec<isize>,
     pub buf_size: usize,
 }
 
@@ -128,7 +128,7 @@ pub struct NumaPoolStats {
 
 pub struct NumaBufferConfig {
     pub buffer_size: usize,
-    pub buffers_per_node: i32,
+    pub buffers_per_node: isize,
     pub prefer_local: bool,
 }
 
@@ -136,11 +136,11 @@ pub fn new_numa_buffer_pool(config: NumaBufferConfig) -> NumaBufferPool {
     todo!()
 }
 
-pub fn bind_to_node(node: i32) -> bool {
+pub fn bind_to_node(node: isize) -> bool {
     todo!()
 }
 
-pub fn set_preferred_node(node: i32) {
+pub fn set_preferred_node(node: isize) {
     todo!()
 }
 
@@ -150,14 +150,14 @@ pub fn set_local_alloc() {
 
 pub struct NumaArray {
     pub memory: NumaMemory,
-    pub len: i32,
-    pub cap: i32,
+    pub len: isize,
+    pub cap: isize,
 }
 
-pub fn new_numa_array(cap: i32, elem_size: i32) -> NumaArray {
+pub fn new_numa_array(cap: isize, elem_size: isize) -> NumaArray {
     todo!()
 }
 
-pub fn new_numa_array_on_node(cap: i32, elem_size: i32, node: i32) -> NumaArray {
+pub fn new_numa_array_on_node(cap: isize, elem_size: isize, node: isize) -> NumaArray {
     todo!()
 }

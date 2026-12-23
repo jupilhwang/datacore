@@ -7,8 +7,8 @@ pub trait ProtocolMetricsPort {
         api_name: String,
         latency_ms: i64,
         success: bool,
-        bytes_received: i32,
-        bytes_sent: i32,
+        bytes_received: isize,
+        bytes_sent: isize,
     ) where
         Self: Sized;
     fn get_summary(&mut self) -> String

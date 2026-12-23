@@ -4,40 +4,40 @@
 pub struct ProduceOptions {
     pub bootstrap_server: String,
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub key: String,
     pub value: String,
     pub file: String,
     pub stdin: bool,
-    pub timeout_ms: i32,
-    pub acks: i32,
+    pub timeout_ms: isize,
+    pub acks: isize,
 }
 
 pub fn set_produce_bootstrap_server(
     opts: ProduceOptions,
     args: Vec<String>,
-    i: i32,
+    i: isize,
 ) -> ProduceOptions {
     todo!()
 }
 
-pub fn set_produce_topic(opts: ProduceOptions, args: Vec<String>, i: i32) -> ProduceOptions {
+pub fn set_produce_topic(opts: ProduceOptions, args: Vec<String>, i: isize) -> ProduceOptions {
     todo!()
 }
 
-pub fn set_produce_partition(opts: ProduceOptions, args: Vec<String>, i: i32) -> ProduceOptions {
+pub fn set_produce_partition(opts: ProduceOptions, args: Vec<String>, i: isize) -> ProduceOptions {
     todo!()
 }
 
-pub fn set_produce_key(opts: ProduceOptions, args: Vec<String>, i: i32) -> ProduceOptions {
+pub fn set_produce_key(opts: ProduceOptions, args: Vec<String>, i: isize) -> ProduceOptions {
     todo!()
 }
 
-pub fn set_produce_value(opts: ProduceOptions, args: Vec<String>, i: i32) -> ProduceOptions {
+pub fn set_produce_value(opts: ProduceOptions, args: Vec<String>, i: isize) -> ProduceOptions {
     todo!()
 }
 
-pub fn set_produce_file(opts: ProduceOptions, args: Vec<String>, i: i32) -> ProduceOptions {
+pub fn set_produce_file(opts: ProduceOptions, args: Vec<String>, i: isize) -> ProduceOptions {
     todo!()
 }
 
@@ -45,7 +45,7 @@ pub fn set_produce_stdin(opts: ProduceOptions) -> ProduceOptions {
     todo!()
 }
 
-pub fn set_produce_acks(opts: ProduceOptions, args: Vec<String>, i: i32) -> ProduceOptions {
+pub fn set_produce_acks(opts: ProduceOptions, args: Vec<String>, i: isize) -> ProduceOptions {
     todo!()
 }
 
@@ -76,10 +76,10 @@ pub fn collect_messages(opts: ProduceOptions) -> Result<Vec<ProduceMessage>, Str
 pub fn send_produce_request(
     conn: std::net::TcpStream,
     topic: String,
-    partition: i32,
+    partition: isize,
     messages: Vec<ProduceMessage>,
-    acks: i32,
-    timeout_ms: i32,
+    acks: isize,
+    timeout_ms: isize,
 ) -> Result<ProduceResult, String> {
     todo!()
 }
@@ -100,10 +100,10 @@ pub struct ProduceResult {
 
 pub fn build_produce_request(
     topic: String,
-    partition: i32,
+    partition: isize,
     messages: Vec<ProduceMessage>,
-    acks: i32,
-    timeout_ms: i32,
+    acks: isize,
+    timeout_ms: isize,
 ) -> Vec<u8> {
     todo!()
 }
@@ -112,11 +112,11 @@ pub fn build_record_batch(messages: Vec<ProduceMessage>) -> Vec<u8> {
     todo!()
 }
 
-pub fn encode_record(msg: ProduceMessage, offset_delta: i32, timestamp_delta: i64) -> Vec<u8> {
+pub fn encode_record(msg: ProduceMessage, offset_delta: isize, timestamp_delta: i64) -> Vec<u8> {
     todo!()
 }
 
-pub fn encode_varint(val: i32) -> Vec<u8> {
+pub fn encode_varint(val: isize) -> Vec<u8> {
     todo!()
 }
 

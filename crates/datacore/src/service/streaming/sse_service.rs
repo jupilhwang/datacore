@@ -74,7 +74,10 @@ impl SSEService {
     ) -> Result<(), String> {
         todo!()
     }
-    pub fn poll_messages_for_connection(&mut self, conn_id: String) -> Result<(i32, i64), String> {
+    pub fn poll_messages_for_connection(
+        &mut self,
+        conn_id: String,
+    ) -> Result<(isize, i64), String> {
         todo!()
     }
     pub fn send_heartbeats(&mut self) {
@@ -92,7 +95,7 @@ impl SSEService {
     pub fn remove_topic_subscription(&mut self, topic: String, conn_id: String) {
         todo!()
     }
-    pub fn count_subscriptions(&self) -> i32 {
+    pub fn count_subscriptions(&self) -> isize {
         todo!()
     }
     pub fn resolve_offset(&mut self, sub: crate::domain::Subscription) -> Result<i64, String> {

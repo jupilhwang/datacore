@@ -1,7 +1,7 @@
 // @generated from src/infra/replication/client_test.v by scripts/v_to_rust_skeleton.py
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
-pub fn create_test_client(timeout_ms: i32) -> Box<crate::infra::replication::Client> {
+pub fn create_test_client(timeout_ms: isize) -> Box<crate::infra::replication::Client> {
     todo!()
 }
 

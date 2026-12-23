@@ -29,7 +29,7 @@ pub fn new_offset_snapshot(broker_id: i32) -> OffsetSnapshot {
     todo!()
 }
 
-pub fn calculate_snapshot_size(snapshot: OffsetSnapshot) -> i32 {
+pub fn calculate_snapshot_size(snapshot: OffsetSnapshot) -> isize {
     todo!()
 }
 
@@ -37,7 +37,7 @@ pub fn encode_snapshot_header(buf: Vec<u8>, snapshot: OffsetSnapshot) {
     todo!()
 }
 
-pub fn parse_snapshot_composite_key(composite_key: String) -> (String, i32) {
+pub fn parse_snapshot_composite_key(composite_key: String) -> (String, isize) {
     todo!()
 }
 
@@ -53,42 +53,42 @@ pub fn verify_snapshot_crc(data: Vec<u8>) -> Result<(), String> {
     todo!()
 }
 
-pub fn decode_snapshot_header(data: Vec<u8>) -> Result<(i32, i32, i64, i32, i32), String> {
+pub fn decode_snapshot_header(data: Vec<u8>) -> Result<(i32, i32, i64, i32, isize), String> {
     todo!()
 }
 
 pub fn read_length_prefixed_string(
     data: Vec<u8>,
-    start_pos: i32,
-    payload_len: i32,
+    start_pos: isize,
+    payload_len: isize,
     field_name: String,
-) -> Result<(String, i32), String> {
+) -> Result<(String, isize), String> {
     todo!()
 }
 
 pub fn read_fixed_field_i32(
     data: Vec<u8>,
-    pos: i32,
-    payload_len: i32,
+    pos: isize,
+    payload_len: isize,
     field_name: String,
-) -> Result<(i32, i32), String> {
+) -> Result<(i32, isize), String> {
     todo!()
 }
 
 pub fn read_fixed_field_i64(
     data: Vec<u8>,
-    pos: i32,
-    payload_len: i32,
+    pos: isize,
+    payload_len: isize,
     field_name: String,
-) -> Result<(i64, i32), String> {
+) -> Result<(i64, isize), String> {
     todo!()
 }
 
 pub fn decode_snapshot_entry(
     data: Vec<u8>,
-    start_pos: i32,
-    payload_len: i32,
-) -> Result<(String, OffsetEntry, i32), String> {
+    start_pos: isize,
+    payload_len: isize,
+) -> Result<(String, OffsetEntry, isize), String> {
     todo!()
 }
 

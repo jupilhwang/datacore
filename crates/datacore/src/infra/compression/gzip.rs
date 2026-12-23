@@ -18,14 +18,14 @@ pub const gzip_magic_0: i64 = 31;
 pub const gzip_magic_1: i64 = 139;
 
 pub struct GzipCompressor {
-    pub level: i32,
+    pub level: isize,
 }
 
 pub fn new_gzip_compressor() -> Box<GzipCompressor> {
     todo!()
 }
 
-pub fn new_gzip_compressor_with_level(level: i32) -> Box<GzipCompressor> {
+pub fn new_gzip_compressor_with_level(level: isize) -> Box<GzipCompressor> {
     todo!()
 }
 

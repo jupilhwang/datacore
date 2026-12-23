@@ -5,7 +5,7 @@ impl StorageError {
     pub fn msg(&self) -> String {
         todo!()
     }
-    pub fn code(&self) -> i32 {
+    pub fn code(&self) -> isize {
         todo!()
     }
     pub fn is_not_found(&self) -> bool {

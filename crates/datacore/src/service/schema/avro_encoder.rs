@@ -174,7 +174,7 @@ pub fn decode_bool(reader: AvroReader) -> Result<bool, String> {
 
 pub struct AvroReader {
     pub data: Vec<u8>,
-    pub pos: i32,
+    pub pos: isize,
 }
 
 pub fn parse_json_bytes(json_str: String) -> Option<Vec<u8>> {

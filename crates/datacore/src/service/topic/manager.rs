@@ -14,7 +14,7 @@ impl TopicManager {
     pub fn get_topic(&mut self, name: String) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
     }
-    pub fn add_partitions(&mut self, name: String, new_count: i32) -> Result<(), String> {
+    pub fn add_partitions(&mut self, name: String, new_count: isize) -> Result<(), String> {
         todo!()
     }
 }
@@ -31,7 +31,7 @@ pub fn new_topic_manager(
 
 pub struct CreateTopicRequest {
     pub name: String,
-    pub num_partitions: i32,
+    pub num_partitions: isize,
     pub replication_factor: i16,
     pub configs: std::collections::HashMap<String, String>,
 }
@@ -40,6 +40,6 @@ pub struct CreateTopicResponse {
     pub name: String,
     pub error_code: i16,
     pub error_message: String,
-    pub num_partitions: i32,
+    pub num_partitions: isize,
     pub replication_factor: i16,
 }

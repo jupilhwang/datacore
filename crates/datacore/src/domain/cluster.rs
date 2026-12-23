@@ -70,7 +70,7 @@ pub struct BrokerHeartbeat {
 }
 
 pub struct BrokerLoad {
-    pub connections: i32,
+    pub connections: isize,
     pub requests_per_sec: f64,
     pub bytes_in_per_sec: f64,
     pub bytes_out_per_sec: f64,

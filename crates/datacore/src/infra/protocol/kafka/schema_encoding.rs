@@ -5,11 +5,11 @@ pub const confluent_wire_magic: i64 = 0;
 
 pub const confluent_wire_header_size: i64 = 5;
 
-pub fn wrap_confluent_wire_format(payload: Vec<u8>, schema_id: i32) -> Vec<u8> {
+pub fn wrap_confluent_wire_format(payload: Vec<u8>, schema_id: isize) -> Vec<u8> {
     todo!()
 }
 
-pub fn unwrap_confluent_wire_format(data: Vec<u8>) -> Result<(i32, Vec<u8>), String> {
+pub fn unwrap_confluent_wire_format(data: Vec<u8>) -> Result<(isize, Vec<u8>), String> {
     todo!()
 }
 

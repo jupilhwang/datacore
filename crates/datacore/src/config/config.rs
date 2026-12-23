@@ -16,8 +16,8 @@ impl ConfigSource {
         cli_key: String,
         env_key: String,
         toml_key: String,
-        default_val: i32,
-    ) -> i32 {
+        default_val: isize,
+    ) -> isize {
         todo!()
     }
     pub fn get_bool(
@@ -72,7 +72,7 @@ pub fn get_string(doc: serde_json::Value, key: String, default_val: String) -> S
     todo!()
 }
 
-pub fn get_int(doc: serde_json::Value, key: String, default_val: i32) -> i32 {
+pub fn get_int(doc: serde_json::Value, key: String, default_val: isize) -> isize {
     todo!()
 }
 

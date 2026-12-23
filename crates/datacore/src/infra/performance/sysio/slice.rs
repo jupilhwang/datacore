@@ -2,10 +2,10 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 impl ByteSlice {
-    pub fn slice(&self, start: i32, end: i32) -> Result<ByteSlice, String> {
+    pub fn slice(&self, start: isize, end: isize) -> Result<ByteSlice, String> {
         todo!()
     }
-    pub fn at(&self, index: i32) -> Result<u8, String> {
+    pub fn at(&self, index: isize) -> Result<u8, String> {
         todo!()
     }
     pub fn to_owned(&self) -> Vec<u8> {
@@ -14,7 +14,7 @@ impl ByteSlice {
     pub fn bytes(&self) -> Vec<u8> {
         todo!()
     }
-    pub fn len(&self) -> i32 {
+    pub fn len(&self) -> isize {
         todo!()
     }
     pub fn is_empty(&self) -> bool {
@@ -38,7 +38,7 @@ impl RecordView {
 }
 
 impl SliceReader {
-    pub fn remaining(&self) -> i32 {
+    pub fn remaining(&self) -> isize {
         todo!()
     }
     pub fn has_remaining(&self) -> bool {
@@ -56,25 +56,25 @@ impl SliceReader {
     pub fn read_i64_be(&mut self) -> Result<i64, String> {
         todo!()
     }
-    pub fn read_slice(&mut self, n: i32) -> Result<ByteSlice, String> {
+    pub fn read_slice(&mut self, n: isize) -> Result<ByteSlice, String> {
         todo!()
     }
-    pub fn read_bytes(&mut self, n: i32) -> Result<Vec<u8>, String> {
+    pub fn read_bytes(&mut self, n: isize) -> Result<Vec<u8>, String> {
         todo!()
     }
-    pub fn skip(&mut self, n: i32) -> Result<(), String> {
+    pub fn skip(&mut self, n: isize) -> Result<(), String> {
         todo!()
     }
     pub fn reset(&mut self) {
         todo!()
     }
-    pub fn seek(&mut self, pos: i32) -> Result<(), String> {
+    pub fn seek(&mut self, pos: isize) -> Result<(), String> {
         todo!()
     }
 }
 
 impl BatchSliceIterator {
-    pub fn count(&self) -> i32 {
+    pub fn count(&self) -> isize {
         todo!()
     }
     pub fn has_next(&self) -> bool {
@@ -89,7 +89,7 @@ impl SlicePool {
     pub fn release(&mut self, slice: ByteSlice) {
         todo!()
     }
-    pub fn stats(&self) -> (u64, u64, i32) {
+    pub fn stats(&self) -> (u64, u64, isize) {
         todo!()
     }
 }
@@ -102,47 +102,47 @@ impl SliceBenchmark {
 
 pub struct ByteSlice {
     pub data: Vec<u8>,
-    pub offset: i32,
-    pub length: i32,
+    pub offset: isize,
+    pub length: isize,
 }
 
 pub struct RecordView {
     pub raw_data: ByteSlice,
-    pub key_offset: i32,
-    pub key_length: i32,
-    pub value_offset: i32,
-    pub value_length: i32,
+    pub key_offset: isize,
+    pub key_length: isize,
+    pub value_offset: isize,
+    pub value_length: isize,
     pub timestamp: i64,
     pub offset: i64,
 }
 
 pub struct SliceReader {
     pub slice: ByteSlice,
-    pub position: i32,
+    pub position: isize,
 }
 
 pub struct BatchSliceIterator {
     pub reader: SliceReader,
-    pub record_count: i32,
-    pub current: i32,
+    pub record_count: isize,
+    pub current: isize,
 }
 
 pub struct SlicePool {
     pub pool: Vec<ByteSlice>,
-    pub pool_size: i32,
+    pub pool_size: isize,
     pub created: u64,
     pub reused: u64,
 }
 
-pub fn parse_i32_be(data: Vec<u8>, offset: i32) -> i32 {
+pub fn parse_i32_be(data: Vec<u8>, offset: isize) -> isize {
     todo!()
 }
 
-pub fn parse_i64_be(data: Vec<u8>, offset: i32) -> i64 {
+pub fn parse_i64_be(data: Vec<u8>, offset: isize) -> i64 {
     todo!()
 }
 
 pub struct SliceBenchmark {
     pub iterations: u64,
-    pub data_size: i32,
+    pub data_size: isize,
 }

@@ -19,7 +19,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn sync_append_immediate(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         stored_records: Vec<crate::infra::storage::plugins::s3::StoredRecord>,
         required_acks: i16,
     ) -> Result<(), String> {
@@ -28,7 +28,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn flush_sync_linger_buffer(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         buf: SyncLingerBuffer,
     ) {
         todo!()

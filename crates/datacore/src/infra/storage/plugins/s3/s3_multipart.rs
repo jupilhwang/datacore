@@ -9,7 +9,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         &mut self,
         dest_key: String,
         upload_id: String,
-        part_number: i32,
+        part_number: isize,
         source_key: String,
         byte_range: String,
     ) -> Result<String, String> {
@@ -42,7 +42,7 @@ pub const max_single_copy_size: &'static str = "";
 pub const max_multipart_parts: i64 = 10000;
 
 pub struct MultipartPart {
-    pub part_number: i32,
+    pub part_number: isize,
     pub etag: String,
 }
 

@@ -2,7 +2,7 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 impl Buffer {
-    pub fn write(&mut self, data: Vec<u8>) -> i32 {
+    pub fn write(&mut self, data: Vec<u8>) -> isize {
         todo!()
     }
     pub fn write_byte(&mut self, byte: u8) -> bool {
@@ -20,7 +20,7 @@ impl Buffer {
     pub fn reset(&mut self) {
         todo!()
     }
-    pub fn remaining(&self) -> i32 {
+    pub fn remaining(&self) -> isize {
         todo!()
     }
 }
@@ -44,7 +44,7 @@ impl BufferPool {
     pub fn allocate_buffer(&mut self, sc: SizeClass) -> Box<Buffer> {
         todo!()
     }
-    pub fn get(&mut self, min_size: i32) -> Box<Buffer> {
+    pub fn get(&mut self, min_size: isize) -> Box<Buffer> {
         todo!()
     }
     pub fn get_by_class(&mut self, sc: SizeClass) -> Box<Buffer> {
@@ -60,8 +60,8 @@ impl BufferPool {
 
 pub struct Buffer {
     pub data: Vec<u8>,
-    pub len: i32,
-    pub cap: i32,
+    pub len: isize,
+    pub cap: isize,
     pub size_class: SizeClass,
 }
 
@@ -73,24 +73,24 @@ pub enum SizeClass {
     huge,
 }
 
-pub fn size_class_bytes(sc: SizeClass) -> i32 {
+pub fn size_class_bytes(sc: SizeClass) -> isize {
     todo!()
 }
 
-pub fn get_size_class(size: i32) -> SizeClass {
+pub fn get_size_class(size: isize) -> SizeClass {
     todo!()
 }
 
 pub struct PoolConfig {
-    pub max_tiny: i32,
-    pub max_small: i32,
-    pub max_medium: i32,
-    pub max_large: i32,
-    pub max_huge: i32,
-    pub prewarm_tiny: i32,
-    pub prewarm_small: i32,
-    pub prewarm_medium: i32,
-    pub prewarm_large: i32,
+    pub max_tiny: isize,
+    pub max_small: isize,
+    pub max_medium: isize,
+    pub max_large: isize,
+    pub max_huge: isize,
+    pub prewarm_tiny: isize,
+    pub prewarm_small: isize,
+    pub prewarm_medium: isize,
+    pub prewarm_large: isize,
 }
 
 pub struct PoolStats {
@@ -104,11 +104,11 @@ pub struct PoolStats {
     pub misses_medium: u64,
     pub misses_large: u64,
     pub misses_huge: u64,
-    pub pool_size_tiny: i32,
-    pub pool_size_small: i32,
-    pub pool_size_medium: i32,
-    pub pool_size_large: i32,
-    pub pool_size_huge: i32,
+    pub pool_size_tiny: isize,
+    pub pool_size_small: isize,
+    pub pool_size_medium: isize,
+    pub pool_size_large: isize,
+    pub pool_size_huge: isize,
     pub bytes_allocated: u64,
     pub bytes_reused: u64,
 }

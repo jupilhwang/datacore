@@ -11,7 +11,7 @@ impl CompressorError {
     pub fn msg(&self) -> String {
         todo!()
     }
-    pub fn code(&self) -> i32 {
+    pub fn code(&self) -> isize {
         todo!()
     }
 }

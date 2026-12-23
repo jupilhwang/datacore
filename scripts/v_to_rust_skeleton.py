@@ -352,8 +352,10 @@ def parse_all_files() -> list[VFile]:
 
 
 BUILTIN_TYPES = {
+    # V 0.5.3: int/uint are pointer-sized (64-bit on 64-bit targets).
     "string": "String",
-    "int": "i32",
+    "int": "isize",
+    "uint": "usize",
     "bool": "bool",
     "i8": "i8",
     "i16": "i16",

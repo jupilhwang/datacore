@@ -47,13 +47,13 @@ pub struct IcebergTableIdentifier {
 }
 
 pub struct IcebergSchema {
-    pub schema_id: i32,
+    pub schema_id: isize,
     pub fields: Vec<IcebergField>,
-    pub identifier_field_ids: Vec<i32>,
+    pub identifier_field_ids: Vec<isize>,
 }
 
 pub struct IcebergField {
-    pub id: i32,
+    pub id: isize,
     pub name: String,
     pub typ: String,
     pub required: bool,
@@ -61,13 +61,13 @@ pub struct IcebergField {
 }
 
 pub struct IcebergPartitionSpec {
-    pub spec_id: i32,
+    pub spec_id: isize,
     pub fields: Vec<IcebergPartitionField>,
 }
 
 pub struct IcebergPartitionField {
-    pub source_id: i32,
-    pub field_id: i32,
+    pub source_id: isize,
+    pub field_id: isize,
     pub name: String,
     pub transform: String,
     pub transform_args: Vec<String>,
@@ -77,19 +77,19 @@ pub struct IcebergSnapshot {
     pub snapshot_id: i64,
     pub timestamp_ms: i64,
     pub manifest_list: String,
-    pub schema_id: i32,
+    pub schema_id: isize,
     pub summary: std::collections::HashMap<String, String>,
 }
 
 pub struct IcebergMetadata {
-    pub format_version: i32,
+    pub format_version: isize,
     pub table_uuid: String,
     pub location: String,
     pub last_updated_ms: i64,
     pub schemas: Vec<IcebergSchema>,
-    pub current_schema_id: i32,
+    pub current_schema_id: isize,
     pub partition_specs: Vec<IcebergPartitionSpec>,
-    pub default_spec_id: i32,
+    pub default_spec_id: isize,
     pub snapshots: Vec<IcebergSnapshot>,
     pub current_snapshot_id: i64,
     pub properties: std::collections::HashMap<String, String>,

@@ -56,7 +56,7 @@ pub fn calculate(data: Vec<u8>) -> u32 {
     todo!()
 }
 
-pub fn init() -> u32 {
+pub fn init_crc() -> u32 {
     todo!()
 }
 

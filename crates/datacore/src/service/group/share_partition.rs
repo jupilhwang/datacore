@@ -24,7 +24,7 @@ impl SharePartitionManager {
     pub fn delete_partitions_for_group(&mut self, group_id: String) {
         todo!()
     }
-    pub fn get_partition_stats(&mut self, group_id: String) -> (i32, i64, i64, i64, i64) {
+    pub fn get_partition_stats(&mut self, group_id: String) -> (isize, i64, i64, i64, i64) {
         todo!()
     }
     pub fn acquire_records(
@@ -33,9 +33,9 @@ impl SharePartitionManager {
         member_id: String,
         topic_name: String,
         partition: i32,
-        max_records: i32,
+        max_records: isize,
         lock_duration_ms: i64,
-        max_partition_locks: i32,
+        max_partition_locks: isize,
     ) -> Vec<crate::domain::AcquiredRecordInfo> {
         todo!()
     }

@@ -37,7 +37,7 @@ impl Client {
         &mut self,
         broker_address: String,
         msg: crate::domain::ReplicationMessage,
-        max_retries: i32,
+        max_retries: isize,
     ) -> Result<crate::domain::ReplicationMessage, String> {
         todo!()
     }
@@ -48,7 +48,7 @@ impl Client {
 
 pub struct Client {
     pub binary_protocol: crate::infra::replication::BinaryProtocol,
-    pub timeout_ms: i32,
+    pub timeout_ms: isize,
     pub logger: Box<crate::infra::observability::Logger>,
     pub pool: Box<crate::infra::replication::ConnectionPool>,
 }

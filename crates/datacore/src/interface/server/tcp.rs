@@ -40,14 +40,14 @@ impl Server {
         &self,
         conn: std::net::TcpStream,
         client_addr: String,
-    ) -> Result<i32, String> {
+    ) -> Result<isize, String> {
         todo!()
     }
     pub fn read_request_body(
         &self,
         conn: std::net::TcpStream,
         buf: Vec<u8>,
-        request_size: i32,
+        request_size: isize,
         client_addr: String,
     ) -> Result<(), String> {
         todo!()
@@ -60,7 +60,7 @@ impl Server {
         conn: std::net::TcpStream,
         client_addr: String,
         correlation_id: i32,
-        request_size: i32,
+        request_size: isize,
     ) -> bool {
         todo!()
     }
@@ -101,26 +101,26 @@ pub const stats_log_interval: i64 = 300000000000;
 
 pub struct ServerConfig {
     pub host: String,
-    pub port: i32,
-    pub broker_id: i32,
+    pub port: isize,
+    pub broker_id: isize,
     pub cluster_id: String,
-    pub max_connections: i32,
-    pub max_connections_per_ip: i32,
-    pub idle_timeout_ms: i32,
-    pub request_timeout_ms: i32,
-    pub max_request_size: i32,
-    pub max_pending_requests: i32,
-    pub shutdown_timeout_ms: i32,
-    pub max_concurrent_handlers: i32,
-    pub handler_acquire_timeout: i32,
+    pub max_connections: isize,
+    pub max_connections_per_ip: isize,
+    pub idle_timeout_ms: isize,
+    pub request_timeout_ms: isize,
+    pub max_request_size: isize,
+    pub max_pending_requests: isize,
+    pub shutdown_timeout_ms: isize,
+    pub max_concurrent_handlers: isize,
+    pub handler_acquire_timeout: isize,
     pub use_io_uring: bool,
     pub io_uring_queue_depth: u32,
     pub io_uring_sqpoll: bool,
     pub numa_enabled: bool,
     pub numa_bind_workers: bool,
     pub tcp_nodelay: bool,
-    pub tcp_send_buf_size: i32,
-    pub tcp_recv_buf_size: i32,
+    pub tcp_send_buf_size: isize,
+    pub tcp_recv_buf_size: isize,
 }
 
 pub type AuthConnection = Box<dyn crate::domain::AuthConnection>;
@@ -160,11 +160,11 @@ pub fn new_server(config: ServerConfig, handler: Box<dyn RequestHandler>) -> Box
     todo!()
 }
 
-pub fn set_tcp_nodelay(sock: i32) {
+pub fn set_tcp_nodelay(sock: isize) {
     todo!()
 }
 
-pub fn set_tcp_buffers(sock: i32, send_buf: i32, recv_buf: i32) {
+pub fn set_tcp_buffers(sock: isize, send_buf: isize, recv_buf: isize) {
     todo!()
 }
 

@@ -1,7 +1,7 @@
 // @generated from src/config/config_identity.v by scripts/v_to_rust_skeleton.py
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
-pub fn generate_deterministic_broker_id() -> i32 {
+pub fn generate_deterministic_broker_id() -> isize {
     todo!()
 }
 
@@ -37,6 +37,6 @@ pub fn read_ip_from_ipconfig() -> String {
     todo!()
 }
 
-pub fn string_to_broker_id(s: String) -> i32 {
+pub fn string_to_broker_id(s: String) -> isize {
     todo!()
 }

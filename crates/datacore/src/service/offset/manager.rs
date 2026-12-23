@@ -18,7 +18,7 @@ impl OffsetManager {
         &mut self,
         group_id: String,
         topic_id: Vec<u8>,
-        partitions: Vec<i32>,
+        partitions: Vec<isize>,
     ) -> Result<crate::service::port::OffsetFetchResponse, String> {
         todo!()
     }

@@ -11,7 +11,7 @@ pub fn create_fetch_test_handler() -> (
 pub fn seed_topic_with_records(
     storage: crate::infra::storage::plugins::memory::MemoryStorageAdapter,
     topic_name: String,
-    partition_count: i32,
+    partition_count: isize,
     records: Vec<crate::domain::Record>,
 ) {
     todo!()

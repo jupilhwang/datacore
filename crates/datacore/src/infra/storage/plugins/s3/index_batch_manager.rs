@@ -27,7 +27,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn write_index_with_segments(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         segments: Vec<crate::infra::storage::plugins::s3::LogSegment>,
     ) -> Result<(), String> {
         todo!()
@@ -42,7 +42,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn update_index_cache(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         index: crate::infra::storage::plugins::s3::PartitionIndex,
     ) {
         todo!()

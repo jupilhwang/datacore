@@ -11,22 +11,22 @@ impl crate::infra::storage::plugins::postgres::PostgresStorageAdapter {
     pub fn build_partition_metadata_params(
         &self,
         topic_name: String,
-        partition_count: i32,
+        partition_count: isize,
     ) -> Vec<String> {
         todo!()
     }
     pub fn build_partition_metadata_range_params(
         &self,
         topic_name: String,
-        start_partition: i32,
-        end_partition: i32,
+        start_partition: isize,
+        end_partition: isize,
     ) -> Vec<String> {
         todo!()
     }
     pub fn create_topic(
         &mut self,
         name: String,
-        partitions: i32,
+        partitions: isize,
         config: crate::domain::TopicConfig,
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
@@ -46,7 +46,7 @@ impl crate::infra::storage::plugins::postgres::PostgresStorageAdapter {
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
     }
-    pub fn add_partitions(&mut self, name: String, new_count: i32) -> Result<(), String> {
+    pub fn add_partitions(&mut self, name: String, new_count: isize) -> Result<(), String> {
         todo!()
     }
 }

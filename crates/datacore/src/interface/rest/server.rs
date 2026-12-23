@@ -31,17 +31,17 @@ impl RestServer {
     pub fn get_content_length(
         &self,
         headers: std::collections::HashMap<String, String>,
-    ) -> Result<i32, String> {
+    ) -> Result<isize, String> {
         todo!()
     }
-    pub fn send_json(&self, conn: std::net::TcpStream, status: i32, body: String) {
+    pub fn send_json(&self, conn: std::net::TcpStream, status: isize, body: String) {
         todo!()
     }
     pub fn send_error(
         &self,
         conn: std::net::TcpStream,
-        status: i32,
-        error_code: i32,
+        status: isize,
+        error_code: isize,
         message: String,
     ) {
         todo!()
@@ -91,8 +91,8 @@ pub trait WebSocketHandlerPort {
 
 pub struct RestServerConfig {
     pub host: String,
-    pub port: i32,
-    pub max_connections: i32,
+    pub port: isize,
+    pub max_connections: isize,
     pub static_dir: String,
     pub sse_config: crate::domain::SSEConfig,
     pub ws_config: crate::domain::WebSocketConfig,
@@ -119,7 +119,7 @@ pub struct ParsedRequest {
 }
 
 pub struct RestErrorResponse {
-    pub error_code: i32,
+    pub error_code: isize,
     pub message: String,
 }
 

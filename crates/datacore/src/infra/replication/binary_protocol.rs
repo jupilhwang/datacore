@@ -32,6 +32,6 @@ pub const max_binary_payload_size: i64 = 10485760;
 
 pub struct BinaryProtocol {}
 
-pub fn calc_payload_size(msg: crate::domain::ReplicationMessage) -> i32 {
+pub fn calc_payload_size(msg: crate::domain::ReplicationMessage) -> isize {
     todo!()
 }

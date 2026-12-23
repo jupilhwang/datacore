@@ -122,13 +122,13 @@ pub struct CreateTableRequest {
 
 pub struct SchemaRest {
     pub typ: String,
-    pub schema_id: i32,
-    pub identifier_field_ids: Vec<i32>,
+    pub schema_id: isize,
+    pub identifier_field_ids: Vec<isize>,
     pub fields: Vec<FieldRest>,
 }
 
 pub struct FieldRest {
-    pub id: i32,
+    pub id: isize,
     pub name: String,
     pub required: bool,
     pub typ: String,
@@ -138,26 +138,26 @@ pub struct FieldRest {
 }
 
 pub struct PartitionSpecRest {
-    pub spec_id: i32,
+    pub spec_id: isize,
     pub fields: Vec<PartitionFieldRest>,
 }
 
 pub struct PartitionFieldRest {
-    pub field_id: i32,
-    pub source_id: i32,
+    pub field_id: isize,
+    pub source_id: isize,
     pub name: String,
     pub transform: String,
     pub transform_args: Vec<String>,
 }
 
 pub struct SortOrderRest {
-    pub order_id: i32,
+    pub order_id: isize,
     pub fields: Vec<SortFieldRest>,
 }
 
 pub struct SortFieldRest {
     pub transform: String,
-    pub source_id: i32,
+    pub source_id: isize,
     pub direction: String,
     pub null_order: String,
 }
@@ -169,17 +169,17 @@ pub struct LoadTableResponse {
 }
 
 pub struct TableMetadataRest {
-    pub format_version: i32,
+    pub format_version: isize,
     pub table_uuid: String,
     pub location: String,
     pub last_sequence_number: i64,
     pub last_updated_ms: i64,
-    pub last_column_id: i32,
-    pub current_schema_id: i32,
+    pub last_column_id: isize,
+    pub current_schema_id: isize,
     pub schemas: Vec<SchemaRest>,
-    pub default_spec_id: i32,
+    pub default_spec_id: isize,
     pub partition_specs: Vec<PartitionSpecRest>,
-    pub default_sort_order_id: i32,
+    pub default_sort_order_id: isize,
     pub sort_orders: Vec<SortOrderRest>,
     pub current_snapshot_id: i64,
     pub snapshots: Vec<SnapshotRest>,
@@ -194,7 +194,7 @@ pub struct SnapshotRest {
     pub timestamp_ms: i64,
     pub manifest_list: String,
     pub summary: std::collections::HashMap<String, String>,
-    pub schema_id: i32,
+    pub schema_id: isize,
 }
 
 pub struct SnapshotLogEntry {
@@ -213,7 +213,7 @@ pub struct TableRequirement {
     pub ref_: String,
     pub uuid: String,
     pub snapshot_id: i64,
-    pub schema_id: i32,
+    pub schema_id: isize,
 }
 
 pub struct TableUpdate {
@@ -266,24 +266,24 @@ pub struct ReportMetricsRequest {
     pub table_name: String,
     pub snapshot_id: i64,
     pub filter: String,
-    pub schema_id: i32,
-    pub projected_field_ids: Vec<i32>,
+    pub schema_id: isize,
+    pub projected_field_ids: Vec<isize>,
     pub projected_field_names: Vec<String>,
     pub metrics: std::collections::HashMap<String, String>,
 }
 
 pub struct IcebergErrorResponse {
     pub error_type: String,
-    pub code: i32,
+    pub code: isize,
     pub message: String,
     pub stack: Vec<String>,
 }
 
-pub fn new_catalog_config(warehouse: String, format_version: i32) -> CatalogConfig {
+pub fn new_catalog_config(warehouse: String, format_version: isize) -> CatalogConfig {
     todo!()
 }
 
-pub fn iceberg_error(code: i32, message: String) -> IcebergErrorResponse {
+pub fn iceberg_error(code: isize, message: String) -> IcebergErrorResponse {
     todo!()
 }
 

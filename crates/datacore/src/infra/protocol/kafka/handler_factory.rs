@@ -5,7 +5,7 @@ impl StorageSubPorts {
     pub fn create_topic(
         &mut self,
         name: String,
-        partitions: i32,
+        partitions: isize,
         config: crate::domain::TopicConfig,
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
@@ -25,7 +25,7 @@ impl StorageSubPorts {
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
     }
-    pub fn add_partitions(&mut self, name: String, new_count: i32) -> Result<(), String> {
+    pub fn add_partitions(&mut self, name: String, new_count: isize) -> Result<(), String> {
         todo!()
     }
     pub fn commit_offsets(

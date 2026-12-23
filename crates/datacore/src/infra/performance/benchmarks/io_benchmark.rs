@@ -47,8 +47,8 @@ impl IoBenchmarkSuite {
 }
 
 pub struct IoBenchmarkConfig {
-    pub iterations: i32,
-    pub warmup_runs: i32,
+    pub iterations: isize,
+    pub warmup_runs: isize,
     pub data_size: usize,
     pub file_size: i64,
     pub test_regular_io: bool,
@@ -69,7 +69,7 @@ pub enum OutputFormat {
 
 pub struct IoBenchmarkResults {
     pub test_name: String,
-    pub iterations: i32,
+    pub iterations: isize,
     pub total_time_ns: i64,
     pub avg_time_ns: i64,
     pub min_time_ns: i64,
@@ -87,7 +87,7 @@ pub struct IoBenchmarkSuite {
 
 pub struct SystemInfo {
     pub os_name: String,
-    pub numa_nodes: i32,
+    pub numa_nodes: isize,
     pub numa_available: bool,
     pub io_uring_available: bool,
     pub mmap_available: bool,
@@ -111,7 +111,7 @@ pub fn create_test_file(size: i64) -> String {
     todo!()
 }
 
-pub fn pad_right(s: String, width: i32) -> String {
+pub fn pad_right(s: String, width: isize) -> String {
     todo!()
 }
 
@@ -123,10 +123,10 @@ pub fn run_comprehensive_io_benchmark() -> String {
     todo!()
 }
 
-pub fn compare_io_methods(data_size: usize, iterations: i32) -> Vec<IoBenchmarkResults> {
+pub fn compare_io_methods(data_size: usize, iterations: isize) -> Vec<IoBenchmarkResults> {
     todo!()
 }
 
-pub fn compare_memory_strategies(size: usize, iterations: i32) -> Vec<IoBenchmarkResults> {
+pub fn compare_memory_strategies(size: usize, iterations: isize) -> Vec<IoBenchmarkResults> {
     todo!()
 }

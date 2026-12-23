@@ -44,7 +44,7 @@ pub fn write_pid(path: String) -> Result<(), String> {
     todo!()
 }
 
-pub fn read_pid(path: String) -> Result<i32, String> {
+pub fn read_pid(path: String) -> Result<isize, String> {
     todo!()
 }
 
@@ -52,7 +52,7 @@ pub fn remove_pid(path: String) {
     todo!()
 }
 
-pub fn check_pid_running(pid: i32) -> bool {
+pub fn check_pid_running(pid: isize) -> bool {
     todo!()
 }
 
@@ -60,7 +60,7 @@ pub fn print_banner(app: Box<App>) {
     todo!()
 }
 
-pub fn print_startup_info(host: String, port: i32, broker_id: i32, cluster_id: String) {
+pub fn print_startup_info(host: String, port: isize, broker_id: isize, cluster_id: String) {
     todo!()
 }
 
@@ -74,15 +74,15 @@ pub fn print_shutdown_complete() {
 
 pub struct BrokerStatus {
     pub running: bool,
-    pub pid: i32,
+    pub pid: isize,
     pub uptime: i64,
     pub host: String,
-    pub port: i32,
-    pub broker_id: i32,
+    pub port: isize,
+    pub broker_id: isize,
     pub cluster_id: String,
-    pub topics: i32,
-    pub partitions: i32,
-    pub connections: i32,
+    pub topics: isize,
+    pub partitions: isize,
+    pub connections: isize,
 }
 
 pub fn print_status(status: BrokerStatus) {

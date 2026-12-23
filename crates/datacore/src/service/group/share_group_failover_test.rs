@@ -5,7 +5,7 @@ impl PersistentMockStorage {
     pub fn create_topic(
         &mut self,
         name: String,
-        partitions: i32,
+        partitions: isize,
         config: crate::domain::TopicConfig,
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
@@ -25,13 +25,13 @@ impl PersistentMockStorage {
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
     }
-    pub fn add_partitions(&self, name: String, new_count: i32) -> Result<(), String> {
+    pub fn add_partitions(&self, name: String, new_count: isize) -> Result<(), String> {
         todo!()
     }
     pub fn append(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         required_acks: i16,
     ) -> Result<crate::domain::AppendResult, String> {
@@ -40,16 +40,16 @@ impl PersistentMockStorage {
     pub fn fetch(
         &self,
         topic: String,
-        partition: i32,
+        partition: isize,
         offset: i64,
-        max_bytes: i32,
+        max_bytes: isize,
     ) -> Result<crate::domain::FetchResult, String> {
         todo!()
     }
     pub fn delete_records(
         &self,
         topic: String,
-        partition: i32,
+        partition: isize,
         before_offset: i64,
     ) -> Result<(), String> {
         todo!()
@@ -57,7 +57,7 @@ impl PersistentMockStorage {
     pub fn get_partition_info(
         &self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<crate::domain::PartitionInfo, String> {
         todo!()
     }
@@ -147,7 +147,7 @@ pub fn generate_test_topic_id(name: String) -> Vec<u8> {
 }
 
 pub fn setup_test_environment(
-    record_count: i32,
+    record_count: isize,
 ) -> (
     Box<crate::service::group::ShareGroupCoordinator>,
     Box<PersistentMockStorage>,

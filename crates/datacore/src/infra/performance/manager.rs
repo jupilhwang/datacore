@@ -2,7 +2,7 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 impl PerformanceManager {
-    pub fn get_buffer(&mut self, size: i32) -> Box<crate::infra::performance::core::Buffer> {
+    pub fn get_buffer(&mut self, size: isize) -> Box<crate::infra::performance::core::Buffer> {
         todo!()
     }
     pub fn put_buffer(&mut self, buf: Box<crate::infra::performance::core::Buffer>) {
@@ -28,12 +28,12 @@ impl PerformanceManager {
     }
     pub fn with_buffer(
         &mut self,
-        min_size: i32,
+        min_size: isize,
         f: Box<dyn Fn(crate::infra::performance::core::Buffer)>,
     ) {
         todo!()
     }
-    pub fn compute_partition(&self, key: Vec<u8>, num_partitions: i32) -> i32 {
+    pub fn compute_partition(&self, key: Vec<u8>, num_partitions: isize) -> isize {
         todo!()
     }
     pub fn compute_checksum(&self, data: Vec<u8>) -> u32 {

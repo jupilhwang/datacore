@@ -283,7 +283,7 @@ pub fn build_otlp_log_record(entry: LogEntry) -> String {
     todo!()
 }
 
-pub fn try_http_post(endpoint: String, payload: String, timeout_ms: i32) -> bool {
+pub fn try_http_post(endpoint: String, payload: String, timeout_ms: isize) -> bool {
     todo!()
 }
 
@@ -291,6 +291,6 @@ pub fn send_otlp_http(endpoint: String, payload: String) {
     todo!()
 }
 
-pub fn severity_to_level(severity: i32) -> LogLevel {
+pub fn severity_to_level(severity: isize) -> LogLevel {
     todo!()
 }

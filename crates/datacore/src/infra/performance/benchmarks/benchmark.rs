@@ -41,15 +41,15 @@ impl BenchmarkSuite {
 }
 
 pub struct BenchmarkConfig {
-    pub warmup_iterations: i32,
-    pub benchmark_iterations: i32,
-    pub buffer_sizes: Vec<i32>,
-    pub concurrent_workers: i32,
+    pub warmup_iterations: isize,
+    pub benchmark_iterations: isize,
+    pub buffer_sizes: Vec<isize>,
+    pub concurrent_workers: isize,
 }
 
 pub struct BenchmarkResult {
     pub name: String,
-    pub iterations: i32,
+    pub iterations: isize,
     pub total_time_ns: i64,
     pub avg_time_ns: i64,
     pub min_time_ns: i64,

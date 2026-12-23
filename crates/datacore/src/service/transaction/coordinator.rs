@@ -97,7 +97,7 @@ pub fn new_transaction_coordinator(
     todo!()
 }
 
-pub fn hash_group_id(group_id: String) -> i32 {
+pub fn hash_group_id(group_id: String) -> isize {
     todo!()
 }
 

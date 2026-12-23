@@ -28,14 +28,14 @@ pub fn print_cluster_help() {
 
 pub struct ClusterInfo {
     pub cluster_id: String,
-    pub controller_id: i32,
+    pub controller_id: isize,
     pub brokers: Vec<BrokerSummary>,
 }
 
 pub struct BrokerSummary {
-    pub broker_id: i32,
+    pub broker_id: isize,
     pub host: String,
-    pub port: i32,
+    pub port: isize,
     pub rack: String,
 }
 
@@ -48,16 +48,16 @@ pub fn build_describe_cluster_configs_request() -> Vec<u8> {
 }
 
 pub struct ClusterMetricsInfo {
-    pub topics: i32,
-    pub partitions: i32,
-    pub connections: i32,
+    pub topics: isize,
+    pub partitions: isize,
+    pub connections: isize,
     pub err: String,
 }
 
-pub fn get_cluster_metrics(metrics_host: String, metrics_port: i32) -> ClusterMetricsInfo {
+pub fn get_cluster_metrics(metrics_host: String, metrics_port: isize) -> ClusterMetricsInfo {
     todo!()
 }
 
-pub fn get_metric_value_cli(body: String, name: String) -> i32 {
+pub fn get_metric_value_cli(body: String, name: String) -> isize {
     todo!()
 }

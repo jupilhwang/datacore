@@ -27,7 +27,7 @@ impl RequestPipeline {
     pub fn peek_first(&mut self) -> Option<PendingRequest> {
         todo!()
     }
-    pub fn pending_count(&mut self) -> i32 {
+    pub fn pending_count(&mut self) -> isize {
         todo!()
     }
     pub fn is_full(&mut self) -> bool {
@@ -60,20 +60,20 @@ pub struct PendingRequest {
 
 pub struct RequestPipeline {
     pub pending: Vec<PendingRequest>,
-    pub pending_idx: std::collections::HashMap<i32, i32>,
-    pub max_pending: i32,
+    pub pending_idx: std::collections::HashMap<i32, isize>,
+    pub max_pending: isize,
     pub lock: std::sync::Mutex<()>,
     pub total_enqueued: u64,
     pub total_completed: u64,
 }
 
-pub fn new_pipeline(max_pending: i32) -> Box<RequestPipeline> {
+pub fn new_pipeline(max_pending: isize) -> Box<RequestPipeline> {
     todo!()
 }
 
 pub struct PipelineStats {
-    pub pending_count: i32,
-    pub max_pending: i32,
+    pub pending_count: isize,
+    pub max_pending: isize,
     pub total_enqueued: u64,
     pub total_completed: u64,
 }

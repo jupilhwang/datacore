@@ -8,7 +8,7 @@ impl ThriftReader {
     pub fn read_varint64(&mut self) -> Result<u64, String> {
         todo!()
     }
-    pub fn skip_raw_bytes(&mut self, n: i32) -> Result<(), String> {
+    pub fn skip_raw_bytes(&mut self, n: isize) -> Result<(), String> {
         todo!()
     }
     pub fn read_struct_begin(&mut self) {
@@ -32,7 +32,7 @@ impl ThriftReader {
     pub fn read_binary(&mut self) -> Result<Vec<u8>, String> {
         todo!()
     }
-    pub fn read_list_begin(&mut self) -> Result<(u8, i32), String> {
+    pub fn read_list_begin(&mut self) -> Result<(u8, isize), String> {
         todo!()
     }
     pub fn read_raw_i32(&mut self) -> Result<i32, String> {
@@ -45,7 +45,7 @@ impl ThriftReader {
 
 pub struct ThriftReader {
     pub buf: Vec<u8>,
-    pub pos: i32,
+    pub pos: isize,
 }
 
 pub fn new_thrift_reader(data: Vec<u8>) -> ThriftReader {

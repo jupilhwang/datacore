@@ -6,7 +6,7 @@ impl crate::infra::observability::DataCoreMetrics {
         &mut self,
         topic: String,
         bytes: i64,
-        records: i32,
+        records: isize,
         success: bool,
         latency_ms: f64,
     ) {
@@ -16,7 +16,7 @@ impl crate::infra::observability::DataCoreMetrics {
         &mut self,
         topic: String,
         bytes: i64,
-        records: i32,
+        records: isize,
         success: bool,
         latency_ms: f64,
     ) {
@@ -37,7 +37,7 @@ impl crate::infra::observability::DataCoreMetrics {
     pub fn record_auth_failure(&mut self) {
         todo!()
     }
-    pub fn record_group_state(&mut self, protocol: String, state: String, delta: i32) {
+    pub fn record_group_state(&mut self, protocol: String, state: String, delta: isize) {
         todo!()
     }
     pub fn record_offset_commit(&mut self) {
@@ -58,34 +58,40 @@ impl crate::infra::observability::DataCoreMetrics {
     ) {
         todo!()
     }
-    pub fn update_gauges(&mut self, topics: i32, partitions: i32, groups: i32, storage_bytes: i64) {
+    pub fn update_gauges(
+        &mut self,
+        topics: isize,
+        partitions: isize,
+        groups: isize,
+        storage_bytes: i64,
+    ) {
         todo!()
     }
-    pub fn record_share_group_acquire(&mut self, count: i32) {
+    pub fn record_share_group_acquire(&mut self, count: isize) {
         todo!()
     }
-    pub fn record_share_group_ack(&mut self, count: i32) {
+    pub fn record_share_group_ack(&mut self, count: isize) {
         todo!()
     }
-    pub fn record_share_group_release(&mut self, count: i32) {
+    pub fn record_share_group_release(&mut self, count: isize) {
         todo!()
     }
-    pub fn record_share_group_reject(&mut self, count: i32) {
+    pub fn record_share_group_reject(&mut self, count: isize) {
         todo!()
     }
-    pub fn update_share_group_sessions(&mut self, count: i32) {
+    pub fn update_share_group_sessions(&mut self, count: isize) {
         todo!()
     }
     pub fn record_grpc_request(&mut self, success: bool, latency_seconds: f64) {
         todo!()
     }
-    pub fn update_grpc_connections(&mut self, count: i32) {
+    pub fn update_grpc_connections(&mut self, count: isize) {
         todo!()
     }
     pub fn update_partition_metrics(&mut self, log_size: i64, current_offset: i64, lag: i64) {
         todo!()
     }
-    pub fn update_consumer_group_metrics(&mut self, members: i32, lag: i64) {
+    pub fn update_consumer_group_metrics(&mut self, members: isize, lag: i64) {
         todo!()
     }
 }

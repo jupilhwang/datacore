@@ -48,14 +48,14 @@ pub fn parse_pg_transaction_row(
     todo!()
 }
 
-pub fn get_pg_str(row: serde_json::Value, idx: i32, default_val: String) -> String {
+pub fn get_pg_str(row: serde_json::Value, idx: isize, default_val: String) -> String {
     todo!()
 }
 
-pub fn get_pg_int(row: serde_json::Value, idx: i32, default_val: i32) -> i32 {
+pub fn get_pg_int(row: serde_json::Value, idx: isize, default_val: isize) -> isize {
     todo!()
 }
 
-pub fn get_pg_i64(row: serde_json::Value, idx: i32, default_val: i64) -> i64 {
+pub fn get_pg_i64(row: serde_json::Value, idx: isize, default_val: i64) -> i64 {
     todo!()
 }

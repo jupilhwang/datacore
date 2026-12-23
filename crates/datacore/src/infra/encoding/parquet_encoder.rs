@@ -5,7 +5,7 @@ impl ParquetEncoder {
     pub fn add_record(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         record: crate::domain::Record,
         offset: i64,
     ) -> Result<(), String> {
@@ -14,16 +14,16 @@ impl ParquetEncoder {
     pub fn add_records(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         start_offset: i64,
     ) -> Result<(), String> {
         todo!()
     }
-    pub fn should_flush(&self, max_rows: i32) -> bool {
+    pub fn should_flush(&self, max_rows: isize) -> bool {
         todo!()
     }
-    pub fn record_count(&self) -> i32 {
+    pub fn record_count(&self) -> isize {
         todo!()
     }
     pub fn reset(&mut self) {
@@ -54,7 +54,7 @@ pub struct ParquetEncoder {
 
 pub fn new_parquet_encoder(
     compression: String,
-    max_file_size_mb: i32,
+    max_file_size_mb: isize,
 ) -> Result<Box<ParquetEncoder>, String> {
     todo!()
 }
@@ -102,13 +102,13 @@ pub fn encode_plain_byte_array_page_opt(
     todo!()
 }
 
-pub fn encode_rle_definition_levels(count: i32) -> Vec<u8> {
+pub fn encode_rle_definition_levels(count: isize) -> Vec<u8> {
     todo!()
 }
 
 pub fn encode_data_page_v1(
     data: Vec<u8>,
-    num_values: i32,
+    num_values: isize,
     _uncompressed_size: i64,
     is_optional: bool,
     _codec: i32,
@@ -205,7 +205,7 @@ pub fn build_column_chunks(
 
 pub fn build_row_group_metadata(
     col_metas: Vec<ColChunkMeta>,
-    record_count: i32,
+    record_count: isize,
     range_: RecordRange,
     compression: crate::infra::encoding::ParquetCompression,
 ) -> crate::infra::encoding::ParquetRowGroup {
@@ -219,7 +219,7 @@ pub fn encode_batch(
     todo!()
 }
 
-pub fn parse_page_header_num_values(data: Vec<u8>) -> Result<(i32, i32), String> {
+pub fn parse_page_header_num_values(data: Vec<u8>) -> Result<(i32, isize), String> {
     todo!()
 }
 

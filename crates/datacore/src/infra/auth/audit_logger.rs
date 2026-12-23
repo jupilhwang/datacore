@@ -28,13 +28,13 @@ impl AuditLogger {
     ) {
         todo!()
     }
-    pub fn get_recent_events(&mut self, count: i32) -> Vec<AuditEvent> {
+    pub fn get_recent_events(&mut self, count: isize) -> Vec<AuditEvent> {
         todo!()
     }
     pub fn get_events_by_type(
         &mut self,
         event_type: AuditEventType,
-        count: i32,
+        count: isize,
     ) -> Vec<AuditEvent> {
         todo!()
     }
@@ -71,7 +71,7 @@ pub struct AuditEvent {
 
 pub struct AuditLogger {
     pub enabled: bool,
-    pub max_buffer_size: i32,
+    pub max_buffer_size: isize,
     pub events: Vec<AuditEvent>,
     pub lock: std::sync::Mutex<()>,
 }
@@ -80,6 +80,9 @@ pub fn new_audit_logger(enabled: bool) -> Box<AuditLogger> {
     todo!()
 }
 
-pub fn new_audit_logger_with_buffer_size(enabled: bool, max_buffer_size: i32) -> Box<AuditLogger> {
+pub fn new_audit_logger_with_buffer_size(
+    enabled: bool,
+    max_buffer_size: isize,
+) -> Box<AuditLogger> {
     todo!()
 }

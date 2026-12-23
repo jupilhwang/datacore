@@ -4,10 +4,10 @@
 pub struct TopicOptions {
     pub bootstrap_server: String,
     pub topic: String,
-    pub partitions: i32,
-    pub replication: i32,
-    pub timeout_ms: i32,
-    pub new_partitions: i32,
+    pub partitions: isize,
+    pub replication: isize,
+    pub timeout_ms: isize,
+    pub new_partitions: isize,
 }
 
 pub fn print_topic_help() {
@@ -40,7 +40,7 @@ pub fn run_topic_alter(opts: TopicOptions) -> Result<(), String> {
 
 pub struct TopicInfo {
     pub name: String,
-    pub partitions: i32,
+    pub partitions: isize,
     pub is_internal: bool,
     pub partition_details: Vec<PartitionDetail>,
 }
@@ -54,7 +54,7 @@ pub struct PartitionDetail {
 
 pub struct ParseResult {
     pub topic: TopicInfo,
-    pub pos: i32,
+    pub pos: isize,
 }
 
 pub fn connect_broker(addr: String) -> Result<std::net::TcpStream, String> {
@@ -76,9 +76,9 @@ pub fn read_kafka_response(conn: std::net::TcpStream) -> Result<Vec<u8>, String>
 
 pub fn build_create_topic_request(
     name: String,
-    partitions: i32,
-    replication: i32,
-    timeout_ms: i32,
+    partitions: isize,
+    replication: isize,
+    timeout_ms: isize,
 ) -> Vec<u8> {
     todo!()
 }
@@ -87,15 +87,15 @@ pub fn build_metadata_request(topics: Vec<String>) -> Vec<u8> {
     todo!()
 }
 
-pub fn build_delete_topic_request(name: String, timeout_ms: i32) -> Vec<u8> {
+pub fn build_delete_topic_request(name: String, timeout_ms: isize) -> Vec<u8> {
     todo!()
 }
 
-pub fn read_string_at(response: Vec<u8>, pos: i32) -> Result<(String, i32), String> {
+pub fn read_string_at(response: Vec<u8>, pos: isize) -> Result<(String, isize), String> {
     todo!()
 }
 
-pub fn read_error_message_at(response: Vec<u8>, pos: i32) -> (String, i32) {
+pub fn read_error_message_at(response: Vec<u8>, pos: isize) -> (String, isize) {
     todo!()
 }
 
@@ -113,15 +113,19 @@ pub fn check_delete_topic_response(
     todo!()
 }
 
-pub fn build_create_partitions_request(topic: String, new_count: i32, timeout_ms: i32) -> Vec<u8> {
+pub fn build_create_partitions_request(
+    topic: String,
+    new_count: isize,
+    timeout_ms: isize,
+) -> Vec<u8> {
     todo!()
 }
 
-pub fn skip_brokers_array(response: Vec<u8>, pos: i32) -> i32 {
+pub fn skip_brokers_array(response: Vec<u8>, pos: isize) -> isize {
     todo!()
 }
 
-pub fn parse_single_topic(response: Vec<u8>, pos: i32) -> Option<ParseResult> {
+pub fn parse_single_topic(response: Vec<u8>, pos: isize) -> Option<ParseResult> {
     todo!()
 }
 
@@ -129,14 +133,14 @@ pub fn parse_metadata_response_topics(response: Vec<u8>) -> Vec<TopicInfo> {
     todo!()
 }
 
-pub fn read_compact_i32_array(data: Vec<u8>, pos: i32) -> Result<(Vec<i32>, i32), String> {
+pub fn read_compact_i32_array(data: Vec<u8>, pos: isize) -> Result<(Vec<i32>, isize), String> {
     todo!()
 }
 
 pub fn parse_partition_detail(
     response: Vec<u8>,
-    pos: i32,
-) -> Result<(PartitionDetail, i32), String> {
+    pos: isize,
+) -> Result<(PartitionDetail, isize), String> {
     todo!()
 }
 

@@ -11,19 +11,19 @@ impl WriterPool {
     ) -> Box<PooledWriter> {
         todo!()
     }
-    pub fn get(&mut self, min_size: i32) -> Box<PooledWriter> {
+    pub fn get(&mut self, min_size: isize) -> Box<PooledWriter> {
         todo!()
     }
-    pub fn get_guard(&mut self, min_size: i32) -> WriterGuard {
+    pub fn get_guard(&mut self, min_size: isize) -> WriterGuard {
         todo!()
     }
     pub fn return_writer(&mut self, writer: PooledWriter) {
         todo!()
     }
-    pub fn count_by_class(&self, sc: crate::infra::performance::core::SizeClass) -> i32 {
+    pub fn count_by_class(&self, sc: crate::infra::performance::core::SizeClass) -> isize {
         todo!()
     }
-    pub fn max_for_class(&self, sc: crate::infra::performance::core::SizeClass) -> i32 {
+    pub fn max_for_class(&self, sc: crate::infra::performance::core::SizeClass) -> isize {
         todo!()
     }
     pub fn get_stats(&mut self) -> WriterPoolStats {
@@ -38,7 +38,7 @@ impl PooledWriter {
     pub fn reset(&mut self) {
         todo!()
     }
-    pub fn write(&mut self, data: Vec<u8>) -> i32 {
+    pub fn write(&mut self, data: Vec<u8>) -> isize {
         todo!()
     }
     pub fn write_byte(&mut self, byte: u8) -> bool {
@@ -56,7 +56,7 @@ impl PooledWriter {
     pub fn bytes(&self) -> Vec<u8> {
         todo!()
     }
-    pub fn remaining(&self) -> i32 {
+    pub fn remaining(&self) -> isize {
         todo!()
     }
 }
@@ -84,8 +84,8 @@ pub struct WriterPool {
 
 pub struct PooledWriter {
     pub data: Vec<u8>,
-    pub len: i32,
-    pub cap: i32,
+    pub len: isize,
+    pub cap: isize,
     pub size_class: crate::infra::performance::core::SizeClass,
 }
 
@@ -124,7 +124,7 @@ pub fn new_writer_pool(config: crate::infra::performance::core::PoolConfig) -> B
     todo!()
 }
 
-pub fn pooled_writer(min_size: i32) -> Box<PooledWriter> {
+pub fn pooled_writer(min_size: isize) -> Box<PooledWriter> {
     todo!()
 }
 

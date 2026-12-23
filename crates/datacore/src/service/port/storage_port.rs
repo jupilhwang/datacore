@@ -5,7 +5,7 @@ pub trait TopicStoragePort {
     fn create_topic(
         &mut self,
         name: String,
-        partitions: i32,
+        partitions: isize,
         config: crate::domain::TopicConfig,
     ) -> Result<crate::domain::TopicMetadata, String>
     where
@@ -25,7 +25,7 @@ pub trait TopicStoragePort {
     ) -> Result<crate::domain::TopicMetadata, String>
     where
         Self: Sized;
-    fn add_partitions(&mut self, name: String, new_count: i32) -> Result<(), String>
+    fn add_partitions(&mut self, name: String, new_count: isize) -> Result<(), String>
     where
         Self: Sized;
 }
@@ -34,7 +34,7 @@ pub trait RecordStoragePort {
     fn append(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         required_acks: i16,
     ) -> Result<crate::domain::AppendResult, String>
@@ -43,16 +43,16 @@ pub trait RecordStoragePort {
     fn fetch(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         offset: i64,
-        max_bytes: i32,
+        max_bytes: isize,
     ) -> Result<crate::domain::FetchResult, String>
     where
         Self: Sized;
     fn delete_records(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         before_offset: i64,
     ) -> Result<(), String>
     where
@@ -60,7 +60,7 @@ pub trait RecordStoragePort {
     fn get_partition_info(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<crate::domain::PartitionInfo, String>
     where
         Self: Sized;

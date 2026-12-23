@@ -2,7 +2,7 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 impl LogSegment {
-    pub fn find_byte_range(&self, target_offset: i64, max_bytes: i32) -> (i64, i64) {
+    pub fn find_byte_range(&self, target_offset: i64, max_bytes: isize) -> (i64, i64) {
         todo!()
     }
 }
@@ -23,7 +23,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         &mut self,
         key: String,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> PartitionIndex {
         todo!()
     }
@@ -38,7 +38,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn get_partition_index(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<PartitionIndex, String> {
         todo!()
     }
@@ -46,7 +46,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
 
 pub struct PartitionIndex {
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub earliest_offset: i64,
     pub high_watermark: i64,
     pub log_segments: Vec<LogSegment>,
@@ -66,7 +66,7 @@ pub struct LogSegment {
     pub record_index: Vec<RecordIndex>,
 }
 
-pub fn binary_search_record_index(index: Vec<RecordIndex>, target_offset: i64) -> i32 {
+pub fn binary_search_record_index(index: Vec<RecordIndex>, target_offset: i64) -> isize {
     todo!()
 }
 

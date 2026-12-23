@@ -3,7 +3,7 @@
 
 pub const max_identifier_length: i64 = 255;
 
-pub fn parse_partition_key(partition_key: String) -> Result<(String, i32), String> {
+pub fn parse_partition_key(partition_key: String) -> Result<(String, isize), String> {
     todo!()
 }
 

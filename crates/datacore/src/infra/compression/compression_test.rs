@@ -96,8 +96,8 @@ pub struct TestResult {
     pub passed: bool,
     pub compress_time: i64,
     pub decompress_time: i64,
-    pub original_size: i32,
-    pub compressed_size: i32,
+    pub original_size: isize,
+    pub compressed_size: isize,
     pub ratio: f64,
     pub error_msg: String,
 }

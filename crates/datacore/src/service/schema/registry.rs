@@ -16,16 +16,16 @@ impl SchemaRegistry {
         subject: String,
         schema_str: String,
         schema_type: crate::domain::SchemaType,
-    ) -> Result<i32, String> {
+    ) -> Result<isize, String> {
         todo!()
     }
-    pub fn get_schema(&mut self, schema_id: i32) -> Result<crate::domain::Schema, String> {
+    pub fn get_schema(&mut self, schema_id: isize) -> Result<crate::domain::Schema, String> {
         todo!()
     }
     pub fn get_schema_by_subject(
         &mut self,
         subject: String,
-        version: i32,
+        version: isize,
     ) -> Result<crate::domain::Schema, String> {
         todo!()
     }
@@ -38,13 +38,13 @@ impl SchemaRegistry {
     pub fn list_subjects(&mut self) -> Vec<String> {
         todo!()
     }
-    pub fn list_versions(&mut self, subject: String) -> Result<Vec<i32>, String> {
+    pub fn list_versions(&mut self, subject: String) -> Result<Vec<isize>, String> {
         todo!()
     }
-    pub fn delete_subject(&mut self, subject: String) -> Result<Vec<i32>, String> {
+    pub fn delete_subject(&mut self, subject: String) -> Result<Vec<isize>, String> {
         todo!()
     }
-    pub fn delete_version(&mut self, subject: String, version: i32) -> Result<i32, String> {
+    pub fn delete_version(&mut self, subject: String, version: isize) -> Result<isize, String> {
         todo!()
     }
     pub fn get_compatibility(&mut self, subject: String) -> crate::domain::CompatibilityLevel {
@@ -64,7 +64,11 @@ impl SchemaRegistry {
     pub fn get_stats(&mut self) -> RegistryStats {
         todo!()
     }
-    pub fn find_schema_by_fingerprint(&self, subject: String, fingerprint: String) -> Option<i32> {
+    pub fn find_schema_by_fingerprint(
+        &self,
+        subject: String,
+        fingerprint: String,
+    ) -> Option<isize> {
         todo!()
     }
     pub fn check_compatibility_internal(
@@ -87,11 +91,11 @@ impl SchemaRegistry {
 }
 
 pub struct SchemaRegistry {
-    pub schemas: std::collections::HashMap<i32, crate::domain::Schema>,
+    pub schemas: std::collections::HashMap<isize, crate::domain::Schema>,
     pub subjects: std::collections::HashMap<String, Vec<crate::domain::SchemaVersion>>,
     pub subject_configs: std::collections::HashMap<String, crate::domain::SubjectConfig>,
-    pub version_map: std::collections::HashMap<String, std::collections::HashMap<i32, i32>>,
-    pub next_id: i32,
+    pub version_map: std::collections::HashMap<String, std::collections::HashMap<isize, isize>>,
+    pub next_id: isize,
     pub global_config: crate::domain::SubjectConfig,
     pub lock: std::sync::RwLock<()>,
     pub storage: Box<dyn crate::service::port::StoragePort>,
@@ -106,9 +110,9 @@ pub struct RegistryConfig {
 }
 
 pub struct RegistryStats {
-    pub total_schemas: i32,
-    pub total_subjects: i32,
-    pub next_id: i32,
+    pub total_schemas: isize,
+    pub total_subjects: isize,
+    pub next_id: isize,
 }
 
 pub const schemas_topic: &'static str = "__schemas";

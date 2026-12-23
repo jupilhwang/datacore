@@ -23,7 +23,7 @@ pub fn build_delete_objects_xml(keys: Vec<String>) -> String {
     todo!()
 }
 
-pub fn chunk_keys(keys: Vec<String>, chunk_size: i32) -> Vec<Vec<String>> {
+pub fn chunk_keys(keys: Vec<String>, chunk_size: isize) -> Vec<Vec<String>> {
     todo!()
 }
 

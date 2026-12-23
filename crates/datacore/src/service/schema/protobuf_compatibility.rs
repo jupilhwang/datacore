@@ -4,7 +4,7 @@
 pub struct ProtoFieldInfo {
     pub name: String,
     pub field_type: String,
-    pub number: i32,
+    pub number: isize,
     pub is_repeated: bool,
     pub is_optional: bool,
     pub is_required: bool,
@@ -13,8 +13,8 @@ pub struct ProtoFieldInfo {
 pub struct ProtoSchemaInfo {
     pub syntax: String,
     pub message_name: String,
-    pub fields: std::collections::HashMap<i32, ProtoFieldInfo>,
-    pub reserved_nums: Vec<i32>,
+    pub fields: std::collections::HashMap<isize, ProtoFieldInfo>,
+    pub reserved_nums: Vec<isize>,
     pub reserved_names: Vec<String>,
     pub nested_messages: Vec<String>,
     pub enums: Vec<String>,
@@ -44,6 +44,6 @@ pub fn is_protobuf_type_forward_compatible(old_type: String, new_type: String) -
     todo!()
 }
 
-pub fn extract_protobuf_fields(schema_str: String) -> std::collections::HashMap<i32, String> {
+pub fn extract_protobuf_fields(schema_str: String) -> std::collections::HashMap<isize, String> {
     todo!()
 }

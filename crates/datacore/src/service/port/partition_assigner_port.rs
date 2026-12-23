@@ -8,7 +8,7 @@ pub trait PartitionAssignerPort {
     fn assign_partitions(
         &mut self,
         topic_name: String,
-        partition_count: i32,
+        partition_count: isize,
         brokers: Vec<crate::domain::BrokerInfo>,
     ) -> Result<Vec<crate::domain::PartitionAssignment>, String>
     where

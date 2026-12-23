@@ -21,14 +21,14 @@ pub const zstd_contentsize_unknown: &'static str = "";
 pub const zstd_contentsize_error: &'static str = "";
 
 pub struct ZstdCompressorC {
-    pub level: i32,
+    pub level: isize,
 }
 
 pub fn new_zstd_compressor_c() -> Box<ZstdCompressorC> {
     todo!()
 }
 
-pub fn new_zstd_compressor_c_with_level(level: i32) -> Box<ZstdCompressorC> {
+pub fn new_zstd_compressor_c_with_level(level: isize) -> Box<ZstdCompressorC> {
     todo!()
 }
 

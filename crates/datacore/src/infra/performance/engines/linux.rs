@@ -11,7 +11,7 @@ impl LinuxPerformanceEngine {
     ) -> Result<(), String> {
         todo!()
     }
-    pub fn get_buffer(&mut self, size: i32) -> Box<crate::infra::performance::core::Buffer> {
+    pub fn get_buffer(&mut self, size: isize) -> Box<crate::infra::performance::core::Buffer> {
         todo!()
     }
     pub fn put_buffer(&mut self, buf: Box<crate::infra::performance::core::Buffer>) {
@@ -39,7 +39,7 @@ impl LinuxPerformanceEngine {
         &mut self,
         path: String,
         offset: i64,
-        size: i32,
+        size: isize,
     ) -> Result<Vec<u8>, String> {
         todo!()
     }
@@ -58,7 +58,7 @@ impl LinuxPerformanceEngine {
         &mut self,
         path: String,
         offset: i64,
-        size: i32,
+        size: isize,
     ) -> Result<Vec<u8>, String> {
         todo!()
     }
@@ -76,7 +76,12 @@ impl LinuxPerformanceEngine {
 }
 
 impl FdCache {
-    pub fn get_or_open(&mut self, path: String, flags: i32, mode: i32) -> Result<i32, String> {
+    pub fn get_or_open(
+        &mut self,
+        path: String,
+        flags: isize,
+        mode: isize,
+    ) -> Result<isize, String> {
         todo!()
     }
     pub fn evict_oldest(&mut self) {
@@ -90,7 +95,7 @@ impl FdCache {
 pub struct FdCache {
     pub entries: std::collections::HashMap<String, serde_json::Value>,
     pub mu: std::sync::Mutex<()>,
-    pub max_size: i32,
+    pub max_size: isize,
 }
 
 pub struct LinuxPerformanceEngine {

@@ -8,7 +8,7 @@ pub struct OffsetCommitRequest {
 
 pub struct OffsetCommitResult {
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub error_code: i16,
     pub error_message: String,
 }
@@ -26,7 +26,7 @@ pub struct OffsetFetchRequest {
 pub struct OffsetFetchResult {
     pub topic: String,
     pub topic_id: Option<Vec<u8>>,
-    pub partition: i32,
+    pub partition: isize,
     pub committed_offset: i64,
     pub committed_leader_epoch: i32,
     pub metadata: String,

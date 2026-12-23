@@ -2,10 +2,15 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 impl IcebergCatalogAPI {
-    pub fn handle_request(&mut self, method: String, path: String, body: String) -> (i32, String) {
+    pub fn handle_request(
+        &mut self,
+        method: String,
+        path: String,
+        body: String,
+    ) -> (isize, String) {
         todo!()
     }
-    pub fn handle_config(&mut self, method: String) -> (i32, String) {
+    pub fn handle_config(&mut self, method: String) -> (isize, String) {
         todo!()
     }
     pub fn handle_namespaces(
@@ -13,7 +18,7 @@ impl IcebergCatalogAPI {
         method: String,
         parts: Vec<String>,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
     pub fn handle_tables_root(
@@ -21,7 +26,7 @@ impl IcebergCatalogAPI {
         method: String,
         parts: Vec<String>,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
     pub fn handle_transactions(
@@ -29,35 +34,35 @@ impl IcebergCatalogAPI {
         method: String,
         parts: Vec<String>,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
-    pub fn list_namespaces(&mut self) -> (i32, String) {
+    pub fn list_namespaces(&mut self) -> (isize, String) {
         todo!()
     }
-    pub fn create_namespace(&mut self, body: String) -> (i32, String) {
+    pub fn create_namespace(&mut self, body: String) -> (isize, String) {
         todo!()
     }
-    pub fn get_namespace(&mut self, namespace: String) -> (i32, String) {
+    pub fn get_namespace(&mut self, namespace: String) -> (isize, String) {
         todo!()
     }
-    pub fn delete_namespace(&mut self, namespace: String) -> (i32, String) {
+    pub fn delete_namespace(&mut self, namespace: String) -> (isize, String) {
         todo!()
     }
     pub fn update_namespace_properties(
         &mut self,
         namespace: String,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
-    pub fn list_tables(&mut self, namespace: String) -> (i32, String) {
+    pub fn list_tables(&mut self, namespace: String) -> (isize, String) {
         todo!()
     }
-    pub fn create_table(&mut self, namespace: String, body: String) -> (i32, String) {
+    pub fn create_table(&mut self, namespace: String, body: String) -> (isize, String) {
         todo!()
     }
-    pub fn load_table(&mut self, namespace: String, table: String) -> (i32, String) {
+    pub fn load_table(&mut self, namespace: String, table: String) -> (isize, String) {
         todo!()
     }
     pub fn commit_table(
@@ -65,16 +70,16 @@ impl IcebergCatalogAPI {
         namespace: String,
         table: String,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
-    pub fn drop_table(&mut self, namespace: String, table: String) -> (i32, String) {
+    pub fn drop_table(&mut self, namespace: String, table: String) -> (isize, String) {
         todo!()
     }
-    pub fn register_table(&mut self, namespace: String, body: String) -> (i32, String) {
+    pub fn register_table(&mut self, namespace: String, body: String) -> (isize, String) {
         todo!()
     }
-    pub fn rename_table(&mut self, body: String) -> (i32, String) {
+    pub fn rename_table(&mut self, body: String) -> (isize, String) {
         todo!()
     }
     pub fn report_metrics(
@@ -82,10 +87,10 @@ impl IcebergCatalogAPI {
         namespace: String,
         table: String,
         body: String,
-    ) -> (i32, String) {
+    ) -> (isize, String) {
         todo!()
     }
-    pub fn commit_transaction(&mut self, body: String) -> (i32, String) {
+    pub fn commit_transaction(&mut self, body: String) -> (isize, String) {
         todo!()
     }
     pub fn rest_schema_to_internal(
@@ -100,7 +105,7 @@ impl IcebergCatalogAPI {
     ) -> crate::service::port::IcebergPartitionSpec {
         todo!()
     }
-    pub fn error_response(&self, code: i32, message: String) -> (i32, String) {
+    pub fn error_response(&self, code: isize, message: String) -> (isize, String) {
         todo!()
     }
 }
@@ -109,13 +114,13 @@ pub struct IcebergCatalogAPI {
     pub catalog: Box<dyn crate::service::port::IcebergCatalog>,
     pub warehouse: String,
     pub prefix: String,
-    pub format_version: i32,
+    pub format_version: isize,
 }
 
 pub fn new_iceberg_catalog_api(
     catalog: Box<dyn crate::service::port::IcebergCatalog>,
     warehouse: String,
-    format_version: i32,
+    format_version: isize,
 ) -> Box<IcebergCatalogAPI> {
     todo!()
 }

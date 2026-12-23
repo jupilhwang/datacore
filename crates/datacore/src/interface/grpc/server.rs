@@ -25,8 +25,8 @@ pub const grpc_write_timeout: i64 = 30000000000;
 
 pub struct GrpcServerConfig {
     pub host: String,
-    pub port: i32,
-    pub broker_id: i32,
+    pub port: isize,
+    pub broker_id: isize,
     pub cluster_id: String,
 }
 

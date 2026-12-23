@@ -17,10 +17,10 @@ impl WorkerPool {
     pub fn get_metrics(&mut self) -> WorkerPoolMetrics {
         todo!()
     }
-    pub fn active_count(&mut self) -> i32 {
+    pub fn active_count(&mut self) -> isize {
         todo!()
     }
-    pub fn available_slots(&mut self) -> i32 {
+    pub fn available_slots(&mut self) -> isize {
         todo!()
     }
     pub fn shutdown(&mut self) {
@@ -41,18 +41,18 @@ impl WorkerGuard {
 }
 
 pub struct WorkerPoolConfig {
-    pub max_workers: i32,
-    pub queue_size: i32,
-    pub acquire_timeout: i32,
-    pub metrics_interval: i32,
+    pub max_workers: isize,
+    pub queue_size: isize,
+    pub acquire_timeout: isize,
+    pub metrics_interval: isize,
     pub numa_aware: bool,
     pub numa_bind_workers: bool,
 }
 
 pub struct WorkerPoolMetrics {
-    pub active_workers: i32,
-    pub peak_workers: i32,
-    pub queued_connections: i32,
+    pub active_workers: isize,
+    pub peak_workers: isize,
+    pub queued_connections: isize,
     pub total_acquired: u64,
     pub total_released: u64,
     pub total_timeouts: u64,
@@ -67,7 +67,7 @@ pub struct WorkerPool {
     pub metrics: WorkerPoolMetrics,
     pub metrics_lock: std::sync::Mutex<()>,
     pub running: bool,
-    pub numa_node_count: i32,
+    pub numa_node_count: isize,
     pub next_numa_node: i64,
 }
 
@@ -84,10 +84,10 @@ pub fn new_worker_guard(pool: WorkerPool) -> WorkerGuard {
     todo!()
 }
 
-pub fn get_numa_node_count() -> i32 {
+pub fn get_numa_node_count() -> isize {
     todo!()
 }
 
-pub fn bind_thread_to_numa_node(node: i32) -> bool {
+pub fn bind_thread_to_numa_node(node: isize) -> bool {
     todo!()
 }

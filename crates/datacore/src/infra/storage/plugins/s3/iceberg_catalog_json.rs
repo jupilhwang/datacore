@@ -5,7 +5,7 @@ pub fn normalize_metadata_json_keys(json_str: String) -> String {
     todo!()
 }
 
-pub fn json_find_value_start(json_str: String, key: String) -> i32 {
+pub fn json_find_value_start(json_str: String, key: String) -> isize {
     todo!()
 }
 

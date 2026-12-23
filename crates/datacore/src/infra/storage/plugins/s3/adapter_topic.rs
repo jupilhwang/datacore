@@ -5,7 +5,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn create_topic(
         &mut self,
         name: String,
-        partitions: i32,
+        partitions: isize,
         config: crate::domain::TopicConfig,
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
@@ -13,7 +13,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn initialize_partition_indices(
         &mut self,
         topic_name: String,
-        num_partitions: i32,
+        num_partitions: isize,
     ) -> Result<(), String> {
         todo!()
     }
@@ -38,13 +38,13 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     ) -> Result<crate::domain::TopicMetadata, String> {
         todo!()
     }
-    pub fn add_partitions(&mut self, name: String, new_count: i32) -> Result<(), String> {
+    pub fn add_partitions(&mut self, name: String, new_count: isize) -> Result<(), String> {
         todo!()
     }
     pub fn get_partition_info(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<crate::domain::PartitionInfo, String> {
         todo!()
     }

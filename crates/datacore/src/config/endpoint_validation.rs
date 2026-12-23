@@ -13,7 +13,7 @@ pub fn reject_forbidden_host(host: String) -> Result<(), String> {
     todo!()
 }
 
-pub fn parse_ipv4_octets(host: String) -> Result<Vec<i32>, String> {
+pub fn parse_ipv4_octets(host: String) -> Result<Vec<isize>, String> {
     todo!()
 }
 
@@ -21,7 +21,7 @@ pub fn normalize_ipv6(host: String) -> String {
     todo!()
 }
 
-pub fn expand_ipv6_groups(hex_part: String, target: i32) -> Vec<String> {
+pub fn expand_ipv6_groups(hex_part: String, target: isize) -> Vec<String> {
     todo!()
 }
 
@@ -29,6 +29,6 @@ pub fn collapse_ipv6_groups(groups: Vec<String>, suffix: String) -> String {
     todo!()
 }
 
-pub fn reject_private_ip(octets: Vec<i32>, host: String) -> Result<(), String> {
+pub fn reject_private_ip(octets: Vec<isize>, host: String) -> Result<(), String> {
     todo!()
 }

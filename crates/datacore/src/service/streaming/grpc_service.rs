@@ -105,7 +105,7 @@ impl GrpcService {
     pub fn remove_topic_subscription(&mut self, topic: String, conn_id: String) {
         todo!()
     }
-    pub fn count_subscriptions(&self) -> i32 {
+    pub fn count_subscriptions(&self) -> isize {
         todo!()
     }
     pub fn resolve_offset_unlocked(
@@ -134,8 +134,8 @@ pub struct GrpcConnectionState {
 }
 
 pub struct GrpcStats {
-    pub active_connections: i32,
-    pub total_subscriptions: i32,
+    pub active_connections: isize,
+    pub total_subscriptions: isize,
     pub produce_requests: i64,
     pub consume_requests: i64,
     pub messages_produced: i64,

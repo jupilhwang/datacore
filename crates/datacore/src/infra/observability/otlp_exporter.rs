@@ -77,13 +77,13 @@ pub struct OTLPConfig {
     pub service_version: String,
     pub instance_id: String,
     pub environment: String,
-    pub timeout_ms: i32,
-    pub batch_size: i32,
-    pub flush_interval_ms: i32,
-    pub retry_count: i32,
-    pub retry_delay_ms: i32,
-    pub max_log_buffer_size: i32,
-    pub max_span_buffer_size: i32,
+    pub timeout_ms: isize,
+    pub batch_size: isize,
+    pub flush_interval_ms: isize,
+    pub retry_count: isize,
+    pub retry_delay_ms: isize,
+    pub max_log_buffer_size: isize,
+    pub max_span_buffer_size: isize,
 }
 
 pub struct OTLPExporter {

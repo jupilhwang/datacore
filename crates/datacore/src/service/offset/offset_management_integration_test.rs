@@ -3,7 +3,7 @@
 
 pub fn setup_manager_with_topic(
     topic: String,
-    partitions: i32,
+    partitions: isize,
 ) -> Result<
     (
         Box<crate::service::offset::OffsetManager>,
@@ -18,7 +18,7 @@ pub fn commit_single_offset(
     manager: crate::service::offset::OffsetManager,
     group_id: String,
     topic: String,
-    partition: i32,
+    partition: isize,
     offset_val: i64,
 ) -> Result<(), String> {
     todo!()
@@ -28,7 +28,7 @@ pub fn fetch_single_offset(
     manager: crate::service::offset::OffsetManager,
     group_id: String,
     topic: String,
-    partition: i32,
+    partition: isize,
 ) -> Result<i64, String> {
     todo!()
 }

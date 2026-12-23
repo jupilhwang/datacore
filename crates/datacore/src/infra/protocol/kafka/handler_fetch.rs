@@ -140,7 +140,7 @@ pub fn parse_fetch_request(
 
 pub struct FetchPartitionResult {
     pub response: FetchResponsePartition,
-    pub record_count: i32,
+    pub record_count: isize,
     pub total_bytes: i64,
     pub bytes_saved: i64,
 }

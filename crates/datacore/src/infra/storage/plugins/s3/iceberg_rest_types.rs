@@ -8,7 +8,7 @@ pub struct IcebergDeleteFile {
     pub record_count: i64,
     pub file_size_in_bytes: i64,
     pub referenced_data_file: String,
-    pub equality_ids: Vec<i32>,
+    pub equality_ids: Vec<isize>,
     pub partition: std::collections::HashMap<String, String>,
 }
 

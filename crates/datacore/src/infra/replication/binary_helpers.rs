@@ -21,29 +21,29 @@ pub fn write_bytes(buf: Vec<u8>, data: Vec<u8>) {
     todo!()
 }
 
-pub fn read_i16(data: Vec<u8>, offset: i32) -> Result<i16, String> {
+pub fn read_i16(data: Vec<u8>, offset: isize) -> Result<i16, String> {
     todo!()
 }
 
-pub fn read_i32(data: Vec<u8>, offset: i32) -> Result<i32, String> {
+pub fn read_i32(data: Vec<u8>, offset: isize) -> Result<i32, String> {
     todo!()
 }
 
-pub fn read_i64(data: Vec<u8>, offset: i32) -> Result<i64, String> {
+pub fn read_i64(data: Vec<u8>, offset: isize) -> Result<i64, String> {
     todo!()
 }
 
-pub fn read_string(data: Vec<u8>, offset: i32) -> Result<(String, i32), String> {
+pub fn read_string(data: Vec<u8>, offset: isize) -> Result<(String, isize), String> {
     todo!()
 }
 
-pub fn read_bytes(data: Vec<u8>, offset: i32) -> Result<(Vec<u8>, i32), String> {
+pub fn read_bytes(data: Vec<u8>, offset: isize) -> Result<(Vec<u8>, isize), String> {
     todo!()
 }
 
 pub fn decode_fields(
     data: Vec<u8>,
-    start_pos: i32,
+    start_pos: isize,
 ) -> Result<crate::domain::ReplicationMessage, String> {
     todo!()
 }

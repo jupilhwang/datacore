@@ -5,7 +5,7 @@ pub struct OffsetOptions {
     pub bootstrap_server: String,
     pub group_id: String,
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub offset: i64,
     pub to_earliest: bool,
     pub to_latest: bool,
@@ -27,14 +27,14 @@ pub fn print_offset_help() {
     todo!()
 }
 
-pub fn build_offset_fetch_request(group_id: String, topic: String, partition: i32) -> Vec<u8> {
+pub fn build_offset_fetch_request(group_id: String, topic: String, partition: isize) -> Vec<u8> {
     todo!()
 }
 
 pub fn build_offset_commit_request(
     group_id: String,
     topic: String,
-    partition: i32,
+    partition: isize,
     offset: i64,
 ) -> Vec<u8> {
     todo!()

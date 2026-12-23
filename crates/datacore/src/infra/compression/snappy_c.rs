@@ -47,10 +47,10 @@ pub fn is_ppy_snappy(data: Vec<u8>) -> bool {
     todo!()
 }
 
-pub fn read_be_i32(data: Vec<u8>, offset: i32) -> i32 {
+pub fn read_be_i32(data: Vec<u8>, offset: isize) -> i32 {
     todo!()
 }
 
-pub fn snappy_max_compressed_length(input_len: i32) -> i32 {
+pub fn snappy_max_compressed_length(input_len: isize) -> isize {
     todo!()
 }

@@ -26,19 +26,19 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn try_compact_with_server_side(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         index: crate::infra::storage::plugins::s3::PartitionIndex,
         segments: Vec<crate::infra::storage::plugins::s3::LogSegment>,
     ) -> Result<(), String> {
         todo!()
     }
-    pub fn compact_partition(&mut self, topic: String, partition: i32) -> Result<(), String> {
+    pub fn compact_partition(&mut self, topic: String, partition: isize) -> Result<(), String> {
         todo!()
     }
     pub fn merge_segments(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         index: crate::infra::storage::plugins::s3::PartitionIndex,
         segments: Vec<crate::infra::storage::plugins::s3::LogSegment>,
     ) -> Result<(), String> {
@@ -53,7 +53,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn create_merged_segment(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         segments: Vec<crate::infra::storage::plugins::s3::LogSegment>,
         merged_data: Vec<u8>,
     ) -> Result<crate::infra::storage::plugins::s3::LogSegment, String> {
@@ -62,7 +62,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn update_index_with_merged_segment(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         index: crate::infra::storage::plugins::s3::PartitionIndex,
         old_segments: Vec<crate::infra::storage::plugins::s3::LogSegment>,
         new_segment: crate::infra::storage::plugins::s3::LogSegment,
@@ -88,7 +88,7 @@ pub const max_compaction_concurrent: i64 = 10;
 pub const compaction_size_threshold_divisor: i64 = 2;
 
 pub struct SegmentDownloadResult {
-    pub index: i32,
+    pub index: isize,
     pub data: Vec<u8>,
     pub error_msg: String,
 }

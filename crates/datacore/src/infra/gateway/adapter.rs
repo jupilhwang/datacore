@@ -43,8 +43,8 @@ pub struct GatewayRequest {
     pub group_id: Option<String>,
     pub client_id: String,
     pub records: Vec<GatewayRecord>,
-    pub max_records: i32,
-    pub max_bytes: i32,
+    pub max_records: isize,
+    pub max_bytes: isize,
 }
 
 pub enum GatewayAction {

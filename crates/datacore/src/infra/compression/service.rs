@@ -50,10 +50,10 @@ pub struct CompressionService {
 pub struct CompressionConfig {
     pub default_compression: crate::infra::compression::CompressionType,
     pub enable_metrics: bool,
-    pub compression_threshold_bytes: i32,
-    pub gzip_level: i32,
-    pub zstd_level: i32,
-    pub lz4_acceleration: i32,
+    pub compression_threshold_bytes: isize,
+    pub gzip_level: isize,
+    pub zstd_level: isize,
+    pub lz4_acceleration: isize,
 }
 
 pub fn new_compression_service(

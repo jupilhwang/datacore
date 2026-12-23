@@ -130,13 +130,13 @@ pub struct ReplicaBuffer {
 
 pub struct ReplicationConfig {
     pub enabled: bool,
-    pub replication_port: i32,
-    pub replica_count: i32,
-    pub replica_timeout_ms: i32,
-    pub heartbeat_interval_ms: i32,
-    pub reassignment_interval_ms: i32,
-    pub orphan_cleanup_interval_ms: i32,
-    pub retry_count: i32,
+    pub replication_port: isize,
+    pub replica_count: isize,
+    pub replica_timeout_ms: isize,
+    pub heartbeat_interval_ms: isize,
+    pub reassignment_interval_ms: isize,
+    pub orphan_cleanup_interval_ms: isize,
+    pub retry_count: isize,
     pub replica_buffer_ttl_ms: i64,
     pub max_replica_buffer_size_bytes: i64,
 }
@@ -176,7 +176,7 @@ pub struct ReplicationMetrics {
     pub window_messages_in: i64,
     pub window_messages_out: i64,
     pub lag_samples: Vec<f64>,
-    pub lag_sample_head: i32,
+    pub lag_sample_head: isize,
     pub lag_sample_full: bool,
 }
 
@@ -212,7 +212,7 @@ pub struct PartitionMetrics {
     pub messages_sent: i64,
     pub messages_acked: i64,
     pub lag_samples: Vec<f64>,
-    pub lag_sample_head: i32,
+    pub lag_sample_head: isize,
     pub lag_sample_full: bool,
 }
 
@@ -233,5 +233,5 @@ pub struct ReplicationHealth {
     pub is_alive: bool,
     pub last_heartbeat: i64,
     pub lag_ms: i64,
-    pub pending_count: i32,
+    pub pending_count: isize,
 }

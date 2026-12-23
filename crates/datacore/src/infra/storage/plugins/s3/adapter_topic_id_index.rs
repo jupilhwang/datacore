@@ -31,7 +31,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
 pub fn build_topic_metadata(
     name: String,
     topic_id: Vec<u8>,
-    partitions: i32,
+    partitions: isize,
     config: crate::domain::TopicConfig,
 ) -> crate::domain::TopicMetadata {
     todo!()

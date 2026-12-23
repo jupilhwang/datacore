@@ -2,7 +2,7 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 impl crate::infra::storage::plugins::s3::S3StorageAdapter {
-    pub fn collect_flush_batches(&mut self) -> (Vec<FlushBatch>, i32) {
+    pub fn collect_flush_batches(&mut self) -> (Vec<FlushBatch>, isize) {
         todo!()
     }
     pub fn extract_flush_buffer(
@@ -37,11 +37,11 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn update_partition_index_with_segment(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         segment_key: String,
         base_offset: i64,
         end_offset: i64,
-        segment_size: i32,
+        segment_size: isize,
         record_index: Vec<crate::infra::storage::plugins::s3::RecordIndex>,
     ) -> Result<(), String> {
         todo!()

@@ -1,7 +1,9 @@
 // @generated from src/infra/replication/connection_pool_test.v by scripts/v_to_rust_skeleton.py
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
-pub fn start_pool_test_server(port: i32) -> Result<Box<crate::infra::replication::Server>, String> {
+pub fn start_pool_test_server(
+    port: isize,
+) -> Result<Box<crate::infra::replication::Server>, String> {
     todo!()
 }
 

@@ -85,5 +85,5 @@ pub struct MemberSubscription {
 pub struct TopicMetadata {
     pub topic_id: Vec<u8>,
     pub topic_name: String,
-    pub partition_count: i32,
+    pub partition_count: isize,
 }

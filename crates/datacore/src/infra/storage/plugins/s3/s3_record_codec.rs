@@ -23,14 +23,14 @@ pub fn encode_stored_records_with_index(
     todo!()
 }
 
-pub fn decode_single_record(data: Vec<u8>, start_pos: i32) -> (StoredRecord, i32) {
+pub fn decode_single_record(data: Vec<u8>, start_pos: isize) -> (StoredRecord, isize) {
     todo!()
 }
 
 pub fn decode_record_headers(
     data: Vec<u8>,
-    start_pos: i32,
-) -> (std::collections::HashMap<String, Vec<u8>>, i32) {
+    start_pos: isize,
+) -> (std::collections::HashMap<String, Vec<u8>>, isize) {
     todo!()
 }
 

@@ -68,45 +68,45 @@ pub struct Config {
 
 pub struct BrokerConfig {
     pub host: String,
-    pub port: i32,
-    pub broker_id: i32,
+    pub port: isize,
+    pub broker_id: isize,
     pub cluster_id: String,
-    pub max_connections: i32,
-    pub max_request_size: i32,
-    pub request_timeout_ms: i32,
-    pub idle_timeout_ms: i32,
+    pub max_connections: isize,
+    pub max_request_size: isize,
+    pub request_timeout_ms: isize,
+    pub idle_timeout_ms: isize,
     pub advertised_host: String,
     pub rate_limit: RateLimitConfig,
 }
 
 pub struct RateLimitConfig {
     pub enabled: bool,
-    pub max_requests_per_sec: i32,
+    pub max_requests_per_sec: isize,
     pub max_bytes_per_sec: i64,
-    pub per_ip_max_requests_per_sec: i32,
-    pub per_ip_max_connections: i32,
+    pub per_ip_max_requests_per_sec: isize,
+    pub per_ip_max_connections: isize,
     pub burst_multiplier: f64,
-    pub window_ms: i32,
+    pub window_ms: isize,
 }
 
 pub struct GrpcGatewayConfig {
     pub enabled: bool,
     pub host: String,
-    pub port: i32,
-    pub max_connections: i32,
-    pub max_message_size: i32,
+    pub port: isize,
+    pub max_connections: isize,
+    pub max_message_size: isize,
 }
 
 pub struct RestConfig {
     pub enabled: bool,
     pub host: String,
-    pub port: i32,
-    pub max_connections: i32,
+    pub port: isize,
+    pub max_connections: isize,
     pub static_dir: String,
-    pub sse_heartbeat_interval_ms: i32,
-    pub sse_connection_timeout_ms: i32,
-    pub ws_max_message_size: i32,
-    pub ws_ping_interval_ms: i32,
+    pub sse_heartbeat_interval_ms: isize,
+    pub sse_connection_timeout_ms: isize,
+    pub ws_max_message_size: isize,
+    pub ws_ping_interval_ms: isize,
 }
 
 pub struct StorageConfig {
@@ -117,8 +117,8 @@ pub struct StorageConfig {
 }
 
 pub struct MemoryStorageConfig {
-    pub max_memory_mb: i32,
-    pub segment_size_bytes: i32,
+    pub max_memory_mb: isize,
+    pub segment_size_bytes: isize,
 }
 
 pub struct S3StorageConfig {
@@ -129,38 +129,38 @@ pub struct S3StorageConfig {
     pub region: String,
     pub prefix: String,
     pub timezone: String,
-    pub batch_timeout_ms: i32,
+    pub batch_timeout_ms: isize,
     pub batch_max_bytes: i64,
-    pub min_flush_bytes: i32,
-    pub max_flush_skip_count: i32,
-    pub compaction_interval_ms: i32,
+    pub min_flush_bytes: isize,
+    pub max_flush_skip_count: isize,
+    pub compaction_interval_ms: isize,
     pub target_segment_bytes: i64,
-    pub index_cache_ttl_ms: i32,
+    pub index_cache_ttl_ms: isize,
     pub offset_batch_enabled: bool,
-    pub offset_flush_interval_ms: i32,
-    pub offset_flush_threshold_count: i32,
-    pub index_batch_size: i32,
-    pub index_flush_interval_ms: i32,
-    pub sync_linger_ms: i32,
+    pub offset_flush_interval_ms: isize,
+    pub offset_flush_threshold_count: isize,
+    pub index_batch_size: isize,
+    pub index_flush_interval_ms: isize,
+    pub sync_linger_ms: isize,
     pub use_server_side_copy: bool,
     pub iceberg_enabled: bool,
     pub iceberg_format: String,
     pub iceberg_compression: String,
     pub iceberg_write_mode: String,
     pub iceberg_partition_by: Vec<String>,
-    pub iceberg_max_rows_per_file: i32,
-    pub iceberg_max_file_size_mb: i32,
+    pub iceberg_max_rows_per_file: isize,
+    pub iceberg_max_file_size_mb: isize,
     pub iceberg_schema_evolution: bool,
-    pub iceberg_format_version: i32,
+    pub iceberg_format_version: isize,
 }
 
 pub struct PostgresStorageConfig {
     pub host: String,
-    pub port: i32,
+    pub port: isize,
     pub database: String,
     pub user: String,
     pub password: String,
-    pub pool_size: i32,
+    pub pool_size: isize,
     pub sslmode: String,
 }
 
@@ -190,9 +190,9 @@ pub struct MetricsConfig {
     pub enabled: bool,
     pub exporter: String,
     pub prometheus_endpoint: String,
-    pub prometheus_port: i32,
+    pub prometheus_port: isize,
     pub otlp_endpoint: String,
-    pub collection_interval: i32,
+    pub collection_interval: isize,
 }
 
 pub struct LoggingConfig {
@@ -211,10 +211,10 @@ pub struct TracingConfig {
     pub otlp_endpoint: String,
     pub sampler: String,
     pub sample_rate: f64,
-    pub batch_timeout_ms: i32,
-    pub max_batch_size: i32,
-    pub max_queue_size: i32,
-    pub max_attributes_per_span: i32,
-    pub max_events_per_span: i32,
-    pub max_links_per_span: i32,
+    pub batch_timeout_ms: isize,
+    pub max_batch_size: isize,
+    pub max_queue_size: isize,
+    pub max_attributes_per_span: isize,
+    pub max_events_per_span: isize,
+    pub max_links_per_span: isize,
 }

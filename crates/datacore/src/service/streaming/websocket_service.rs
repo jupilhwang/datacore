@@ -108,7 +108,7 @@ impl WebSocketService {
     pub fn remove_topic_subscription(&mut self, topic: String, conn_id: String) {
         todo!()
     }
-    pub fn count_subscriptions(&self) -> i32 {
+    pub fn count_subscriptions(&self) -> isize {
         todo!()
     }
     pub fn resolve_offset_unlocked(

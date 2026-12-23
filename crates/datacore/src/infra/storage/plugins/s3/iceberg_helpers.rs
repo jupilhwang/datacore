@@ -8,14 +8,14 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn get_or_create_iceberg_writer(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<Box<crate::infra::storage::plugins::s3::IcebergWriter>, String> {
         todo!()
     }
     pub fn append_to_iceberg(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         start_offset: i64,
     ) -> Result<(), String> {
@@ -24,18 +24,23 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn get_iceberg_writer(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Option<Box<crate::infra::storage::plugins::s3::IcebergWriter>> {
         todo!()
     }
     pub fn list_iceberg_snapshots(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<Vec<crate::service::port::IcebergSnapshot>, String> {
         todo!()
     }
-    pub fn time_travel_iceberg(&mut self, topic: String, partition: i32, snapshot_id: i64) -> bool {
+    pub fn time_travel_iceberg(
+        &mut self,
+        topic: String,
+        partition: isize,
+        snapshot_id: i64,
+    ) -> bool {
         todo!()
     }
 }

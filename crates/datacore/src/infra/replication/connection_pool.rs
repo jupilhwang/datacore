@@ -14,10 +14,10 @@ impl ConnectionPool {
     pub fn close_all(&mut self) {
         todo!()
     }
-    pub fn cleanup_idle(&mut self) -> i32 {
+    pub fn cleanup_idle(&mut self) -> isize {
         todo!()
     }
-    pub fn pool_size(&mut self) -> i32 {
+    pub fn pool_size(&mut self) -> isize {
         todo!()
     }
 }
@@ -34,6 +34,6 @@ pub struct ConnectionPool {
     pub connections: std::collections::HashMap<String, Vec<Box<PooledConnection>>>,
     pub mtx: std::sync::Mutex<()>,
     pub closed: bool,
-    pub max_per_host: i32,
+    pub max_per_host: isize,
     pub max_idle_time_ms: i64,
 }

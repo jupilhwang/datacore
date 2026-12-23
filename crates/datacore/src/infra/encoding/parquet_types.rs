@@ -115,7 +115,7 @@ pub enum ParquetDataType {
 }
 
 pub struct ParquetRowGroup {
-    pub row_count: i32,
+    pub row_count: isize,
     pub columns: Vec<ParquetColumnChunk>,
 }
 
@@ -145,7 +145,7 @@ pub struct ParquetRecord {
     pub offset: i64,
     pub timestamp: i64,
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub key: Vec<u8>,
     pub value: Vec<u8>,
     pub headers: String,

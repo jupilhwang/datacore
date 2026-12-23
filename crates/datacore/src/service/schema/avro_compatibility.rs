@@ -21,7 +21,7 @@ pub struct AvroSchema {
     pub items_type: String,
     pub values_type: String,
     pub union_types: Vec<String>,
-    pub fixed_size: i32,
+    pub fixed_size: isize,
 }
 
 pub fn check_avro_backward_compatible(old_schema: String, new_schema: String) -> bool {

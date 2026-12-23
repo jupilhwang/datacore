@@ -5,7 +5,7 @@ impl SSEHandler {
     pub fn handle_sse_request(
         &mut self,
         request: SSERequest,
-    ) -> Result<(i32, std::collections::HashMap<String, String>, bool), String> {
+    ) -> Result<(isize, std::collections::HashMap<String, String>, bool), String> {
         todo!()
     }
     pub fn start_streaming(&mut self, conn_id: String, writer: SSEResponseWriter) {

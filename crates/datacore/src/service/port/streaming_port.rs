@@ -55,8 +55,8 @@ pub trait StreamingPort {
 }
 
 pub struct StreamingStats {
-    pub active_connections: i32,
-    pub total_subscriptions: i32,
+    pub active_connections: isize,
+    pub total_subscriptions: isize,
     pub messages_sent: i64,
     pub bytes_sent: i64,
     pub connections_created: i64,
@@ -138,8 +138,8 @@ pub trait GrpcServicePort {
 }
 
 pub struct GrpcServiceStats {
-    pub active_connections: i32,
-    pub total_subscriptions: i32,
+    pub active_connections: isize,
+    pub total_subscriptions: isize,
     pub produce_requests: i64,
     pub consume_requests: i64,
     pub messages_produced: i64,
@@ -199,8 +199,8 @@ pub trait WebSocketServicePort {
 }
 
 pub struct WebSocketServiceStats {
-    pub active_connections: i32,
-    pub total_subscriptions: i32,
+    pub active_connections: isize,
+    pub total_subscriptions: isize,
     pub messages_sent: i64,
     pub messages_received: i64,
     pub bytes_sent: i64,

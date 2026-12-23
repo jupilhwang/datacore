@@ -29,7 +29,7 @@ pub trait ShareGroupCoordinatorPort {
         member_id: String,
         topic_name: String,
         partition: i32,
-        max_records: i32,
+        max_records: isize,
     ) -> Vec<crate::domain::AcquiredRecordInfo>
     where
         Self: Sized;

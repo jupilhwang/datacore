@@ -5,7 +5,7 @@ pub fn extract_json_string(json_str: String, key: String) -> Option<String> {
     todo!()
 }
 
-pub fn extract_json_int(json_str: String, key: String) -> Option<i32> {
+pub fn extract_json_int(json_str: String, key: String) -> Option<isize> {
     todo!()
 }
 

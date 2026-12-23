@@ -20,7 +20,7 @@ impl Server {
 }
 
 pub struct Server {
-    pub port: i32,
+    pub port: isize,
     pub listener: std::net::TcpListener,
     pub binary_protocol: crate::infra::replication::BinaryProtocol,
     pub handler: MessageHandler,

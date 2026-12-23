@@ -126,7 +126,7 @@ pub fn is_octal(s: String) -> bool {
     todo!()
 }
 
-pub fn parse_octal(s: String) -> i32 {
+pub fn parse_octal(s: String) -> isize {
     todo!()
 }
 

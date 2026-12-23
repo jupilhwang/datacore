@@ -5,13 +5,13 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn get_partition_append_lock(&mut self, partition_key: String) -> std::sync::Mutex<()> {
         todo!()
     }
-    pub fn reserve_offsets(&mut self, partition_key: String, count: i32) -> i64 {
+    pub fn reserve_offsets(&mut self, partition_key: String, count: isize) -> i64 {
         todo!()
     }
     pub fn append_to_iceberg_if_enabled(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         base_offset: i64,
     ) {
@@ -20,7 +20,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn append(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         required_acks: i16,
     ) -> Result<crate::domain::AppendResult, String> {
@@ -29,16 +29,16 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn fetch(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         offset: i64,
-        max_bytes: i32,
+        max_bytes: isize,
     ) -> Result<crate::domain::FetchResult, String> {
         todo!()
     }
     pub fn delete_records(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         before_offset: i64,
     ) -> Result<(), String> {
         todo!()
@@ -61,7 +61,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     pub fn append_sync(
         &mut self,
         topic: String,
-        partition: i32,
+        partition: isize,
         partition_key: String,
         stored_records: Vec<crate::infra::storage::plugins::s3::StoredRecord>,
         required_acks: i16,
@@ -72,7 +72,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         &mut self,
         segments: Vec<crate::infra::storage::plugins::s3::LogSegment>,
         fetch_offset: i64,
-        max_bytes: i32,
+        max_bytes: isize,
     ) -> Vec<crate::infra::storage::plugins::s3::StoredRecord> {
         todo!()
     }
@@ -80,7 +80,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         &mut self,
         partition_key: String,
         fetch_offset: i64,
-        remaining_bytes: i32,
+        remaining_bytes: isize,
     ) -> Vec<crate::infra::storage::plugins::s3::StoredRecord> {
         todo!()
     }
@@ -88,6 +88,6 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
 
 pub fn to_domain_records(
     stored: Vec<crate::infra::storage::plugins::s3::StoredRecord>,
-) -> (Vec<crate::domain::Record>, i32, i64) {
+) -> (Vec<crate::domain::Record>, isize, i64) {
     todo!()
 }

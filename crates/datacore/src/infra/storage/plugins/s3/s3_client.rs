@@ -36,8 +36,8 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         &mut self,
         err: Box<dyn std::error::Error + Send + Sync>,
         key: String,
-        attempt: i32,
-        max_retries: i32,
+        attempt: isize,
+        max_retries: isize,
     ) -> Result<bool, String> {
         todo!()
     }
@@ -46,8 +46,8 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         url: String,
         key: String,
         data: Vec<u8>,
-        attempt: i32,
-        max_retries: i32,
+        attempt: isize,
+        max_retries: isize,
     ) -> Result<bool, String> {
         todo!()
     }
@@ -55,7 +55,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         &mut self,
         key: String,
         data: Vec<u8>,
-        max_retries_: i32,
+        max_retries_: isize,
     ) -> Result<(), String> {
         todo!()
     }
@@ -94,8 +94,8 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         url: String,
         query: String,
         prefix: String,
-        attempt: i32,
-        max_retries: i32,
+        attempt: isize,
+        max_retries: isize,
     ) -> Result<(ListObjectsPage, bool), String> {
         todo!()
     }
@@ -103,8 +103,8 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         &mut self,
         err: Box<dyn std::error::Error + Send + Sync>,
         prefix: String,
-        attempt: i32,
-        max_retries: i32,
+        attempt: isize,
+        max_retries: isize,
     ) -> Result<(ListObjectsPage, bool), String> {
         todo!()
     }
@@ -154,9 +154,9 @@ pub fn prepare_s3_request(
 
 pub fn calculate_backoff_ms(
     err: Box<dyn std::error::Error + Send + Sync>,
-    attempt: i32,
-    base_ms: i32,
-) -> i32 {
+    attempt: isize,
+    base_ms: isize,
+) -> isize {
     todo!()
 }
 

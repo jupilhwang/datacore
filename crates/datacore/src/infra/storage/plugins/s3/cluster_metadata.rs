@@ -140,7 +140,7 @@ impl S3ClusterMetadataAdapter {
     pub fn cas_put(&mut self, key: String, data: Vec<u8>, etag: String) -> CasResult {
         todo!()
     }
-    pub fn log_cas_retry(&self, operation: String, key: String, attempt: i32) {
+    pub fn log_cas_retry(&self, operation: String, key: String, attempt: isize) {
         todo!()
     }
     pub fn try_cas_put_assignment(
@@ -153,7 +153,7 @@ impl S3ClusterMetadataAdapter {
     pub fn log_assignment_success(
         &mut self,
         assignment: crate::domain::PartitionAssignment,
-        attempt: i32,
+        attempt: isize,
     ) {
         todo!()
     }
@@ -174,7 +174,7 @@ pub fn is_etag_mismatch_error(err: Box<dyn std::error::Error + Send + Sync>) -> 
     todo!()
 }
 
-pub fn cas_backoff_ms(attempt: i32) -> i32 {
+pub fn cas_backoff_ms(attempt: isize) -> isize {
     todo!()
 }
 

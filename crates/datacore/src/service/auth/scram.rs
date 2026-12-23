@@ -51,7 +51,7 @@ pub struct ScramSha256Authenticator {
     pub server_nonce: String,
     pub combined_nonce: String,
     pub salt: Vec<u8>,
-    pub iterations: i32,
+    pub iterations: isize,
     pub auth_message: String,
     pub salted_password: Vec<u8>,
     pub stored_key: Vec<u8>,
@@ -89,7 +89,7 @@ pub fn parse_client_final_message(msg: String) -> Option<ClientFinalMessage> {
 pub fn build_server_first_message(
     combined_nonce: String,
     salt: Vec<u8>,
-    iterations: i32,
+    iterations: isize,
 ) -> String {
     todo!()
 }
@@ -106,7 +106,7 @@ pub fn generate_user_salt(username: String) -> Vec<u8> {
     todo!()
 }
 
-pub fn pbkdf2_sha256(password: Vec<u8>, salt: Vec<u8>, iterations: i32) -> Vec<u8> {
+pub fn pbkdf2_sha256(password: Vec<u8>, salt: Vec<u8>, iterations: isize) -> Vec<u8> {
     todo!()
 }
 
@@ -142,7 +142,7 @@ pub struct ScramSha512Authenticator {
     pub server_nonce: String,
     pub combined_nonce: String,
     pub salt: Vec<u8>,
-    pub iterations: i32,
+    pub iterations: isize,
     pub auth_message: String,
     pub salted_password: Vec<u8>,
     pub stored_key: Vec<u8>,
@@ -159,7 +159,7 @@ pub fn hmac_sha512(key: Vec<u8>, message: Vec<u8>) -> Vec<u8> {
     todo!()
 }
 
-pub fn pbkdf2_sha512(password: Vec<u8>, salt: Vec<u8>, iterations: i32) -> Vec<u8> {
+pub fn pbkdf2_sha512(password: Vec<u8>, salt: Vec<u8>, iterations: isize) -> Vec<u8> {
     todo!()
 }
 

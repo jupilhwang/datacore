@@ -29,7 +29,7 @@ impl crate::interface::rest::RestServer {
 
 pub struct TopicResponse {
     pub name: String,
-    pub partitions: i32,
+    pub partitions: isize,
 }
 
 pub struct TopicsListResponse {
@@ -38,7 +38,7 @@ pub struct TopicsListResponse {
 
 pub struct CreateTopicRequest {
     pub name: String,
-    pub partitions: i32,
+    pub partitions: isize,
 }
 
 pub fn is_valid_topic_name(name: String) -> bool {

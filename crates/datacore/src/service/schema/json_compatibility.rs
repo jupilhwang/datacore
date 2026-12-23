@@ -12,11 +12,11 @@ pub struct JsonSchemaInfo {
     pub maximum: f64,
     pub has_minimum: bool,
     pub has_maximum: bool,
-    pub min_length: i32,
-    pub max_length: i32,
+    pub min_length: isize,
+    pub max_length: isize,
     pub pattern: String,
-    pub min_items: i32,
-    pub max_items: i32,
+    pub min_items: isize,
+    pub max_items: isize,
 }
 
 pub struct JsonPropertyInfo {

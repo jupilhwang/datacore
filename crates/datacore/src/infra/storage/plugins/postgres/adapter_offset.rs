@@ -9,7 +9,7 @@ impl crate::infra::storage::plugins::postgres::PostgresStorageAdapter {
     ) -> Vec<String> {
         todo!()
     }
-    pub fn build_offset_upsert_query(&self, offset_count: i32) -> String {
+    pub fn build_offset_upsert_query(&self, offset_count: isize) -> String {
         todo!()
     }
     pub fn commit_offsets(

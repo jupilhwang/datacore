@@ -49,19 +49,19 @@ pub fn encode_uvarint(value: u64) -> Vec<u8> {
     todo!()
 }
 
-pub fn decode_varint(data: Vec<u8>) -> (i64, i32) {
+pub fn decode_varint(data: Vec<u8>) -> (i64, isize) {
     todo!()
 }
 
-pub fn decode_uvarint(data: Vec<u8>) -> (u64, i32) {
+pub fn decode_uvarint(data: Vec<u8>) -> (u64, isize) {
     todo!()
 }
 
-pub fn varint_size(value: i64) -> i32 {
+pub fn varint_size(value: i64) -> isize {
     todo!()
 }
 
-pub fn uvarint_size(value: u64) -> i32 {
+pub fn uvarint_size(value: u64) -> isize {
     todo!()
 }
 
@@ -69,6 +69,6 @@ pub fn escape_json_string(s: String) -> String {
     todo!()
 }
 
-pub fn hex_char_to_nibble(c: u8) -> i32 {
+pub fn hex_char_to_nibble(c: u8) -> isize {
     todo!()
 }

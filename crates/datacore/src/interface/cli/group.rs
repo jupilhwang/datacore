@@ -9,7 +9,7 @@ pub struct GroupOptions {
     pub bootstrap_server: String,
     pub group_id: String,
     pub topic: String,
-    pub partition: i32,
+    pub partition: isize,
     pub offset: i64,
     pub to_earliest: bool,
     pub to_latest: bool,
@@ -38,7 +38,7 @@ pub fn run_group_reset_offset(opts: GroupOptions) -> Result<(), String> {
 pub fn build_group_offset_commit_request(
     group_id: String,
     topic: String,
-    partition: i32,
+    partition: isize,
     offset: i64,
 ) -> Vec<u8> {
     todo!()

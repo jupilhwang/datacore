@@ -52,8 +52,8 @@ impl MockCatalog {
 
 pub struct MockCatalog {
     pub tables: std::collections::HashMap<String, crate::service::port::IcebergMetadata>,
-    pub create_count: i32,
-    pub load_count: i32,
+    pub create_count: isize,
+    pub load_count: isize,
 }
 
 #[test]

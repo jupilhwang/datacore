@@ -5,10 +5,10 @@ impl MockSchemaRegistry {
     pub fn list_subjects(&mut self) -> Vec<String> {
         todo!()
     }
-    pub fn list_versions(&mut self, subject: String) -> Result<Vec<i32>, String> {
+    pub fn list_versions(&mut self, subject: String) -> Result<Vec<isize>, String> {
         todo!()
     }
-    pub fn delete_subject(&mut self, subject: String) -> Result<Vec<i32>, String> {
+    pub fn delete_subject(&mut self, subject: String) -> Result<Vec<isize>, String> {
         todo!()
     }
     pub fn register(
@@ -16,20 +16,20 @@ impl MockSchemaRegistry {
         subject: String,
         schema_str: String,
         schema_type: crate::domain::SchemaType,
-    ) -> Result<i32, String> {
+    ) -> Result<isize, String> {
         todo!()
     }
     pub fn get_schema_by_subject(
         &mut self,
         subject: String,
-        version: i32,
+        version: isize,
     ) -> Result<crate::domain::Schema, String> {
         todo!()
     }
-    pub fn get_schema(&mut self, schema_id: i32) -> Result<crate::domain::Schema, String> {
+    pub fn get_schema(&mut self, schema_id: isize) -> Result<crate::domain::Schema, String> {
         todo!()
     }
-    pub fn delete_version(&mut self, subject: String, version: i32) -> Result<i32, String> {
+    pub fn delete_version(&mut self, subject: String, version: isize) -> Result<isize, String> {
         todo!()
     }
     pub fn get_global_config(&mut self) -> crate::domain::SubjectConfig {
@@ -55,9 +55,9 @@ impl MockSchemaRegistry {
 }
 
 pub struct MockSchemaRegistry {
-    pub schemas: std::collections::HashMap<i32, crate::domain::Schema>,
-    pub subjects: std::collections::HashMap<String, Vec<i32>>,
-    pub next_id: i32,
+    pub schemas: std::collections::HashMap<isize, crate::domain::Schema>,
+    pub subjects: std::collections::HashMap<String, Vec<isize>>,
+    pub next_id: isize,
     pub global_config: crate::domain::SubjectConfig,
     pub subject_configs: std::collections::HashMap<String, crate::domain::CompatibilityLevel>,
 }

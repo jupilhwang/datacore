@@ -26,10 +26,10 @@ impl ShardedCounter {
 }
 
 impl ShardedMetrics {
-    pub fn record_append(&mut self, record_count: i32, bytes: i64, latency_us: i64) {
+    pub fn record_append(&mut self, record_count: isize, bytes: i64, latency_us: i64) {
         todo!()
     }
-    pub fn record_fetch(&mut self, record_count: i32, bytes: i64, latency_us: i64) {
+    pub fn record_fetch(&mut self, record_count: isize, bytes: i64, latency_us: i64) {
         todo!()
     }
     pub fn record_topic_create(&mut self) {
@@ -41,10 +41,10 @@ impl ShardedMetrics {
     pub fn record_topic_lookup(&mut self) {
         todo!()
     }
-    pub fn record_offset_commit(&mut self, count: i32) {
+    pub fn record_offset_commit(&mut self, count: isize) {
         todo!()
     }
-    pub fn record_offset_fetch(&mut self, count: i32) {
+    pub fn record_offset_fetch(&mut self, count: isize) {
         todo!()
     }
     pub fn record_group_save(&mut self) {
@@ -97,7 +97,7 @@ pub fn new_sharded_counter() -> ShardedCounter {
     todo!()
 }
 
-pub fn get_shard_index() -> i32 {
+pub fn get_shard_index() -> isize {
     todo!()
 }
 

@@ -5,7 +5,7 @@ pub trait SchemaRegistryPort {
     fn get_schema_by_subject(
         &mut self,
         subject: String,
-        version: i32,
+        version: isize,
     ) -> Result<crate::domain::Schema, String>
     where
         Self: Sized;
@@ -15,10 +15,10 @@ pub trait SchemaRegistryRestPort {
     fn list_subjects(&mut self) -> Vec<String>
     where
         Self: Sized;
-    fn list_versions(&mut self, subject: String) -> Result<Vec<i32>, String>
+    fn list_versions(&mut self, subject: String) -> Result<Vec<isize>, String>
     where
         Self: Sized;
-    fn delete_subject(&mut self, subject: String) -> Result<Vec<i32>, String>
+    fn delete_subject(&mut self, subject: String) -> Result<Vec<isize>, String>
     where
         Self: Sized;
     fn register(
@@ -26,20 +26,20 @@ pub trait SchemaRegistryRestPort {
         subject: String,
         schema_str: String,
         schema_type: crate::domain::SchemaType,
-    ) -> Result<i32, String>
+    ) -> Result<isize, String>
     where
         Self: Sized;
     fn get_schema_by_subject(
         &mut self,
         subject: String,
-        version: i32,
+        version: isize,
     ) -> Result<crate::domain::Schema, String>
     where
         Self: Sized;
-    fn get_schema(&mut self, schema_id: i32) -> Result<crate::domain::Schema, String>
+    fn get_schema(&mut self, schema_id: isize) -> Result<crate::domain::Schema, String>
     where
         Self: Sized;
-    fn delete_version(&mut self, subject: String, version: i32) -> Result<i32, String>
+    fn delete_version(&mut self, subject: String, version: isize) -> Result<isize, String>
     where
         Self: Sized;
     fn get_global_config(&mut self) -> crate::domain::SubjectConfig

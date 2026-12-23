@@ -17,7 +17,7 @@ impl crate::infra::storage::plugins::postgres::PostgresStorageAdapter {
     pub fn build_record_insert_params(
         &self,
         topic_name: String,
-        partition: i32,
+        partition: isize,
         start_offset: i64,
         records: Vec<crate::domain::Record>,
         default_time: i64,
@@ -30,7 +30,7 @@ impl crate::infra::storage::plugins::postgres::PostgresStorageAdapter {
     pub fn append(
         &mut self,
         topic_name: String,
-        partition: i32,
+        partition: isize,
         records: Vec<crate::domain::Record>,
         required_acks: i16,
     ) -> Result<crate::domain::AppendResult, String> {
@@ -39,16 +39,16 @@ impl crate::infra::storage::plugins::postgres::PostgresStorageAdapter {
     pub fn fetch(
         &mut self,
         topic_name: String,
-        partition: i32,
+        partition: isize,
         offset: i64,
-        max_bytes: i32,
+        max_bytes: isize,
     ) -> Result<crate::domain::FetchResult, String> {
         todo!()
     }
     pub fn delete_records(
         &mut self,
         topic_name: String,
-        partition: i32,
+        partition: isize,
         before_offset: i64,
     ) -> Result<(), String> {
         todo!()
@@ -56,7 +56,7 @@ impl crate::infra::storage::plugins::postgres::PostgresStorageAdapter {
     pub fn get_partition_info(
         &mut self,
         topic_name: String,
-        partition: i32,
+        partition: isize,
     ) -> Result<crate::domain::PartitionInfo, String> {
         todo!()
     }

@@ -32,16 +32,16 @@ impl RateLimiter {
     pub fn get_stats(&mut self) -> RateLimiterStats {
         todo!()
     }
-    pub fn cleanup_stale_buckets(&mut self, max_age_ms: i64) -> i32 {
+    pub fn cleanup_stale_buckets(&mut self, max_age_ms: i64) -> isize {
         todo!()
     }
 }
 
 pub struct RateLimiterConfig {
-    pub max_requests_per_second: i32,
+    pub max_requests_per_second: isize,
     pub max_bytes_per_second: i64,
-    pub per_ip_max_requests_per_second: i32,
-    pub per_ip_max_connections: i32,
+    pub per_ip_max_requests_per_second: isize,
+    pub per_ip_max_connections: isize,
     pub burst_multiplier: f64,
     pub window_size_ms: i64,
 }

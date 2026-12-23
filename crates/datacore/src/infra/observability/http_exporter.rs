@@ -29,9 +29,9 @@ pub const http_read_buffer_size: i64 = 4096;
 
 pub struct MetricsServer {
     pub host: String,
-    pub port: i32,
+    pub port: isize,
 }
 
-pub fn new_metrics_server(host: String, port: i32) -> MetricsServer {
+pub fn new_metrics_server(host: String, port: isize) -> MetricsServer {
     todo!()
 }

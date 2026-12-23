@@ -21,7 +21,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     ) -> Result<(), String> {
         todo!()
     }
-    pub fn record_commit_start_metrics(&mut self, count: i32) {
+    pub fn record_commit_start_metrics(&mut self, count: isize) {
         todo!()
     }
     pub fn update_offset_cache(
@@ -31,7 +31,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
     ) {
         todo!()
     }
-    pub fn record_commit_success_metrics(&mut self, count: i32) {
+    pub fn record_commit_success_metrics(&mut self, count: isize) {
         todo!()
     }
     pub fn fetch_single_offset(

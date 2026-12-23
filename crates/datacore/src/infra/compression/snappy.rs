@@ -19,14 +19,14 @@ pub fn new_snappy_compressor() -> Box<SnappyCompressor> {
     todo!()
 }
 
-pub fn snappy_decompress_raw(compressed_data: Vec<u8>, result: Vec<u8>) -> Result<i32, String> {
+pub fn snappy_decompress_raw(compressed_data: Vec<u8>, result: Vec<u8>) -> Result<isize, String> {
     todo!()
 }
 
-pub fn write_varint(buf: Vec<u8>, value: i32) {
+pub fn write_varint(buf: Vec<u8>, value: isize) {
     todo!()
 }
 
-pub fn read_varint(data: Vec<u8>, start: i32) -> Result<(i32, i32), String> {
+pub fn read_varint(data: Vec<u8>, start: isize) -> Result<(isize, isize), String> {
     todo!()
 }

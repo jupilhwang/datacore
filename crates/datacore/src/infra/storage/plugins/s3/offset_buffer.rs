@@ -13,7 +13,7 @@ impl crate::infra::storage::plugins::s3::S3StorageAdapter {
         &self,
         group_id: String,
         topic: String,
-        partition: i32,
+        partition: isize,
     ) -> Option<i64> {
         todo!()
     }
@@ -39,7 +39,7 @@ pub struct OffsetGroupBuffer {
     pub offsets: std::collections::HashMap<String, crate::infra::storage::plugins::s3::OffsetEntry>,
     pub version: i32,
     pub dirty: bool,
-    pub dirty_count: i32,
+    pub dirty_count: isize,
     pub last_flush_at: i64,
 }
 

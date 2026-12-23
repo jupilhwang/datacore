@@ -2,16 +2,16 @@
 // Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
 
 impl DmaTransfer {
-    pub fn scatter_read(&mut self, fd: i32, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
+    pub fn scatter_read(&mut self, fd: isize, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
         todo!()
     }
-    pub fn gather_write(&mut self, fd: i32, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
+    pub fn gather_write(&mut self, fd: isize, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
         todo!()
     }
-    pub fn sendfile(&mut self, out_fd: i32, in_fd: i32, offset: i64, count: i64) -> DmaResult {
+    pub fn sendfile(&mut self, out_fd: isize, in_fd: isize, offset: i64, count: i64) -> DmaResult {
         todo!()
     }
-    pub fn copy_file(&mut self, fd_in: i32, fd_out: i32, count: i64) -> DmaResult {
+    pub fn copy_file(&mut self, fd_in: isize, fd_out: isize, count: i64) -> DmaResult {
         todo!()
     }
     pub fn get_stats(&self) -> DmaStats {
@@ -56,10 +56,10 @@ pub fn dma_error(msg: String) -> DmaResult {
 
 pub struct ScatterGatherBuffer {
     pub data: Vec<u8>,
-    pub len: i32,
+    pub len: isize,
 }
 
-pub fn new_sg_buffer(size: i32) -> ScatterGatherBuffer {
+pub fn new_sg_buffer(size: isize) -> ScatterGatherBuffer {
     todo!()
 }
 
@@ -67,38 +67,38 @@ pub fn new_sg_buffer_from(data: Vec<u8>) -> ScatterGatherBuffer {
     todo!()
 }
 
-pub fn scatter_read_native(fd: i32, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
+pub fn scatter_read_native(fd: isize, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
     todo!()
 }
 
-pub fn scatter_read_fallback(fd: i32, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
+pub fn scatter_read_fallback(fd: isize, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
     todo!()
 }
 
-pub fn gather_write_native(fd: i32, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
+pub fn gather_write_native(fd: isize, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
     todo!()
 }
 
-pub fn gather_write_fallback(fd: i32, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
+pub fn gather_write_fallback(fd: isize, buffers: Vec<ScatterGatherBuffer>) -> DmaResult {
     todo!()
 }
 
-pub fn sendfile_native(out_fd: i32, in_fd: i32, offset: i64, count: i64) -> DmaResult {
+pub fn sendfile_native(out_fd: isize, in_fd: isize, offset: i64, count: i64) -> DmaResult {
     todo!()
 }
 
-pub fn sendfile_fallback(out_fd: i32, in_fd: i32, offset: i64, count: i64) -> DmaResult {
+pub fn sendfile_fallback(out_fd: isize, in_fd: isize, offset: i64, count: i64) -> DmaResult {
     todo!()
 }
 
-pub fn splice_native(fd_in: i32, fd_out: i32, count: i64, use_pipe: bool) -> DmaResult {
+pub fn splice_native(fd_in: isize, fd_out: isize, count: i64, use_pipe: bool) -> DmaResult {
     todo!()
 }
 
 pub fn copy_file_range_native(
-    fd_in: i32,
+    fd_in: isize,
     off_in: i64,
-    fd_out: i32,
+    fd_out: isize,
     off_out: i64,
     count: i64,
 ) -> DmaResult {
@@ -122,7 +122,7 @@ pub fn new_dma_transfer() -> DmaTransfer {
     todo!()
 }
 
-pub fn get_fd(file: std::fs::File) -> i32 {
+pub fn get_fd(file: std::fs::File) -> isize {
     todo!()
 }
 
