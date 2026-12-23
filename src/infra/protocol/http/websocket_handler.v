@@ -4,7 +4,7 @@ module http
 import crypto.sha1
 import encoding.base64
 import domain
-import json
+import x.json2
 import net
 import service.port
 import time
@@ -51,8 +51,8 @@ pub fn (mut h WebSocketHandler) handle_upgrade(mut conn net.TcpConn, headers map
 			success, 0, 0)
 		observability.log_with_context('websocket', .error, 'Upgrade', 'Invalid Upgrade header',
 			{
-			'client_ip': client_ip
-		})
+				'client_ip': client_ip
+			})
 		return error('Invalid Upgrade header')
 	}
 
@@ -63,8 +63,8 @@ pub fn (mut h WebSocketHandler) handle_upgrade(mut conn net.TcpConn, headers map
 			success, 0, 0)
 		observability.log_with_context('websocket', .error, 'Upgrade', 'Invalid Connection header',
 			{
-			'client_ip': client_ip
-		})
+				'client_ip': client_ip
+			})
 		return error('Invalid Connection header')
 	}
 
@@ -75,8 +75,8 @@ pub fn (mut h WebSocketHandler) handle_upgrade(mut conn net.TcpConn, headers map
 			success, 0, 0)
 		observability.log_with_context('websocket', .error, 'Upgrade', 'Missing Sec-WebSocket-Key header',
 			{
-			'client_ip': client_ip
-		})
+				'client_ip': client_ip
+			})
 		return error('Missing Sec-WebSocket-Key header')
 	}
 
@@ -87,9 +87,9 @@ pub fn (mut h WebSocketHandler) handle_upgrade(mut conn net.TcpConn, headers map
 			success, 0, 0)
 		observability.log_with_context('websocket', .error, 'Upgrade', 'Unsupported WebSocket version',
 			{
-			'client_ip': client_ip
-			'version':   ws_version
-		})
+				'client_ip': client_ip
+				'version':   ws_version
+			})
 		return error('Unsupported WebSocket version')
 	}
 
@@ -107,9 +107,9 @@ pub fn (mut h WebSocketHandler) handle_upgrade(mut conn net.TcpConn, headers map
 			success, 0, 0)
 		observability.log_with_context('websocket', .error, 'Upgrade', 'Failed to register connection',
 			{
-			'client_ip': client_ip
-			'error':     err.msg()
-		})
+				'client_ip': client_ip
+				'error':     err.msg()
+			})
 		return error('Failed to register connection: ${err}')
 	}
 
@@ -125,9 +125,9 @@ pub fn (mut h WebSocketHandler) handle_upgrade(mut conn net.TcpConn, headers map
 			success, 0, 0)
 		observability.log_with_context('websocket', .error, 'Upgrade', 'Failed to send upgrade response',
 			{
-			'client_ip': client_ip
-			'conn_id':   conn_id
-		})
+				'client_ip': client_ip
+				'conn_id':   conn_id
+			})
 		return error('Failed to send upgrade response')
 	}
 
@@ -137,9 +137,9 @@ pub fn (mut h WebSocketHandler) handle_upgrade(mut conn net.TcpConn, headers map
 
 	observability.log_with_context('websocket', .info, 'Upgrade', 'WebSocket upgrade successful',
 		{
-		'client_ip': client_ip
-		'conn_id':   conn_id
-	})
+			'client_ip': client_ip
+			'conn_id':   conn_id
+		})
 
 	return conn_id
 }
@@ -279,8 +279,8 @@ fn (mut h WebSocketHandler) dispatch_message(conn_id string, opcode WebSocketOpc
 fn (mut h WebSocketHandler) close_with_protocol_error(conn_id string, mut conn net.TcpConn, reason string) {
 	observability.log_with_context('websocket', .warn, 'Fragment', 'Protocol error: ${reason}',
 		{
-		'conn_id': conn_id
-	})
+			'conn_id': conn_id
+		})
 	h.send_close(mut conn, 1002, reason) or {}
 }
 
@@ -435,9 +435,9 @@ fn (mut h WebSocketHandler) handle_text_message(conn_id string, payload []u8) {
 		h.ws_service.send_message(conn_id, response) or {
 			observability.log_with_context('websocket', .warn, 'SendMessage', 'Failed to send error response',
 				{
-				'conn_id': conn_id
-				'error':   err.msg()
-			})
+					'conn_id': conn_id
+					'error':   err.msg()
+				})
 		}
 		return
 	}
@@ -448,9 +448,9 @@ fn (mut h WebSocketHandler) handle_text_message(conn_id string, payload []u8) {
 		h.ws_service.send_message(conn_id, err_response) or {
 			observability.log_with_context('websocket', .warn, 'SendMessage', 'Failed to send error response',
 				{
-				'conn_id': conn_id
-				'error':   err.msg()
-			})
+					'conn_id': conn_id
+					'error':   err.msg()
+				})
 		}
 		return
 	}
@@ -459,9 +459,9 @@ fn (mut h WebSocketHandler) handle_text_message(conn_id string, payload []u8) {
 	h.ws_service.send_message(conn_id, response) or {
 		observability.log_with_context('websocket', .warn, 'SendMessage', 'Failed to send response',
 			{
-			'conn_id': conn_id
-			'error':   err.msg()
-		})
+				'conn_id': conn_id
+				'error':   err.msg()
+			})
 	}
 }
 
@@ -479,9 +479,9 @@ fn (mut h WebSocketHandler) handle_pong(conn_id string) {
 	}) or {
 		observability.log_with_context('websocket', .warn, 'HandlePong', 'Failed to handle pong',
 			{
-			'conn_id': conn_id
-			'error':   err.msg()
-		})
+				'conn_id': conn_id
+				'error':   err.msg()
+			})
 	}
 }
 
@@ -516,7 +516,7 @@ pub:
 
 /// parse_ws_message parses a WebSocket message from JSON.
 fn parse_ws_message(json_str string) !domain.WebSocketMessage {
-	raw := json.decode(WsMessageJson, json_str) or { return error('Invalid JSON: ${err}') }
+	raw := json2.decode[WsMessageJson](json_str) or { return error('Invalid JSON: ${err}') }
 	return ws_message_from_json(raw)
 }
 

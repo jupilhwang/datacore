@@ -91,7 +91,7 @@ fn is_virtual_interface(name string) bool {
 
 /// read_mac_from_ifconfig reads MAC from ifconfig output on macOS.
 fn read_mac_from_ifconfig() string {
-	result := os.execute('ifconfig 2>/dev/null | grep ether | head -1')
+	result := os.exec(['sh', '-c', 'ifconfig 2>/dev/null | grep ether | head -1'])
 	if result.exit_code != 0 || result.output.len == 0 {
 		return ''
 	}
@@ -137,7 +137,7 @@ fn parse_local_ip_from_fib_trie(content string) string {
 
 /// read_ip_from_ipconfig reads primary IP from ipconfig on macOS.
 fn read_ip_from_ipconfig() string {
-	result := os.execute('ipconfig getifaddr en0 2>/dev/null')
+	result := os.exec(['ipconfig', 'getifaddr', 'en0'])
 	if result.exit_code != 0 || result.output.len == 0 {
 		return ''
 	}

@@ -2,6 +2,14 @@
 
 ## [Unreleased] -- 2026-12-23
 
+### V 0.5.3 Compatibility
+- Migrated `json` usages to `x.json2` (`json2.decode[T](s)` / `json2.encode`)
+- Updated PostgreSQL adapter and tests to the new `db.pg.DB` API
+- Replaced deprecated `usize`/`isize` with `uint`/`int` and `os.execute` with `os.exec`
+- Fixed V 0.5.3 compiler strictness issues (`@[heap]`, `or {}` unwraps, empty `or` block, `init` name, `inc_by` type)
+- Fixed Avro zigzag varint encoding for negative i64 and TCP error-response codegen workaround
+- Verified `make build` and `make test` (85/85 pass)
+
 ### Rust Skeleton Port
 - Added Cargo workspace (`Cargo.toml`) and `crates/datacore` crate mirroring `src/` layers
 - Added `scripts/v_to_rust_skeleton.py` to convert all 435 V files into Rust modules

@@ -81,7 +81,7 @@ pub struct PostgresStorageAdapter {
 pub mut:
 	config PostgresConfig
 mut:
-	pool             &pg.ConnectionPool
+	pool             &pg.DB
 	cluster_metadata &PostgresClusterMetadataPort = unsafe { nil }
 	topic_cache      map[string]domain.TopicMetadata
 	topic_id_idx     map[string]string
@@ -121,24 +121,13 @@ pub fn new_postgres_adapter(config PostgresConfig) !&PostgresStorageAdapter {
 	// Build PostgreSQL connection string (including sslmode)
 	conninfo := 'host=${config.host} port=${config.port} user=${config.user} password=${config.password} dbname=${config.database} sslmode=${config.sslmode}'
 
-	// Test single connection using connection string
-	test_conn := pg.connect_with_conninfo(conninfo)!
-	test_conn.close() or {}
-
-	// Create pg.Config (for pool creation)
-	pg_config := pg.Config{
-		host:     config.host
-		port:     config.port
-		user:     config.user
-		password: config.password
-		dbname:   config.database
-	}
-
-	pool := pg.new_connection_pool(pg_config, config.pool_size)!
+	pool := pg.connect_with_conninfo(conninfo, pg.PoolConfig{
+		max_open_conns: config.pool_size
+	})!
 
 	mut adapter := &PostgresStorageAdapter{
 		config:           config
-		pool:             &pool
+		pool:             pool
 		cluster_metadata: unsafe { nil }
 		topic_cache:      map[string]domain.TopicMetadata{}
 		topic_id_idx:     map[string]string{}
@@ -168,7 +157,7 @@ fn get_row_str(row &pg.Row, idx int, default_val string) string {
 	if val_opt == none {
 		return default_val
 	}
-	return val_opt or { default_val }
+	return val_opt
 }
 
 /// get_row_int is a helper function that safely retrieves an integer from a row value.
@@ -181,7 +170,7 @@ fn get_row_int(row &pg.Row, idx int, default_val int) int {
 	if val_opt == none {
 		return default_val
 	}
-	val := val_opt or { return default_val }
+	val := val_opt
 	return val.int()
 }
 
@@ -195,7 +184,7 @@ fn get_row_i64(row &pg.Row, idx int, default_val i64) i64 {
 	if val_opt == none {
 		return default_val
 	}
-	val := val_opt or { return default_val }
+	val := val_opt
 	return val.i64()
 }
 
@@ -228,8 +217,8 @@ fn (mut a PostgresStorageAdapter) inc_error() {
 
 /// health_check checks the storage health status.
 pub fn (mut a PostgresStorageAdapter) health_check() !port.HealthStatus {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	db.exec('SELECT 1')!
 	return .healthy
@@ -262,8 +251,8 @@ pub:
 /// get_stats returns current storage statistics.
 /// Queries topic count, partition count, record count, and consumer group count.
 fn (mut a PostgresStorageAdapter) get_stats() !StorageStats {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	topic_count := db.q_int('SELECT COUNT(*) FROM topics')!
 	total_partitions := db.q_int('SELECT COUNT(*) FROM partition_metadata')!

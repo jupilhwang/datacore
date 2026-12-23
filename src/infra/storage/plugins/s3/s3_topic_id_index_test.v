@@ -1,7 +1,7 @@
 // Tests for persistent topic_id reverse index (S3-backed)
 module s3
 
-import json
+import x.json2
 
 // test_topic_id_index_key verifies the S3 key for the persistent index file.
 fn test_topic_id_index_key() {

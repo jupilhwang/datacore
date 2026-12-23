@@ -3,7 +3,7 @@
 module s3
 
 import domain
-import json
+import x.json2
 import time
 import sync.stdatomic
 import infra.observability
@@ -40,17 +40,17 @@ fn (mut a S3StorageAdapter) compaction_worker() {
 			consecutive_failures++
 			observability.log_with_context('s3', .error, 'Compaction', 'Compaction cycle failed',
 				{
-				'consecutive_failures': consecutive_failures.str()
-				'max_failures':         max_consecutive_failures.str()
-				'error':                err.msg()
-			})
+					'consecutive_failures': consecutive_failures.str()
+					'max_failures':         max_consecutive_failures.str()
+					'error':                err.msg()
+				})
 
 			// Too many consecutive failures; increase backoff
 			if consecutive_failures >= max_consecutive_failures {
 				observability.log_with_context('s3', .warn, 'Compaction', 'Too many consecutive failures, backing off',
 					{
-					'backoff_duration': failure_backoff_duration.str()
-				})
+						'backoff_duration': failure_backoff_duration.str()
+					})
 				time.sleep(failure_backoff_duration)
 				consecutive_failures = 0
 			}
@@ -61,8 +61,8 @@ fn (mut a S3StorageAdapter) compaction_worker() {
 		if consecutive_failures > 0 {
 			observability.log_with_context('s3', .info, 'Compaction', 'Compaction succeeded after failures',
 				{
-				'previous_failures': consecutive_failures.str()
-			})
+					'previous_failures': consecutive_failures.str()
+				})
 			consecutive_failures = 0
 		}
 	}
@@ -99,9 +99,9 @@ fn (mut a S3StorageAdapter) compact_partitions_sequential(partition_keys []strin
 		a.compact_partition(topic, partition) or {
 			observability.log_with_context('s3', .error, 'Compaction', 'Partition compaction failed',
 				{
-				'partition_key': key
-				'error':         err.msg()
-			})
+					'partition_key': key
+					'error':         err.msg()
+				})
 		}
 	}
 }
@@ -126,9 +126,9 @@ fn (mut a S3StorageAdapter) compact_partitions_parallel(partition_keys []string)
 			a.compact_partition(topic, partition) or {
 				observability.log_with_context('s3', .error, 'Compaction', 'Partition compaction failed',
 					{
-					'partition_key': key
-					'error':         err.msg()
-				})
+						'partition_key': key
+						'error':         err.msg()
+					})
 			}
 			ch <- true
 		}()
@@ -170,16 +170,16 @@ fn (mut a S3StorageAdapter) try_compact_with_server_side(topic string, partition
 		if err_msg.contains('server_side_copy_unsupported') {
 			observability.log_with_context('s3', .debug, 'Compaction', 'Server-side copy unsupported, using traditional merge',
 				{
-				'topic':     topic
-				'partition': partition.str()
-			})
+					'topic':     topic
+					'partition': partition.str()
+				})
 		} else {
 			observability.log_with_context('s3', .warn, 'Compaction', 'Server-side copy failed, falling back to traditional merge',
 				{
-				'topic':     topic
-				'partition': partition.str()
-				'error':     err_msg
-			})
+					'topic':     topic
+					'partition': partition.str()
+					'error':     err_msg
+				})
 		}
 		a.merge_segments(topic, partition, mut index, segments)!
 	}
@@ -242,9 +242,9 @@ fn (mut a S3StorageAdapter) download_segments_parallel(segments []LogSegment) ![
 			data, _ := a.get_object(seg.key, -1, -1) or {
 				observability.log_with_context('s3', .error, 'Compaction', 'Failed to download segment',
 					{
-					'segment_key': seg.key
-					'error':       err.msg()
-				})
+						'segment_key': seg.key
+						'error':       err.msg()
+					})
 				ch <- SegmentDownloadResult{
 					index:     i
 					data:      []u8{}
@@ -342,7 +342,7 @@ fn (mut a S3StorageAdapter) update_index_with_merged_segment(topic string, parti
 	index_key := a.partition_index_key(topic, partition)
 
 	// Atomically write new index (overwriting old one)
-	a.put_object(index_key, json.encode(index).bytes())!
+	a.put_object(index_key, json2.encode(index).bytes())!
 }
 
 /// delete_segments_parallel deletes multiple segments using S3 Multi-Object Delete API.
@@ -360,17 +360,17 @@ fn (mut a S3StorageAdapter) delete_segments_parallel(segments []LogSegment) {
 	a.delete_objects_batch(keys) or {
 		observability.log_with_context('s3', .warn, 'Compaction', 'Batch delete failed, falling back to individual deletes',
 			{
-			'error':         err.msg()
-			'segment_count': segments.len.str()
-		})
+				'error':         err.msg()
+				'segment_count': segments.len.str()
+			})
 		// Fallback: individual deletes
 		for seg in segments {
 			a.delete_object(seg.key) or {
 				observability.log_with_context('s3', .error, 'Compaction', 'Failed to delete old segment',
 					{
-					'segment_key': seg.key
-					'error':       err.msg()
-				})
+						'segment_key': seg.key
+						'error':       err.msg()
+					})
 			}
 		}
 	}

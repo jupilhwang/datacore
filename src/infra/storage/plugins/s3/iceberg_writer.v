@@ -4,7 +4,7 @@ module s3
 import domain
 import infra.encoding as parquet
 import time
-import json
+import x.json2
 import crypto.md5
 import sync
 import service.port
@@ -127,7 +127,7 @@ fn (mut w IcebergWriter) append_records(topic string, partition int, records []d
 			for key, value in record.headers {
 				headers_map[key] = value.bytestr()
 			}
-			headers_json = json.encode(headers_map)
+			headers_json = json2.encode(headers_map)
 		}
 
 		prec := parquet.ParquetRecord{

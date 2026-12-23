@@ -53,7 +53,7 @@ fn test_get_current_node() {
 // Memory Allocation Tests
 
 fn test_numa_alloc_local() {
-	size := usize(4096)
+	size := uint(4096)
 	mem := numa_alloc_local(size)
 
 	// Should allocate memory
@@ -71,7 +71,7 @@ fn test_numa_alloc_local() {
 }
 
 fn test_numa_alloc_on_node() {
-	size := usize(8192)
+	size := uint(8192)
 	node := 0
 
 	mem := numa_alloc(size, node)
@@ -93,7 +93,7 @@ fn test_numa_alloc_on_node() {
 }
 
 fn test_numa_alloc_interleaved() {
-	size := usize(16384)
+	size := uint(16384)
 	mem := numa_alloc_interleaved(size)
 
 	assert mem.ptr != unsafe { nil }
@@ -112,7 +112,7 @@ fn test_numa_alloc_interleaved() {
 
 fn test_numa_alloc_fallback() {
 	// This tests the fallback path (non-NUMA allocation)
-	size := usize(1024)
+	size := uint(1024)
 	mem := numa_alloc_fallback(size)
 
 	assert mem.ptr != unsafe { nil }
@@ -403,7 +403,7 @@ fn test_numa_memory_isolation() {
 
 fn test_numa_allocation_performance() {
 	iterations := 100
-	size := usize(4096)
+	size := uint(4096)
 
 	// Time NUMA local allocations
 	start := time.now()

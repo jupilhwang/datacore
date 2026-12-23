@@ -11,7 +11,7 @@ module rest
 
 import domain
 import infra.protocol.http as proto_http
-import json
+import x.json2
 import net
 import os
 
@@ -63,7 +63,7 @@ fn (mut s RestServer) handle_ws_stats(mut conn net.TcpConn) {
 		connections_created: stats.connections_created
 		connections_closed:  stats.connections_closed
 	}
-	s.send_json(mut conn, 200, json.encode(resp))
+	s.send_json(mut conn, 200, json2.encode(resp))
 }
 
 // SSE handler
@@ -133,7 +133,7 @@ fn (mut s RestServer) handle_sse_stats(mut conn net.TcpConn) {
 		connections_created: stats.connections_created
 		connections_closed:  stats.connections_closed
 	}
-	s.send_json(mut conn, 200, json.encode(resp))
+	s.send_json(mut conn, 200, json2.encode(resp))
 }
 
 // Iceberg Catalog API handler

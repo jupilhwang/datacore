@@ -1,7 +1,7 @@
 module replication
 
 import domain
-import json
+import x.json2
 import encoding.binary
 import net
 
@@ -76,7 +76,7 @@ pub:
 
 // parse_message는 JSON 문자열을 ReplicationMessage로 변환한다.
 fn parse_message(json_str string) !domain.ReplicationMessage {
-	wire := json.decode(WireMessage, json_str)!
+	wire := json2.decode[WireMessage](json_str)!
 
 	msg_type_val := match wire.msg_type {
 		'replicate' { domain.ReplicationType.replicate }
@@ -170,5 +170,5 @@ fn serialize_replication_message(msg domain.ReplicationMessage) string {
 		'success':        msg.success.str()
 		'error_msg':      msg.error_msg
 	}
-	return json.encode(m)
+	return json2.encode(m)
 }

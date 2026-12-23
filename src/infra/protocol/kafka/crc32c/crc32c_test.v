@@ -59,7 +59,7 @@ fn test_incremental_calculation() {
 	part1 := 'Hello, '.bytes()
 	part2 := 'World!'.bytes()
 
-	mut crc := init()
+	mut crc := init_crc()
 	crc = update(crc, part1)
 	crc = update(crc, part2)
 	incremental_crc := finalize(crc)
@@ -72,7 +72,7 @@ fn test_incremental_single_byte() {
 	data := [u8(0x01), 0x02, 0x03, 0x04, 0x05]
 	full_crc := calculate(data)
 
-	mut crc := init()
+	mut crc := init_crc()
 	for b in data {
 		crc = update(crc, [b])
 	}

@@ -13,7 +13,7 @@ module rest
 
 import domain
 import service.port
-import json
+import x.json2
 
 /// SchemaAPI provides REST API handlers for the Schema Registry.
 /// Depends on SchemaRegistryRestPort abstraction (DIP).
@@ -234,7 +234,7 @@ fn (mut api SchemaAPI) handle_compatibility(method string, parts []string, body 
 // list_subjects returns a list of all subjects.
 fn (mut api SchemaAPI) list_subjects() (int, string) {
 	subjects := api.registry.list_subjects()
-	return 200, json.encode(subjects)
+	return 200, json2.encode(subjects)
 }
 
 // get_subject returns the version list for a subject.
@@ -242,7 +242,7 @@ fn (mut api SchemaAPI) get_subject(subject string) (int, string) {
 	versions := api.registry.list_versions(subject) or {
 		return api.error_response(404, 40401, 'Subject not found: ${subject}')
 	}
-	return 200, json.encode(versions)
+	return 200, json2.encode(versions)
 }
 
 // delete_subject deletes a subject.
@@ -250,7 +250,7 @@ fn (mut api SchemaAPI) delete_subject(subject string) (int, string) {
 	deleted := api.registry.delete_subject(subject) or {
 		return api.error_response(404, 40401, 'Subject not found: ${subject}')
 	}
-	return 200, json.encode(deleted)
+	return 200, json2.encode(deleted)
 }
 
 // list_versions returns the version list for a subject.
@@ -258,12 +258,12 @@ fn (mut api SchemaAPI) list_versions(subject string) (int, string) {
 	versions := api.registry.list_versions(subject) or {
 		return api.error_response(404, 40401, 'Subject not found: ${subject}')
 	}
-	return 200, json.encode(versions)
+	return 200, json2.encode(versions)
 }
 
 // register_schema registers a new schema.
 fn (mut api SchemaAPI) register_schema(subject string, body string) (int, string) {
-	req := json.decode(RegisterSchemaRequest, body) or {
+	req := json2.decode[RegisterSchemaRequest](body) or {
 		return api.error_response(400, 40001, 'Invalid request: ${err}')
 	}
 
@@ -280,7 +280,7 @@ fn (mut api SchemaAPI) register_schema(subject string, body string) (int, string
 	resp := RegisterResponse{
 		id: schema_id
 	}
-	return 200, json.encode(resp)
+	return 200, json2.encode(resp)
 }
 
 // get_schema_by_version retrieves a schema by version.
@@ -300,7 +300,7 @@ fn (mut api SchemaAPI) get_schema_by_version(subject string, version int) (int, 
 		schema:      schema_data.schema_str
 		schema_type: schema_data.schema_type.str()
 	}
-	return 200, json.encode(resp)
+	return 200, json2.encode(resp)
 }
 
 // delete_version deletes a specific version.
@@ -308,7 +308,7 @@ fn (mut api SchemaAPI) delete_version(subject string, version int) (int, string)
 	schema_id := api.registry.delete_version(subject, version) or {
 		return api.error_response(404, 40402, 'Version not found')
 	}
-	return 200, json.encode(schema_id)
+	return 200, json2.encode(schema_id)
 }
 
 // get_raw_schema returns the raw schema string.
@@ -329,7 +329,7 @@ fn (mut api SchemaAPI) get_schema_by_id(schema_id int) (int, string) {
 		schema:      schema_data.schema_str
 		schema_type: schema_data.schema_type.str()
 	}
-	return 200, json.encode(resp)
+	return 200, json2.encode(resp)
 }
 
 // get_raw_schema_by_id returns the raw schema string by ID.
@@ -347,12 +347,12 @@ fn (mut api SchemaAPI) get_global_config() (int, string) {
 	resp := CompatibilityResponse{
 		compatibility_level: config.compatibility.str()
 	}
-	return 200, json.encode(resp)
+	return 200, json2.encode(resp)
 }
 
 // set_global_config updates the global compatibility configuration.
 fn (mut api SchemaAPI) set_global_config(body string) (int, string) {
-	req := json.decode(CompatibilityRequest, body) or {
+	req := json2.decode[CompatibilityRequest](body) or {
 		return api.error_response(400, 40001, 'Invalid request: ${err}')
 	}
 
@@ -368,7 +368,7 @@ fn (mut api SchemaAPI) set_global_config(body string) (int, string) {
 	resp := CompatibilityResponse{
 		compatibility_level: level.str()
 	}
-	return 200, json.encode(resp)
+	return 200, json2.encode(resp)
 }
 
 // get_subject_config returns the compatibility configuration for a subject.
@@ -377,12 +377,12 @@ fn (mut api SchemaAPI) get_subject_config(subject string) (int, string) {
 	resp := CompatibilityResponse{
 		compatibility_level: compat.str()
 	}
-	return 200, json.encode(resp)
+	return 200, json2.encode(resp)
 }
 
 // set_subject_config updates the compatibility configuration for a subject.
 fn (mut api SchemaAPI) set_subject_config(subject string, body string) (int, string) {
-	req := json.decode(CompatibilityRequest, body) or {
+	req := json2.decode[CompatibilityRequest](body) or {
 		return api.error_response(400, 40001, 'Invalid request')
 	}
 
@@ -395,13 +395,13 @@ fn (mut api SchemaAPI) set_subject_config(subject string, body string) (int, str
 	resp := CompatibilityResponse{
 		compatibility_level: level.str()
 	}
-	return 200, json.encode(resp)
+	return 200, json2.encode(resp)
 }
 
 // check_compatibility checks schema compatibility.
 fn (mut api SchemaAPI) check_compatibility(subject string, version int, body string) (int, string) {
 	_ = version
-	req := json.decode(RegisterSchemaRequest, body) or {
+	req := json2.decode[RegisterSchemaRequest](body) or {
 		return api.error_response(400, 40001, 'Invalid request')
 	}
 
@@ -415,13 +415,13 @@ fn (mut api SchemaAPI) check_compatibility(subject string, version int, body str
 		resp := CompatibilityCheckResponse{
 			is_compatible: false
 		}
-		return 200, json.encode(resp)
+		return 200, json2.encode(resp)
 	}
 
 	resp := CompatibilityCheckResponse{
 		is_compatible: is_compatible
 	}
-	return 200, json.encode(resp)
+	return 200, json2.encode(resp)
 }
 
 // error_response creates an error response.
@@ -430,5 +430,5 @@ fn (api &SchemaAPI) error_response(status int, error_code int, message string) (
 		error_code: error_code
 		message:    message
 	}
-	return status, json.encode(resp)
+	return status, json2.encode(resp)
 }

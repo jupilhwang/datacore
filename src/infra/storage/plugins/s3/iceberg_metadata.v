@@ -1,13 +1,13 @@
 // Metadata JSON encoding, snapshot management, and file operations for Iceberg tables.
 module s3
 
-import json
+import x.json2
 import time
 import service.port
 
 /// encode_metadata_json encodes table metadata as JSON using standard json.encode.
 fn (w &IcebergWriter) encode_metadata_json() string {
-	return json.encode(w.table_metadata)
+	return json2.encode(w.table_metadata)
 }
 
 /// write_metadata_file writes the table metadata file to S3.
@@ -89,15 +89,13 @@ fn (mut w IcebergWriter) create_snapshot(data_files []IcebergDataFile, topic str
 /// generate_manifest_path generates a manifest file path.
 fn (w &IcebergWriter) generate_manifest_path(snapshot_id i64) string {
 	now := time.now()
-	return 'metadata/snap-${snapshot_id}-${now.format_ss().replace(' ', '-').replace(':',
-		'-')}.avro'
+	return 'metadata/snap-${snapshot_id}-${now.format_ss().replace(' ', '-').replace(':', '-')}.avro'
 }
 
 /// generate_manifest_list_path generates a manifest-list file path.
 fn (w &IcebergWriter) generate_manifest_list_path(snapshot_id i64) string {
 	now := time.now()
-	return 'metadata/snap-${snapshot_id}-${now.format_ss().replace(' ', '-').replace(':',
-		'-')}-manifest-list.avro'
+	return 'metadata/snap-${snapshot_id}-${now.format_ss().replace(' ', '-').replace(':', '-')}-manifest-list.avro'
 }
 
 /// time_travel time-travels to a specific snapshot.

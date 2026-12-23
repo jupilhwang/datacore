@@ -2,7 +2,7 @@
 module transaction
 
 import domain
-import json
+import x.json2
 import service.port
 import sync
 
@@ -49,7 +49,7 @@ pub fn (mut s S3TransactionStore) get_transaction(transactional_id string) !doma
 		return error('transactional_id not found: ${transactional_id}')
 	}
 
-	return json.decode(domain.TransactionMetadata, data.bytestr()) or {
+	return json2.decode[domain.TransactionMetadata](data.bytestr()) or {
 		return error('failed to decode transaction: ${err}')
 	}
 }
@@ -60,7 +60,7 @@ pub fn (mut s S3TransactionStore) save_transaction(metadata domain.TransactionMe
 	defer { s.lock.unlock() }
 
 	key := s.build_key(metadata.transactional_id)
-	data := json.encode(metadata)
+	data := json2.encode(metadata)
 	s.client.put_object(key, data.bytes())!
 }
 
@@ -86,7 +86,7 @@ pub fn (mut s S3TransactionStore) list_transactions() ![]domain.TransactionMetad
 	mut result := []domain.TransactionMetadata{cap: objects.len}
 	for obj in objects {
 		data, _ := s.client.get_object(obj.key, -1, -1) or { continue }
-		metadata := json.decode(domain.TransactionMetadata, data.bytestr()) or { continue }
+		metadata := json2.decode[domain.TransactionMetadata](data.bytestr()) or { continue }
 		result << metadata
 	}
 	return result

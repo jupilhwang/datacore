@@ -13,16 +13,16 @@ import infra.performance.core
 /// Manages broker registration, partition assignments, and distributed locks using PostgreSQL.
 pub struct PostgresClusterMetadataPort {
 mut:
-	pool       &pg.ConnectionPool
+	pool       &pg.DB
 	cluster_id string
 	lock       sync.RwMutex
 }
 
 /// new_cluster_metadata_port - creates a new PostgreSQL cluster metadata port
 /// new_cluster_metadata_port - creates a new PostgreSQL cluster metadata port
-pub fn new_cluster_metadata_port(pool &pg.ConnectionPool, cluster_id string) !&PostgresClusterMetadataPort {
+pub fn new_cluster_metadata_port(pool &pg.DB, cluster_id string) !&PostgresClusterMetadataPort {
 	mut cmp := &PostgresClusterMetadataPort{
-		pool:       pool
+		pool:       unsafe { pool }
 		cluster_id: cluster_id
 	}
 
@@ -32,8 +32,8 @@ pub fn new_cluster_metadata_port(pool &pg.ConnectionPool, cluster_id string) !&P
 
 /// init_cluster_schema initializes the cluster-related tables.
 fn (mut p PostgresClusterMetadataPort) init_cluster_schema() ! {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	// Cluster metadata table
 	db.exec('
@@ -115,13 +115,13 @@ fn (mut p PostgresClusterMetadataPort) init_cluster_schema() ! {
 /// register_broker - registers a broker in the cluster
 /// register_broker - registers a broker in the cluster
 pub fn (mut p PostgresClusterMetadataPort) register_broker(info domain.BrokerInfo) !domain.BrokerInfo {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	now := time.now().unix_milli()
 	status_str := broker_status_to_string(info.status)
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Insert or update broker
 	db.exec_param_many('
@@ -137,16 +137,16 @@ pub fn (mut p PostgresClusterMetadataPort) register_broker(info domain.BrokerInf
 			last_heartbeat = EXCLUDED.last_heartbeat
 	',
 		[
-		info.broker_id.str(),
-		info.host,
-		info.port.str(),
-		info.rack,
-		info.security_protocol,
-		status_str,
-		info.version,
-		now.str(),
-		now.str(),
-	])!
+			info.broker_id.str(),
+			info.host,
+			info.port.str(),
+			info.rack,
+			info.security_protocol,
+			status_str,
+			info.version,
+			now.str(),
+			now.str(),
+		])!
 
 	// Insert endpoints
 	for endpoint in info.endpoints {
@@ -159,12 +159,12 @@ pub fn (mut p PostgresClusterMetadataPort) register_broker(info domain.BrokerInf
 				security_protocol = EXCLUDED.security_protocol
 		',
 			[
-			info.broker_id.str(),
-			endpoint.name,
-			endpoint.host,
-			endpoint.port.str(),
-			endpoint.security_protocol,
-		])!
+				info.broker_id.str(),
+				endpoint.name,
+				endpoint.host,
+				endpoint.port.str(),
+				endpoint.security_protocol,
+			])!
 	}
 
 	// Increment metadata version
@@ -186,10 +186,10 @@ pub fn (mut p PostgresClusterMetadataPort) register_broker(info domain.BrokerInf
 /// deregister_broker - deregisters a broker from the cluster
 /// deregister_broker - deregisters a broker from the cluster
 pub fn (mut p PostgresClusterMetadataPort) deregister_broker(broker_id i32) ! {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	db.exec_param('DELETE FROM broker_endpoints WHERE broker_id = $1', broker_id.str())!
 	db.exec_param('DELETE FROM brokers WHERE broker_id = $1', broker_id.str())!
@@ -207,8 +207,8 @@ pub fn (mut p PostgresClusterMetadataPort) deregister_broker(broker_id i32) ! {
 /// update_broker_heartbeat - updates a broker's heartbeat
 /// update_broker_heartbeat - updates a broker.s heartbeat
 pub fn (mut p PostgresClusterMetadataPort) update_broker_heartbeat(heartbeat domain.BrokerHeartbeat) ! {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	status := if heartbeat.wants_shutdown { 'draining' } else { 'active' }
 
@@ -221,8 +221,8 @@ pub fn (mut p PostgresClusterMetadataPort) update_broker_heartbeat(heartbeat dom
 /// get_broker - retrieves a specific broker's information
 /// get_broker - retrieves a specific broker.s information
 pub fn (mut p PostgresClusterMetadataPort) get_broker(broker_id i32) !domain.BrokerInfo {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec_param('
 		SELECT broker_id, host, port, rack, security_protocol, status, version, registered_at, last_heartbeat
@@ -269,8 +269,8 @@ pub fn (mut p PostgresClusterMetadataPort) get_broker(broker_id i32) !domain.Bro
 /// list_brokers - lists all registered brokers
 /// list_brokers - lists all registered brokers
 pub fn (mut p PostgresClusterMetadataPort) list_brokers() ![]domain.BrokerInfo {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec('
 		SELECT broker_id, host, port, rack, security_protocol, status, version, registered_at, last_heartbeat
@@ -299,8 +299,8 @@ pub fn (mut p PostgresClusterMetadataPort) list_brokers() ![]domain.BrokerInfo {
 /// list_active_brokers - lists only active brokers
 /// list_active_brokers - lists only active brokers
 pub fn (mut p PostgresClusterMetadataPort) list_active_brokers() ![]domain.BrokerInfo {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec("
 		SELECT broker_id, host, port, rack, security_protocol, status, version, registered_at, last_heartbeat
@@ -329,8 +329,8 @@ pub fn (mut p PostgresClusterMetadataPort) list_active_brokers() ![]domain.Broke
 /// get_cluster_metadata - retrieves current cluster metadata
 /// get_cluster_metadata - retrieves current cluster metadata
 pub fn (mut p PostgresClusterMetadataPort) get_cluster_metadata() !domain.ClusterMetadata {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec_param('
 		SELECT cluster_id, controller_id, metadata_version, EXTRACT(EPOCH FROM updated_at)::BIGINT * 1000
@@ -357,10 +357,10 @@ pub fn (mut p PostgresClusterMetadataPort) get_cluster_metadata() !domain.Cluste
 /// update_cluster_metadata - updates cluster metadata
 /// update_cluster_metadata - updates cluster metadata
 pub fn (mut p PostgresClusterMetadataPort) update_cluster_metadata(metadata domain.ClusterMetadata) ! {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Optimistic locking: check version before update
 	rows := db.exec_param('
@@ -392,8 +392,8 @@ pub fn (mut p PostgresClusterMetadataPort) update_cluster_metadata(metadata doma
 /// get_partition_assignment - retrieves partition assignment for a topic-partition
 pub fn (mut p PostgresClusterMetadataPort) get_partition_assignment(topic_name string, partition i32) !domain.PartitionAssignment {
 	start_time := time.now().unix_milli()
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec_param_many('
 		SELECT topic_name, topic_id, partition_id, preferred_broker, replica_brokers, isr_brokers, partition_epoch, assigned_at, reassigned_at
@@ -404,9 +404,9 @@ pub fn (mut p PostgresClusterMetadataPort) get_partition_assignment(topic_name s
 	if rows.len == 0 {
 		observability.log_with_context('postgres', .warn, 'cluster_metadata', 'partition assignment not found',
 			{
-			'topic':     topic_name
-			'partition': partition.str()
-		})
+				'topic':     topic_name
+				'partition': partition.str()
+			})
 		return error('partition assignment not found')
 	}
 
@@ -414,10 +414,10 @@ pub fn (mut p PostgresClusterMetadataPort) get_partition_assignment(topic_name s
 	elapsed := time.now().unix_milli() - start_time
 	observability.log_with_context('postgres', .debug, 'cluster_metadata', 'partition assignment retrieved',
 		{
-		'topic':     topic_name
-		'partition': partition.str()
-		'elapsed':   elapsed.str() + 'ms'
-	})
+			'topic':     topic_name
+			'partition': partition.str()
+			'elapsed':   elapsed.str() + 'ms'
+		})
 
 	return domain.PartitionAssignment{
 		topic_name:       get_row_str(&row, 0, '')
@@ -436,8 +436,8 @@ pub fn (mut p PostgresClusterMetadataPort) get_partition_assignment(topic_name s
 /// list_partition_assignments - lists all partition assignments for a topic
 pub fn (mut p PostgresClusterMetadataPort) list_partition_assignments(topic_name string) ![]domain.PartitionAssignment {
 	start_time := time.now().unix_milli()
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec_param('
 		SELECT topic_name, topic_id, partition_id, preferred_broker, replica_brokers, isr_brokers, partition_epoch, assigned_at, reassigned_at
@@ -463,10 +463,10 @@ pub fn (mut p PostgresClusterMetadataPort) list_partition_assignments(topic_name
 	elapsed := time.now().unix_milli() - start_time
 	observability.log_with_context('postgres', .debug, 'cluster_metadata', 'partition assignments listed',
 		{
-		'topic':   topic_name
-		'count':   assignments.len.str()
-		'elapsed': elapsed.str() + 'ms'
-	})
+			'topic':   topic_name
+			'count':   assignments.len.str()
+			'elapsed': elapsed.str() + 'ms'
+		})
 
 	return assignments
 }
@@ -475,8 +475,8 @@ pub fn (mut p PostgresClusterMetadataPort) list_partition_assignments(topic_name
 /// update_partition_assignment - updates a partition assignment
 pub fn (mut p PostgresClusterMetadataPort) update_partition_assignment(assignment domain.PartitionAssignment) ! {
 	start_time := time.now().unix_milli()
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	// Convert to PostgreSQL array format: {1,2,3}
 	replica_array := format_pg_int_array(assignment.replica_brokers)
@@ -497,32 +497,32 @@ pub fn (mut p PostgresClusterMetadataPort) update_partition_assignment(assignmen
 			reassigned_at = EXCLUDED.reassigned_at
 	',
 		[
-		assignment.topic_name,
-		topic_id_hex,
-		assignment.partition.str(),
-		assignment.preferred_broker.str(),
-		replica_array,
-		isr_array,
-		assignment.partition_epoch.str(),
-		assignment.assigned_at.str(),
-		assignment.reassigned_at.str(),
-	])!
+			assignment.topic_name,
+			topic_id_hex,
+			assignment.partition.str(),
+			assignment.preferred_broker.str(),
+			replica_array,
+			isr_array,
+			assignment.partition_epoch.str(),
+			assignment.assigned_at.str(),
+			assignment.reassigned_at.str(),
+		])!
 
 	elapsed := time.now().unix_milli() - start_time
 	observability.log_with_context('postgres', .debug, 'cluster_metadata', 'partition assignment updated',
 		{
-		'topic':     assignment.topic_name
-		'partition': assignment.partition.str()
-		'elapsed':   elapsed.str() + 'ms'
-	})
+			'topic':     assignment.topic_name
+			'partition': assignment.partition.str()
+			'elapsed':   elapsed.str() + 'ms'
+		})
 }
 
 /// list_all_partition_assignments - lists all partition assignments for all topics
 /// list_all_partition_assignments - lists all partition assignments for all topics
 pub fn (mut p PostgresClusterMetadataPort) list_all_partition_assignments() ![]domain.PartitionAssignment {
 	start_time := time.now().unix_milli()
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec('
 		SELECT topic_name, topic_id, partition_id, preferred_broker, replica_brokers, isr_brokers, partition_epoch, assigned_at, reassigned_at
@@ -547,9 +547,9 @@ pub fn (mut p PostgresClusterMetadataPort) list_all_partition_assignments() ![]d
 	elapsed := time.now().unix_milli() - start_time
 	observability.log_with_context('postgres', .debug, 'cluster_metadata', 'all partition assignments listed',
 		{
-		'count':   assignments.len.str()
-		'elapsed': elapsed.str() + 'ms'
-	})
+			'count':   assignments.len.str()
+			'elapsed': elapsed.str() + 'ms'
+		})
 
 	return assignments
 }
@@ -559,13 +559,13 @@ pub fn (mut p PostgresClusterMetadataPort) list_all_partition_assignments() ![]d
 /// try_acquire_lock - attempts to acquire a distributed lock
 /// try_acquire_lock - attempts to acquire a distributed lock
 pub fn (mut p PostgresClusterMetadataPort) try_acquire_lock(lock_name string, holder_id string, ttl_ms i64) !bool {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	now := time.now()
 	expires_at := now.add(time.Duration(ttl_ms) * time.millisecond)
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Clean expired locks
 	db.exec('DELETE FROM distributed_locks WHERE expires_at < NOW()')!
@@ -591,8 +591,8 @@ pub fn (mut p PostgresClusterMetadataPort) try_acquire_lock(lock_name string, ho
 /// release_lock - releases a distributed lock
 /// release_lock - releases a distributed lock
 pub fn (mut p PostgresClusterMetadataPort) release_lock(lock_name string, holder_id string) ! {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	db.exec_param_many('
 		DELETE FROM distributed_locks WHERE lock_name = \$1 AND holder_id = \$2
@@ -603,8 +603,8 @@ pub fn (mut p PostgresClusterMetadataPort) release_lock(lock_name string, holder
 /// refresh_lock - refreshes the TTL of a distributed lock
 /// refresh_lock - refreshes the TTL of a distributed lock
 pub fn (mut p PostgresClusterMetadataPort) refresh_lock(lock_name string, holder_id string, ttl_ms i64) !bool {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	now := time.now()
 	expires_at := now.add(time.Duration(ttl_ms) * time.millisecond)
@@ -624,8 +624,8 @@ pub fn (mut p PostgresClusterMetadataPort) refresh_lock(lock_name string, holder
 /// mark_broker_dead - marks a broker as dead
 /// mark_broker_dead - marks a broker as dead
 pub fn (mut p PostgresClusterMetadataPort) mark_broker_dead(broker_id i32) ! {
-	mut db := p.pool.acquire()!
-	defer { p.pool.release(db) }
+	mut db := p.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	db.exec_param("UPDATE brokers SET status = 'dead' WHERE broker_id = \$1", broker_id.str())!
 }

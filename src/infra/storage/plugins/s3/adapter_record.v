@@ -3,7 +3,7 @@ module s3
 
 import domain
 import time
-import json
+import x.json2
 import sync
 import infra.observability
 
@@ -49,10 +49,10 @@ fn (mut a S3StorageAdapter) append_to_iceberg_if_enabled(topic string, partition
 	a.append_to_iceberg(topic, partition, records, base_offset) or {
 		observability.log_with_context('s3', .warn, 'IcebergAppend', 'Failed to append to Iceberg',
 			{
-			'topic':     topic
-			'partition': partition.str()
-			'error':     err.str()
-		})
+				'topic':     topic
+				'partition': partition.str()
+				'error':     err.str()
+			})
 	}
 }
 
@@ -170,17 +170,17 @@ pub fn (mut a S3StorageAdapter) delete_records(topic string, partition int, befo
 		a.delete_objects_batch(segments_to_delete) or {
 			observability.log_with_context('s3', .warn, 'S3Client', 'Batch delete failed in delete_records, falling back',
 				{
-				'error': err.msg()
-				'count': segments_to_delete.len.str()
-			})
+					'error': err.msg()
+					'count': segments_to_delete.len.str()
+				})
 			// Fallback: individual deletes
 			for key in segments_to_delete {
 				a.delete_object(key) or {
 					observability.log_with_context('s3', .warn, 'S3Client', 'delete_records: failed to delete segment ${key}',
 						{
-						'key':   key
-						'error': err.msg()
-					})
+							'key':   key
+							'error': err.msg()
+						})
 				}
 			}
 		}
@@ -191,7 +191,7 @@ pub fn (mut a S3StorageAdapter) delete_records(topic string, partition int, befo
 	index.log_segments = remaining_segments
 
 	index_key := a.partition_index_key(topic, partition)
-	a.put_object(index_key, json.encode(index).bytes())!
+	a.put_object(index_key, json2.encode(index).bytes())!
 }
 
 /// create_stored_records builds StoredRecords from domain records with sequential offsets

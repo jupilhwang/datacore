@@ -3,7 +3,7 @@
 // Supports v3 table format.
 module rest
 
-import json
+import x.json2
 import service.port
 
 /// IcebergCatalogAPI is the handler for the Iceberg REST Catalog API.
@@ -171,7 +171,7 @@ fn (mut api IcebergCatalogAPI) list_namespaces() (int, string) {
 }
 
 fn (mut api IcebergCatalogAPI) create_namespace(body string) (int, string) {
-	req := json.decode(CreateNamespaceRequest, body) or {
+	req := json2.decode[CreateNamespaceRequest](body) or {
 		return api.error_response(400, 'Invalid request: ${err}')
 	}
 
@@ -223,7 +223,7 @@ fn (mut api IcebergCatalogAPI) delete_namespace(namespace string) (int, string) 
 }
 
 fn (mut api IcebergCatalogAPI) update_namespace_properties(namespace string, body string) (int, string) {
-	req := json.decode(UpdateNamespacePropertiesRequest, body) or {
+	req := json2.decode[UpdateNamespacePropertiesRequest](body) or {
 		return api.error_response(400, 'Invalid request: ${err}')
 	}
 
@@ -268,7 +268,7 @@ fn (mut api IcebergCatalogAPI) list_tables(namespace string) (int, string) {
 }
 
 fn (mut api IcebergCatalogAPI) create_table(namespace string, body string) (int, string) {
-	req := json.decode(CreateTableRequest, body) or {
+	req := json2.decode[CreateTableRequest](body) or {
 		return api.error_response(400, 'Invalid request: ${err}')
 	}
 
@@ -328,7 +328,7 @@ fn (mut api IcebergCatalogAPI) load_table(namespace string, table string) (int, 
 }
 
 fn (mut api IcebergCatalogAPI) commit_table(namespace string, table string, body string) (int, string) {
-	req := json.decode(CommitTableRequest, body) or {
+	req := json2.decode[CommitTableRequest](body) or {
 		return api.error_response(400, 'Invalid request: ${err}')
 	}
 
@@ -425,7 +425,7 @@ fn (mut api IcebergCatalogAPI) drop_table(namespace string, table string) (int, 
 }
 
 fn (mut api IcebergCatalogAPI) register_table(namespace string, body string) (int, string) {
-	req := json.decode(RegisterTableRequest, body) or {
+	req := json2.decode[RegisterTableRequest](body) or {
 		return api.error_response(400, 'Invalid request: ${err}')
 	}
 
@@ -473,7 +473,7 @@ fn (mut api IcebergCatalogAPI) register_table(namespace string, body string) (in
 }
 
 fn (mut api IcebergCatalogAPI) rename_table(body string) (int, string) {
-	req := json.decode(RenameTableRequest, body) or {
+	req := json2.decode[RenameTableRequest](body) or {
 		return api.error_response(400, 'Invalid request: ${err}')
 	}
 
@@ -533,7 +533,7 @@ fn (mut api IcebergCatalogAPI) report_metrics(namespace string, table string, bo
 }
 
 fn (mut api IcebergCatalogAPI) commit_transaction(body string) (int, string) {
-	req := json.decode(CommitTransactionRequest, body) or {
+	req := json2.decode[CommitTransactionRequest](body) or {
 		return api.error_response(400, 'Invalid request: ${err}')
 	}
 

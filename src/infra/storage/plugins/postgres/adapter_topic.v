@@ -1,6 +1,7 @@
 // Infra Layer - PostgreSQL storage adapter: topic CRUD operations
 module postgres
 
+import db.pg
 import domain
 import infra.observability
 import rand
@@ -56,8 +57,8 @@ pub fn (mut a PostgresStorageAdapter) create_topic(name string, partitions int, 
 
 	a.inc_topic_create()
 
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	// Generate UUID for topic_id
 	mut topic_id := []u8{len: 16}
@@ -71,7 +72,7 @@ pub fn (mut a PostgresStorageAdapter) create_topic(name string, partitions int, 
 	is_internal := name.starts_with('__')
 
 	// Begin transaction
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Insert topic
 	db.exec_param_many('
@@ -117,10 +118,10 @@ pub fn (mut a PostgresStorageAdapter) create_topic(name string, partitions int, 
 
 /// delete_topic deletes a topic.
 pub fn (mut a PostgresStorageAdapter) delete_topic(name string) ! {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Delete records
 	db.exec_param('DELETE FROM records WHERE topic_name = $1', name)!
@@ -193,10 +194,10 @@ pub fn (mut a PostgresStorageAdapter) add_partitions(name string, new_count int)
 		return error('new partition count must be greater than current')
 	}
 
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Update topic partition count
 	db.exec_param_many('UPDATE topics SET partition_count = $1, updated_at = NOW() WHERE name = $2',

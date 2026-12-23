@@ -17,7 +17,7 @@
 // CRC32 checksum is computed over data from magic through the last entry using the IEEE polynomial.
 module s3
 
-import json
+import x.json2
 import time
 import domain
 import infra.performance.core
@@ -293,7 +293,7 @@ fn try_decode_offset_data(data []u8) !OffsetSnapshot {
 // decode_legacy_json_snapshot converts the legacy individual JSON format (domain.PartitionOffset)
 // into an OffsetSnapshot.
 fn decode_legacy_json_snapshot(data []u8) !OffsetSnapshot {
-	offset_data := json.decode(domain.PartitionOffset, data.bytestr()) or {
+	offset_data := json2.decode[domain.PartitionOffset](data.bytestr()) or {
 		return error('failed to decode legacy JSON offset: ${err.msg()}')
 	}
 

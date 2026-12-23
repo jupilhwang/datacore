@@ -8,7 +8,7 @@
 module rest
 
 import domain
-import json
+import x.json2
 import net
 import regex
 
@@ -84,7 +84,7 @@ fn (mut s RestServer) list_topics(mut conn net.TcpConn) {
 	resp := TopicsListResponse{
 		topics: topic_list
 	}
-	s.send_json(mut conn, 200, json.encode(resp))
+	s.send_json(mut conn, 200, json2.encode(resp))
 }
 
 // get_topic returns topic information.
@@ -98,7 +98,7 @@ fn (mut s RestServer) get_topic(name string, mut conn net.TcpConn) {
 		name:       topic.name
 		partitions: topic.partition_count
 	}
-	s.send_json(mut conn, 200, json.encode(resp))
+	s.send_json(mut conn, 200, json2.encode(resp))
 }
 
 // create_topic creates a new topic.
@@ -109,7 +109,7 @@ fn (mut s RestServer) create_topic(body string, mut conn net.TcpConn) {
 		return
 	}
 
-	req := json.decode(CreateTopicRequest, body) or {
+	req := json2.decode[CreateTopicRequest](body) or {
 		s.send_error(mut conn, 400, 40001, 'Invalid request body: ${err}')
 		return
 	}
@@ -140,7 +140,7 @@ fn (mut s RestServer) create_topic(body string, mut conn net.TcpConn) {
 		name:       topic_meta.name
 		partitions: topic_meta.partition_count
 	}
-	s.send_json(mut conn, 201, json.encode(resp))
+	s.send_json(mut conn, 201, json2.encode(resp))
 }
 
 // delete_topic deletes a topic.

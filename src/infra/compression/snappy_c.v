@@ -25,12 +25,12 @@ pub fn (c &SnappyCompressorC) compress(data []u8) ![]u8 {
 	}
 
 	// Calculate output buffer size
-	mut max_out_len := int(C.snappy_max_compressed_length(usize(data.len)))
+	mut max_out_len := int(C.snappy_max_compressed_length(uint(data.len)))
 	mut result := []u8{len: max_out_len, cap: max_out_len}
-	mut out_len := usize(max_out_len)
+	mut out_len := uint(max_out_len)
 
 	// C call
-	snappy_status := C.snappy_compress(data.data, usize(data.len), result.data, &out_len)
+	snappy_status := C.snappy_compress(data.data, uint(data.len), result.data, &out_len)
 	if snappy_status != 0 {
 		return error('snappy compression failed with status: ${snappy_status}')
 	}
@@ -223,8 +223,8 @@ fn (c &SnappyCompressorC) decompress_raw(snappy_data []u8) ![]u8 {
 	}
 
 	// Calculate output buffer size from the C library
-	mut uncompressed_len := usize(0)
-	snappy_len_status := C.snappy_uncompressed_length(snappy_data.data, usize(snappy_data.len),
+	mut uncompressed_len := uint(0)
+	snappy_len_status := C.snappy_uncompressed_length(snappy_data.data, uint(snappy_data.len),
 		&uncompressed_len)
 	if snappy_len_status != 0 {
 		return error('failed to get snappy uncompressed length: ${snappy_len_status}')
@@ -238,7 +238,7 @@ fn (c &SnappyCompressorC) decompress_raw(snappy_data []u8) ![]u8 {
 	mut out_len := uncompressed_len
 
 	// Decompress pure snappy data via C library
-	snappy_status := C.snappy_uncompress(snappy_data.data, usize(snappy_data.len), result.data,
+	snappy_status := C.snappy_uncompress(snappy_data.data, uint(snappy_data.len), result.data,
 		&out_len)
 	if snappy_status != 0 {
 		return error('snappy decompression failed with status: ${snappy_status}')
@@ -252,8 +252,7 @@ fn (c &SnappyCompressorC) decompress_raw(snappy_data []u8) ![]u8 {
 
 /// read_be_i32 reads a big-endian int32 from data at the given offset.
 fn read_be_i32(data []u8, offset int) i32 {
-	return i32(u32(data[offset]) << 24 | u32(data[offset + 1]) << 16 | u32(data[offset + 2]) << 8 | u32(data[
-		offset + 3]))
+	return i32(u32(data[offset]) << 24 | u32(data[offset + 1]) << 16 | u32(data[offset + 2]) << 8 | u32(data[offset + 3]))
 }
 
 /// compression_type returns the compression type.
@@ -267,7 +266,7 @@ fn snappy_max_compressed_length(input_len int) int {
 }
 
 // C function declarations (provided by snappy-c.h)
-fn C.snappy_compress(src &u8, src_len usize, dst &u8, dst_len &usize) int
-fn C.snappy_uncompress(src &u8, src_len usize, dst &u8, dst_len &usize) int
-fn C.snappy_uncompressed_length(compressed &u8, compressed_len usize, result &usize) int
-fn C.snappy_max_compressed_length(source_len usize) usize
+fn C.snappy_compress(src &u8, src_len uint, dst &u8, dst_len &uint) int
+fn C.snappy_uncompress(src &u8, src_len uint, dst &u8, dst_len &uint) int
+fn C.snappy_uncompressed_length(compressed &u8, compressed_len uint, result &uint) int
+fn C.snappy_max_compressed_length(source_len uint) uint

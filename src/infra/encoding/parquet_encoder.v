@@ -5,7 +5,7 @@
 module encoding
 
 import domain
-import json
+import x.json2
 
 // ColumnData holds the collected values for a single column before encoding.
 struct ColumnData {
@@ -96,7 +96,7 @@ fn (mut e ParquetEncoder) add_record(topic string, partition int, record domain.
 		for key, value in record.headers {
 			headers_map[key] = value.bytestr()
 		}
-		headers_json = json.encode(headers_map)
+		headers_json = json2.encode(headers_map)
 	}
 
 	prec := ParquetRecord{

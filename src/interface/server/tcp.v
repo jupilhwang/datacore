@@ -61,10 +61,10 @@ pub type AuthConnection = domain.AuthConnection
 /// RequestHandler is the interface for handling protocol requests.
 /// Receives Kafka protocol requests and generates responses.
 pub interface RequestHandler {
-mut:
 	/// handle_request processes a request with connection context for auth checking.
 	/// data: raw request bytes
 	/// conn: client connection for authentication state (optional)
+mut:
 	handle_request(data []u8, mut conn ?&domain.AuthConnection) ![]u8
 }
 
@@ -206,8 +206,10 @@ pub fn (mut s Server) stop() {
 
 	// Send shutdown signal (state change terminates accept loop)
 	select {
-		s.shutdown_chan <- true {}
-		else {}
+		s.shutdown_chan <- true {
+		}
+		else {
+		}
 	}
 
 	// Shutdown worker pool
@@ -310,7 +312,7 @@ fn (mut s Server) handle_connection_with_pool(mut conn net.TcpConn) {
 	$if linux {
 		unsafe {
 			// net.TcpConn's sock field contains TcpSocket and handle is the file descriptor
-			sock_ptr := &int(voidptr(usize(&conn.sock) + sizeof(voidptr)))
+			sock_ptr := &int(voidptr(uint(&conn.sock) + sizeof(voidptr)))
 			set_tcp_nodelay(*sock_ptr)
 			// Optimize TCP buffer sizes (256KB send, 256KB receive)
 			set_tcp_buffers(*sock_ptr, 262144, 262144)
@@ -400,10 +402,10 @@ fn (mut s Server) check_rate_limit(mut conn net.TcpConn, client_addr string, cor
 			conn.write(throttle_resp) or {
 				observability.log_with_context('tcp', .warn, 'RateLimit', 'failed to write throttle response',
 					{
-					'client':         client_addr
-					'correlation_id': correlation_id.str()
-					'error':          err.str()
-				})
+						'client':         client_addr
+						'correlation_id': correlation_id.str()
+						'error':          err.str()
+					})
 			}
 			return true
 		}
@@ -476,27 +478,27 @@ fn (mut s Server) send_ready_responses(mut conn net.TcpConn, ready []PendingRequ
 		if req.error_msg.len > 0 {
 			observability.log_with_context('tcp', .warn, 'Response', 'Response error',
 				{
-				'correlation_id': req.correlation_id.str()
-				'error':          req.error_msg
-			})
+					'correlation_id': req.correlation_id.str()
+					'error':          req.error_msg
+				})
 		}
 
 		$if debug {
 			if api_key == 1 && req.response_data.len < 200 {
 				observability.log_with_context('tcp', .debug, 'Response', 'Fetch response hex',
 					{
-					'size': req.response_data.len.str()
-					'hex':  req.response_data.hex()
-				})
+						'size': req.response_data.len.str()
+						'hex':  req.response_data.hex()
+					})
 			}
 		}
 
 		conn.write(req.response_data) or {
 			observability.log_with_context('tcp', .error, 'Connection', 'Error sending response',
 				{
-				'client_addr': client_addr
-				'error':       err.str()
-			})
+					'client_addr': client_addr
+					'error':       err.str()
+				})
 			break
 		}
 
@@ -561,9 +563,14 @@ fn (mut s Server) handle_connection(mut conn net.TcpConn) {
 			break
 		}
 
+		mut failed := false
 		mut response := s.handler.handle_request(request_buf, mut client) or {
 			eprintln('[Connection] Error handling request from ${client_addr}: ${err}')
-			s.build_error_response(header.api_key, header.api_version, header.correlation_id)
+			failed = true
+			[]u8{}
+		}
+		if failed {
+			response = s.build_error_response(header.api_key, header.api_version, header.correlation_id)
 		}
 
 		observability.log_with_context('tcp', .debug, 'Response', 'Response ready', {
@@ -574,10 +581,10 @@ fn (mut s Server) handle_connection(mut conn net.TcpConn) {
 		pipeline.complete(header.correlation_id, response) or {
 			observability.log_with_context('tcp', .error, 'Pipeline', 'failed to complete pipeline request',
 				{
-				'correlation_id': header.correlation_id.str()
-				'client':         client_addr
-				'error':          err.str()
-			})
+					'correlation_id': header.correlation_id.str()
+					'client':         client_addr
+					'error':          err.str()
+				})
 		}
 
 		ready := pipeline.get_ready_responses()

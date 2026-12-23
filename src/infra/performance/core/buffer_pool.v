@@ -26,7 +26,7 @@ pub fn (mut b Buffer) write(data []u8) int {
 		}
 		// Optimized with array slice copy (instead of byte-by-byte loop)
 		unsafe {
-			C.memcpy(&b.data[b.len], data.data, usize(available))
+			C.memcpy(&b.data[b.len], data.data, uint(available))
 		}
 		b.len += available
 		return available
@@ -34,7 +34,7 @@ pub fn (mut b Buffer) write(data []u8) int {
 
 	// Optimized with array slice copy (instead of byte-by-byte loop)
 	unsafe {
-		C.memcpy(&b.data[b.len], data.data, usize(data.len))
+		C.memcpy(&b.data[b.len], data.data, uint(data.len))
 	}
 	b.len += data.len
 	return data.len

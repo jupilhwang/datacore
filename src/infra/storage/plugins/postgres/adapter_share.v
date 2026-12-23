@@ -3,7 +3,7 @@ module postgres
 
 import db.pg
 import domain
-import json
+import x.json2
 
 // --- Share metrics helpers ---
 
@@ -32,13 +32,13 @@ fn (mut a PostgresStorageAdapter) inc_share_delete() {
 pub fn (mut a PostgresStorageAdapter) save_share_partition_state(state domain.SharePartitionState) ! {
 	a.inc_share_save()
 
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	// Serialize maps to JSON strings for JSONB storage
-	record_states_json := json.encode(state.record_states)
-	acquired_records_json := json.encode(state.acquired_records)
-	delivery_counts_json := json.encode(state.delivery_counts)
+	record_states_json := json2.encode(state.record_states)
+	acquired_records_json := json2.encode(state.acquired_records)
+	delivery_counts_json := json2.encode(state.delivery_counts)
 
 	db.exec_param_many('
 		INSERT INTO share_partition_states (
@@ -60,19 +60,19 @@ pub fn (mut a PostgresStorageAdapter) save_share_partition_state(state domain.Sh
 			updated_at = NOW()
 	',
 		[
-		state.group_id,
-		state.topic_name,
-		state.partition.str(),
-		state.start_offset.str(),
-		state.end_offset.str(),
-		record_states_json,
-		acquired_records_json,
-		delivery_counts_json,
-		state.total_acquired.str(),
-		state.total_acknowledged.str(),
-		state.total_released.str(),
-		state.total_rejected.str(),
-	])!
+			state.group_id,
+			state.topic_name,
+			state.partition.str(),
+			state.start_offset.str(),
+			state.end_offset.str(),
+			record_states_json,
+			acquired_records_json,
+			delivery_counts_json,
+			state.total_acquired.str(),
+			state.total_acknowledged.str(),
+			state.total_released.str(),
+			state.total_rejected.str(),
+		])!
 }
 
 /// load_share_partition_state loads a SharePartition state by composite key.
@@ -80,8 +80,8 @@ pub fn (mut a PostgresStorageAdapter) save_share_partition_state(state domain.Sh
 pub fn (mut a PostgresStorageAdapter) load_share_partition_state(group_id string, topic_name string, partition i32) ?domain.SharePartitionState {
 	a.inc_share_load()
 
-	mut db := a.pool.acquire() or { return none }
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn() or { return none }
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec_param_many('
 		SELECT group_id, topic_name, partition_id,
@@ -104,8 +104,8 @@ pub fn (mut a PostgresStorageAdapter) load_share_partition_state(group_id string
 pub fn (mut a PostgresStorageAdapter) delete_share_partition_state(group_id string, topic_name string, partition i32) ! {
 	a.inc_share_delete()
 
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	db.exec_param_many('
 		DELETE FROM share_partition_states
@@ -118,8 +118,8 @@ pub fn (mut a PostgresStorageAdapter) delete_share_partition_state(group_id stri
 pub fn (mut a PostgresStorageAdapter) load_all_share_partition_states(group_id string) []domain.SharePartitionState {
 	a.inc_share_load()
 
-	mut db := a.pool.acquire() or { return [] }
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn() or { return [] }
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec_param('
 		SELECT group_id, topic_name, partition_id,
@@ -161,13 +161,13 @@ fn (a &PostgresStorageAdapter) decode_share_partition_state_row(row &pg.Row) ?do
 	ar_json := get_row_str(row, 6, '{}')
 	dc_json := get_row_str(row, 7, '{}')
 
-	record_states := json.decode(map[i64]u8, rs_json) or {
+	record_states := json2.decode[map[i64]u8](rs_json) or {
 		map[i64]u8{}
 	}
-	acquired_records := json.decode(map[i64]domain.AcquiredRecordState, ar_json) or {
+	acquired_records := json2.decode[map[i64]domain.AcquiredRecordState](ar_json) or {
 		map[i64]domain.AcquiredRecordState{}
 	}
-	delivery_counts := json.decode(map[i64]i32, dc_json) or {
+	delivery_counts := json2.decode[map[i64]i32](dc_json) or {
 		map[i64]i32{}
 	}
 

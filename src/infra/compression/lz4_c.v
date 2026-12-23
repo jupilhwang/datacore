@@ -27,7 +27,7 @@ pub fn (c &Lz4CompressorC) compress(data []u8) ![]u8 {
 	}
 
 	// Calculate the maximum buffer size required for frame compression
-	max_dst_size := C.LZ4F_compressFrameBound(usize(data.len), unsafe { nil })
+	max_dst_size := C.LZ4F_compressFrameBound(uint(data.len), unsafe { nil })
 	if max_dst_size == 0 {
 		return error('lz4 frame: failed to calculate bound')
 	}
@@ -35,7 +35,7 @@ pub fn (c &Lz4CompressorC) compress(data []u8) ![]u8 {
 	mut result := []u8{len: int(max_dst_size), cap: int(max_dst_size)}
 
 	// Compress the entire frame in a single call
-	compressed_size := C.LZ4F_compressFrame(result.data, max_dst_size, data.data, usize(data.len),
+	compressed_size := C.LZ4F_compressFrame(result.data, max_dst_size, data.data, uint(data.len),
 		unsafe { nil })
 
 	if C.LZ4F_isError(compressed_size) != 0 {
@@ -104,7 +104,7 @@ fn (c &Lz4CompressorC) decompress_lz4_frame(data []u8) ![]u8 {
 
 	// Attempt to extract original size from the frame header
 	mut frame_info := Lz4FrameInfo{}
-	mut src_size := usize(data.len)
+	mut src_size := uint(data.len)
 	header_result := C.LZ4F_getFrameInfo(dctx, &frame_info, data.data, &src_size)
 	if C.LZ4F_isError(header_result) != 0 {
 		err_name := unsafe { cstring_to_vstring(C.LZ4F_getErrorName(header_result)) }
@@ -132,10 +132,10 @@ fn (c &Lz4CompressorC) decompress_lz4_frame(data []u8) ![]u8 {
 
 	// Decompress remaining data (after the header)
 	mut src_offset := int(src_size)
-	mut remaining := usize(data.len - src_offset)
+	mut remaining := uint(data.len - src_offset)
 
 	for remaining > 0 {
-		mut dst_size := usize(result.len - dst_offset)
+		mut dst_size := uint(result.len - dst_offset)
 		mut src_consumed := remaining
 
 		decomp_result := C.LZ4F_decompress(dctx, unsafe { &u8(result.data) + dst_offset },
@@ -185,14 +185,14 @@ pub fn (c &Lz4CompressorC) compression_type() CompressionType {
 }
 
 // LZ4 Frame API C function declarations (lz4frame.h)
-fn C.LZ4F_compressFrameBound(srcSize usize, prefsPtr voidptr) usize
-fn C.LZ4F_compressFrame(dstBuffer voidptr, dstCapacity usize, srcBuffer voidptr, srcSize usize, prefsPtr voidptr) usize
-fn C.LZ4F_createDecompressionContext(dctxPtr voidptr, version u32) usize
-fn C.LZ4F_freeDecompressionContext(dctx voidptr) usize
-fn C.LZ4F_getFrameInfo(dctx voidptr, frameInfoPtr voidptr, srcBuffer voidptr, srcSizePtr &usize) usize
-fn C.LZ4F_decompress(dctx voidptr, dstBuffer voidptr, dstSizePtr &usize, srcBuffer voidptr, srcSizePtr &usize, dOptsPtr voidptr) usize
-fn C.LZ4F_isError(code usize) u32
-fn C.LZ4F_getErrorName(code usize) &char
+fn C.LZ4F_compressFrameBound(srcSize uint, prefsPtr voidptr) uint
+fn C.LZ4F_compressFrame(dstBuffer voidptr, dstCapacity uint, srcBuffer voidptr, srcSize uint, prefsPtr voidptr) uint
+fn C.LZ4F_createDecompressionContext(dctxPtr voidptr, version u32) uint
+fn C.LZ4F_freeDecompressionContext(dctx voidptr) uint
+fn C.LZ4F_getFrameInfo(dctx voidptr, frameInfoPtr voidptr, srcBuffer voidptr, srcSizePtr &uint) uint
+fn C.LZ4F_decompress(dctx voidptr, dstBuffer voidptr, dstSizePtr &uint, srcBuffer voidptr, srcSizePtr &uint, dOptsPtr voidptr) uint
+fn C.LZ4F_isError(code uint) u32
+fn C.LZ4F_getErrorName(code uint) &char
 
 // LZ4F version constant
 const lz4f_version = u32(100)

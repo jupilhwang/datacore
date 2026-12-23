@@ -6,7 +6,7 @@
 // - /live, /livez: Liveness probe
 module rest
 
-import json
+import x.json2
 import net
 import time
 
@@ -40,7 +40,7 @@ fn (mut s RestServer) handle_health(mut conn net.TcpConn) {
 			status:  'unhealthy'
 			storage: 'error'
 		}
-		s.send_json(mut conn, 503, json.encode(resp))
+		s.send_json(mut conn, 503, json2.encode(resp))
 		return
 	}
 
@@ -64,7 +64,7 @@ fn (mut s RestServer) handle_health(mut conn net.TcpConn) {
 		uptime_seconds: uptime_seconds
 		version:        app_version
 	}
-	s.send_json(mut conn, http_status, json.encode(resp))
+	s.send_json(mut conn, http_status, json2.encode(resp))
 }
 
 // handle_ready handles the /ready endpoint.
@@ -76,7 +76,7 @@ fn (mut s RestServer) handle_ready(mut conn net.TcpConn) {
 				ready:  false
 				reason: 'storage_unavailable'
 			}
-			s.send_json(mut conn, 503, json.encode(resp))
+			s.send_json(mut conn, 503, json2.encode(resp))
 			return
 		}
 
@@ -85,20 +85,20 @@ fn (mut s RestServer) handle_ready(mut conn net.TcpConn) {
 				ready:  false
 				reason: 'storage_unhealthy'
 			}
-			s.send_json(mut conn, 503, json.encode(resp))
+			s.send_json(mut conn, 503, json2.encode(resp))
 			return
 		}
 
 		resp := ReadyResponse{
 			ready: true
 		}
-		s.send_json(mut conn, 200, json.encode(resp))
+		s.send_json(mut conn, 200, json2.encode(resp))
 	} else {
 		resp := ReadyResponse{
 			ready:  false
 			reason: 'server_not_ready'
 		}
-		s.send_json(mut conn, 503, json.encode(resp))
+		s.send_json(mut conn, 503, json2.encode(resp))
 	}
 }
 
@@ -106,8 +106,8 @@ fn (mut s RestServer) handle_ready(mut conn net.TcpConn) {
 // Returns whether the server process is alive.
 fn (mut s RestServer) handle_live(mut conn net.TcpConn) {
 	if s.running {
-		s.send_json(mut conn, 200, json.encode(LiveResponse{ alive: true }))
+		s.send_json(mut conn, 200, json2.encode(LiveResponse{ alive: true }))
 	} else {
-		s.send_json(mut conn, 503, json.encode(LiveResponse{ alive: false }))
+		s.send_json(mut conn, 503, json2.encode(LiveResponse{ alive: false }))
 	}
 }

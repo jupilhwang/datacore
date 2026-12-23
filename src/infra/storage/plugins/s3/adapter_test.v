@@ -1,7 +1,7 @@
 module s3
 
 import time
-import json
+import x.json2
 import domain
 
 struct MockS3Client {
@@ -125,11 +125,11 @@ fn test_partition_index_serialization() {
 	}
 
 	// Serialize
-	data := json.encode(index)
+	data := json2.encode(index)
 	assert data.len > 0
 
 	// Deserialize
-	decoded := json.decode(PartitionIndex, data) or {
+	decoded := json2.decode[PartitionIndex](data) or {
 		assert false, 'Failed to decode partition index'
 		return
 	}

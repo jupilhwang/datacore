@@ -1,6 +1,7 @@
 // Infra Layer - PostgreSQL storage adapter: offset operations
 module postgres
 
+import db.pg
 import domain
 
 // --- Offset batch helpers ---
@@ -23,8 +24,7 @@ fn (a &PostgresStorageAdapter) build_offset_upsert_query(offset_count int) strin
 	mut values_parts := []string{}
 	for i in 0 .. offset_count {
 		param_idx := i * 5 + 1
-		values_parts << '(\$${param_idx}, \$${param_idx + 1}, \$${param_idx + 2}, \$${param_idx + 3}, \$${
-			param_idx + 4})'
+		values_parts << '(\$${param_idx}, \$${param_idx + 1}, \$${param_idx + 2}, \$${param_idx + 3}, \$${param_idx + 4})'
 	}
 	values_clause := values_parts.join(', ')
 	return 'INSERT INTO committed_offsets (group_id, topic_name, partition_id, committed_offset, metadata) VALUES ${values_clause} ON CONFLICT (group_id, topic_name, partition_id) DO UPDATE SET committed_offset = EXCLUDED.committed_offset, metadata = EXCLUDED.metadata, committed_at = NOW()'
@@ -34,10 +34,10 @@ fn (a &PostgresStorageAdapter) build_offset_upsert_query(offset_count int) strin
 
 /// commit_offsets commits offsets.
 pub fn (mut a PostgresStorageAdapter) commit_offsets(group_id string, offsets []domain.PartitionOffset) ! {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Perform batch UPSERT
 	if offsets.len > 0 {
@@ -51,8 +51,8 @@ pub fn (mut a PostgresStorageAdapter) commit_offsets(group_id string, offsets []
 
 /// fetch_offsets retrieves committed offsets.
 pub fn (mut a PostgresStorageAdapter) fetch_offsets(group_id string, partitions []domain.TopicPartition) ![]domain.OffsetFetchResult {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	mut results := []domain.OffsetFetchResult{}
 

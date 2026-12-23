@@ -144,7 +144,7 @@ pub fn run_liveness(opts HealthOptions) ! {
 	}
 
 	$if linux || macos {
-		result := os.execute('kill -0 ${pid} 2>/dev/null')
+		result := os.exec(['kill', '-0', '${pid}'])
 		if result.exit_code != 0 {
 			println('\x1b[31m\u2717 Not Alive (PID ${pid} not found)\x1b[0m')
 			exit(1)
@@ -228,7 +228,7 @@ fn check_process(pid_path string) bool {
 		return false
 	}
 	$if linux || macos {
-		result := os.execute('kill -0 ${pid} 2>/dev/null')
+		result := os.exec(['kill', '-0', '${pid}'])
 		return result.exit_code == 0
 	}
 	return true

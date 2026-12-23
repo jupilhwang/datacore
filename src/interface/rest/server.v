@@ -17,7 +17,7 @@ import domain
 import infra.observability
 import infra.protocol.http as proto_http
 import io
-import json
+import x.json2
 import net
 import service.port
 import time
@@ -230,9 +230,9 @@ fn (mut s RestServer) handle_connection(mut conn net.TcpConn) {
 		reader.read(mut body_buf) or {
 			observability.log_with_context('rest', .warn, 'Server', 'failed to read request body',
 				{
-				'content_length': content_length.str()
-				'error':          err.str()
-			})
+					'content_length': content_length.str()
+					'error':          err.str()
+				})
 		}
 		body = body_buf.bytestr()
 	}
@@ -379,7 +379,7 @@ fn (s &RestServer) send_error(mut conn net.TcpConn, status int, error_code int, 
 		error_code: error_code
 		message:    message
 	}
-	s.send_json(mut conn, status, json.encode(resp))
+	s.send_json(mut conn, status, json2.encode(resp))
 }
 
 // parse_query_string parses a URL query string into a map.

@@ -5,7 +5,7 @@
 module s3
 
 import domain
-import json
+import x.json2
 
 // SharePartitionStateJson is a JSON-safe mirror of domain.SharePartitionState.
 // All map keys are converted from i64 to string for json.encode/decode.
@@ -90,7 +90,7 @@ pub fn (mut a S3StorageAdapter) save_share_partition_state(state domain.SharePar
 	validate_identifier(state.group_id, 'group_id')!
 	validate_identifier(state.topic_name, 'topic_name')!
 	key := a.share_partition_key(state.group_id, state.topic_name, state.partition)
-	data := json.encode(share_partition_to_json(state))
+	data := json2.encode(share_partition_to_json(state))
 	a.put_object(key, data.bytes())!
 }
 
@@ -101,7 +101,7 @@ pub fn (mut a S3StorageAdapter) load_share_partition_state(group_id string, topi
 	validate_identifier(topic_name, 'topic_name') or { return none }
 	key := a.share_partition_key(group_id, topic_name, partition)
 	data, _ := a.get_object(key, -1, -1) or { return none }
-	j := json.decode(SharePartitionStateJson, data.bytestr()) or { return none }
+	j := json2.decode[SharePartitionStateJson](data.bytestr()) or { return none }
 	return share_partition_from_json(j)
 }
 
@@ -122,7 +122,7 @@ pub fn (mut a S3StorageAdapter) load_all_share_partition_states(group_id string)
 	mut result := []domain.SharePartitionState{cap: objects.len}
 	for obj in objects {
 		data, _ := a.get_object(obj.key, -1, -1) or { continue }
-		j := json.decode(SharePartitionStateJson, data.bytestr()) or { continue }
+		j := json2.decode[SharePartitionStateJson](data.bytestr()) or { continue }
 		result << share_partition_from_json(j)
 	}
 	return result

@@ -73,7 +73,7 @@ fn (mut c TransactionCoordinator) init_producer_id_unlocked(transactional_id ?st
 	}
 
 	// 2. Transactional producer
-	tid := transactional_id or { return error('transactional_id is required') }
+	tid := transactional_id
 
 	// Check if transaction metadata exists
 	mut metadata := c.store.get_transaction(tid) or {

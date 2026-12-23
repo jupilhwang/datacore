@@ -50,11 +50,11 @@ pub fn (c &ZstdCompressorC) compress(data []u8) ![]u8 {
 	}
 
 	// Calculate output buffer size
-	max_dst_size := C.ZSTD_compressBound(usize(data.len))
+	max_dst_size := C.ZSTD_compressBound(uint(data.len))
 	mut result := []u8{len: int(max_dst_size), cap: int(max_dst_size)}
 
 	// C call - ZSTD_compress compresses in frame format
-	compressed_size := C.ZSTD_compress(result.data, max_dst_size, data.data, usize(data.len),
+	compressed_size := C.ZSTD_compress(result.data, max_dst_size, data.data, uint(data.len),
 		c.level)
 
 	if C.ZSTD_isError(compressed_size) != 0 {
@@ -67,7 +67,7 @@ pub fn (c &ZstdCompressorC) compress(data []u8) ![]u8 {
 	mut logger := observability.get_named_logger('zstd_compressor')
 	logger.debug('zstd frame compressed', observability.field_int('original_size', data.len),
 		observability.field_int('compressed_size', result.len), observability.field_int('level',
-		c.level))
+			c.level))
 
 	return result
 }
@@ -85,7 +85,7 @@ pub fn (c &ZstdCompressorC) decompress(data []u8) ![]u8 {
 	}
 
 	// Read original size from frame
-	content_size := C.ZSTD_getFrameContentSize(data.data, usize(data.len))
+	content_size := C.ZSTD_getFrameContentSize(data.data, uint(data.len))
 
 	// Guard: ZSTD_CONTENTSIZE_ERROR = u64_max - 1, ZSTD_CONTENTSIZE_UNKNOWN = u64_max.
 	// Any value near u64 max is either an error or unknown — use streaming instead.
@@ -107,8 +107,8 @@ pub fn (c &ZstdCompressorC) decompress(data []u8) ![]u8 {
 	mut result := []u8{len: int(content_size), cap: int(content_size)}
 
 	// C call
-	decompressed_size := C.ZSTD_decompress(result.data, usize(content_size), data.data,
-		usize(data.len))
+	decompressed_size := C.ZSTD_decompress(result.data, uint(content_size), data.data,
+		uint(data.len))
 
 	if C.ZSTD_isError(decompressed_size) != 0 {
 		err_name := C.ZSTD_getErrorName(decompressed_size)
@@ -151,13 +151,13 @@ fn (c &ZstdCompressorC) decompress_streaming(data []u8) ![]u8 {
 	// Set up input/output buffers
 	mut in_buf := ZstdInBuffer{
 		src:  data.data
-		size: usize(data.len)
+		size: uint(data.len)
 		pos:  0
 	}
 
 	mut out_buf := ZstdOutBuffer{
 		dst:  result.data
-		size: usize(result.len)
+		size: uint(result.len)
 		pos:  0
 	}
 
@@ -188,7 +188,7 @@ fn (c &ZstdCompressorC) decompress_streaming(data []u8) ![]u8 {
 			}
 			result = unsafe { new_result }
 			out_buf.dst = result.data
-			out_buf.size = usize(result.len)
+			out_buf.size = uint(result.len)
 		}
 	}
 
@@ -204,26 +204,26 @@ pub fn (c &ZstdCompressorC) compression_type() CompressionType {
 // ZstdInBuffer struct (snake_case)
 struct ZstdInBuffer {
 	src  voidptr
-	size usize
+	size uint
 mut:
-	pos usize
+	pos uint
 }
 
 // ZstdOutBuffer struct (snake_case)
 struct ZstdOutBuffer {
 mut:
 	dst  voidptr
-	size usize
-	pos  usize
+	size uint
+	pos  uint
 }
 
 // C function declarations (provided by zstd.h)
-fn C.ZSTD_compress(dst &u8, dstCapacity usize, src &u8, srcSize usize, compressionLevel int) usize
-fn C.ZSTD_decompress(dst &u8, dstCapacity usize, src &u8, compressedSize usize) usize
-fn C.ZSTD_compressBound(srcSize usize) usize
-fn C.ZSTD_getErrorName(code usize) &u8
-fn C.ZSTD_isError(code usize) int
-fn C.ZSTD_getFrameContentSize(src &u8, srcSize usize) u64
+fn C.ZSTD_compress(dst &u8, dstCapacity uint, src &u8, srcSize uint, compressionLevel int) uint
+fn C.ZSTD_decompress(dst &u8, dstCapacity uint, src &u8, compressedSize uint) uint
+fn C.ZSTD_compressBound(srcSize uint) uint
+fn C.ZSTD_getErrorName(code uint) &u8
+fn C.ZSTD_isError(code uint) int
+fn C.ZSTD_getFrameContentSize(src &u8, srcSize uint) u64
 fn C.ZSTD_createDCtx() voidptr
-fn C.ZSTD_freeDCtx(dctx voidptr) usize
-fn C.ZSTD_decompressStream(dctx voidptr, output &ZstdOutBuffer, input &ZstdInBuffer) usize
+fn C.ZSTD_freeDCtx(dctx voidptr) uint
+fn C.ZSTD_decompressStream(dctx voidptr, output &ZstdOutBuffer, input &ZstdInBuffer) uint

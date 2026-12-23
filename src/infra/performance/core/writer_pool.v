@@ -306,7 +306,7 @@ pub fn (mut w PooledWriter) write(data []u8) int {
 			return 0
 		}
 		unsafe {
-			C.memcpy(&w.data[w.len], data.data, usize(available))
+			C.memcpy(&w.data[w.len], data.data, uint(available))
 		}
 		w.len += available
 		w.data = w.data[..w.len]
@@ -314,7 +314,7 @@ pub fn (mut w PooledWriter) write(data []u8) int {
 	}
 
 	unsafe {
-		C.memcpy(&w.data[w.len], data.data, usize(data.len))
+		C.memcpy(&w.data[w.len], data.data, uint(data.len))
 	}
 	w.len += data.len
 	w.data = w.data[..w.len]

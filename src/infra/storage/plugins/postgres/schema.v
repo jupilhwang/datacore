@@ -8,8 +8,8 @@ import encoding.hex
 /// Creates topics, records, partition_metadata, consumer_groups, and committed_offsets tables.
 /// Skips tables that already exist (IF NOT EXISTS).
 fn (mut a PostgresStorageAdapter) init_schema() ! {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	// Topics table
 	db.exec("
@@ -109,8 +109,8 @@ fn (mut a PostgresStorageAdapter) init_schema() ! {
 /// load_topic_cache loads all topics into the in-memory cache.
 /// Called once at startup to optimize topic lookup performance.
 fn (mut a PostgresStorageAdapter) load_topic_cache() ! {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec('SELECT name, topic_id, partition_count, is_internal FROM topics')!
 

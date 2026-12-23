@@ -123,6 +123,7 @@ mut:
 }
 
 /// S3StorageAdapter implements the StoragePort for S3 storage.
+@[heap]
 pub struct S3StorageAdapter {
 pub mut:
 	config S3Config

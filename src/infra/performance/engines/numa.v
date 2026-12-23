@@ -25,10 +25,10 @@ $if linux {
 	fn C.numa_num_configured_nodes() int
 	fn C.numa_num_configured_cpus() int
 	fn C.numa_node_of_cpu(cpu int) int
-	fn C.numa_alloc_onnode(size usize, node int) voidptr
-	fn C.numa_alloc_local(size usize) voidptr
-	fn C.numa_alloc_interleaved(size usize) voidptr
-	fn C.numa_free(mem voidptr, size usize)
+	fn C.numa_alloc_onnode(size uint, node int) voidptr
+	fn C.numa_alloc_local(size uint) voidptr
+	fn C.numa_alloc_interleaved(size uint) voidptr
+	fn C.numa_free(mem voidptr, size uint)
 	fn C.numa_set_preferred(node int)
 	fn C.numa_set_localalloc()
 	fn C.numa_run_on_node(node int) int
@@ -238,7 +238,7 @@ fn get_free_memory() i64 {
 pub struct NumaMemory {
 pub:
 	ptr     voidptr
-	size    usize
+	size    uint
 	node    int
 	policy  NumaPolicy
 	is_numa bool
@@ -254,7 +254,7 @@ pub enum NumaPolicy {
 }
 
 /// numa_alloc allocates memory on a specific NUMA node.
-fn numa_alloc(size usize, node int) NumaMemory {
+fn numa_alloc(size uint, node int) NumaMemory {
 	$if linux {
 		if C.numa_available() < 0 {
 			return numa_alloc_fallback(size)
@@ -278,7 +278,7 @@ fn numa_alloc(size usize, node int) NumaMemory {
 }
 
 /// numa_alloc_local allocates memory on the local NUMA node.
-pub fn numa_alloc_local(size usize) NumaMemory {
+pub fn numa_alloc_local(size uint) NumaMemory {
 	$if linux {
 		if C.numa_available() < 0 {
 			return numa_alloc_fallback(size)
@@ -302,7 +302,7 @@ pub fn numa_alloc_local(size usize) NumaMemory {
 }
 
 /// numa_alloc_interleaved allocates memory interleaved across all nodes.
-pub fn numa_alloc_interleaved(size usize) NumaMemory {
+pub fn numa_alloc_interleaved(size uint) NumaMemory {
 	$if linux {
 		if C.numa_available() < 0 {
 			return numa_alloc_fallback(size)
@@ -326,7 +326,7 @@ pub fn numa_alloc_interleaved(size usize) NumaMemory {
 }
 
 /// numa_alloc_fallback provides standard allocation when NUMA is unavailable.
-fn numa_alloc_fallback(size usize) NumaMemory {
+fn numa_alloc_fallback(size uint) NumaMemory {
 	ptr := unsafe { C.malloc(size) }
 	return NumaMemory{
 		ptr:     ptr
@@ -369,7 +369,7 @@ mut:
 	node      int
 	buffers   []NumaMemory
 	available []int
-	buf_size  usize
+	buf_size  uint
 }
 
 /// NumaPoolStats holds NUMA pool statistics.
@@ -386,9 +386,9 @@ pub mut:
 /// NumaBufferConfig is the NUMA buffer pool configuration.
 pub struct NumaBufferConfig {
 pub:
-	buffer_size      usize = 4096
-	buffers_per_node int   = 100
-	prefer_local     bool  = true
+	buffer_size      uint = 4096
+	buffers_per_node int  = 100
+	prefer_local     bool = true
 }
 
 /// new_numa_buffer_pool creates a NUMA-aware buffer pool.
@@ -554,7 +554,7 @@ pub:
 
 /// new_numa_array creates a NUMA-aware array on the local node.
 fn new_numa_array(cap int, elem_size int) NumaArray {
-	size := usize(cap * elem_size)
+	size := uint(cap * elem_size)
 	mem := numa_alloc_local(size)
 
 	return NumaArray{
@@ -566,7 +566,7 @@ fn new_numa_array(cap int, elem_size int) NumaArray {
 
 /// new_numa_array_on_node creates an array on the specified node.
 fn new_numa_array_on_node(cap int, elem_size int, node int) NumaArray {
-	size := usize(cap * elem_size)
+	size := uint(cap * elem_size)
 	mem := numa_alloc(size, node)
 
 	return NumaArray{

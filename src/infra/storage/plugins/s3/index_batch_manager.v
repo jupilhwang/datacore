@@ -3,7 +3,7 @@
 // Separated from buffer_manager.v to maintain single-responsibility principle.
 module s3
 
-import json
+import x.json2
 import time
 import infra.observability
 
@@ -75,10 +75,10 @@ fn (mut a S3StorageAdapter) flush_all_pending_indexes() {
 			a.restore_pending_index_segments(pk, segments)
 			observability.log_with_context('s3', .error, 'IndexBatchFlush', 'Forced index flush failed',
 				{
-				'partition_key': pk
-				'segment_count': segments.len.str()
-				'error':         err.msg()
-			})
+					'partition_key': pk
+					'segment_count': segments.len.str()
+					'error':         err.msg()
+				})
 			continue
 		}
 		a.index_update_lock.unlock()
@@ -98,7 +98,7 @@ fn (mut a S3StorageAdapter) write_index_with_segments(topic string, partition in
 	}
 
 	if data, _ := a.get_object(index_key, -1, -1) {
-		if decoded := json.decode(PartitionIndex, data.bytestr()) {
+		if decoded := json2.decode[PartitionIndex](data.bytestr()) {
 			index = decoded
 		}
 	}
@@ -128,7 +128,7 @@ fn (mut a S3StorageAdapter) write_index_with_segments(topic string, partition in
 		index.log_segments.sort(a.start_offset < b.start_offset)
 
 		// Write updated index to S3
-		a.put_object(index_key, json.encode(index).bytes())!
+		a.put_object(index_key, json2.encode(index).bytes())!
 
 		// Update local cache
 		a.update_index_cache(topic, partition, index)

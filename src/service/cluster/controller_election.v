@@ -20,6 +20,7 @@ const controller_refresh_interval_ms = 10000
 // Controller Elector
 
 /// ControllerElector manages controller election in multi-broker mode
+@[heap]
 pub struct ControllerElector {
 	broker_id i32
 mut:

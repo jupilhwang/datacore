@@ -4,7 +4,7 @@ module s3
 import domain
 import service.port
 import time
-import json
+import x.json2
 import sync.stdatomic
 import infra.observability
 
@@ -12,7 +12,7 @@ import infra.observability
 pub fn (mut a S3StorageAdapter) save_group(group domain.ConsumerGroup) ! {
 	validate_identifier(group.group_id, 'group_id')!
 	key := a.group_key(group.group_id)
-	data := json.encode(group)
+	data := json2.encode(group)
 	a.put_object(key, data.bytes())!
 
 	// Update cache
@@ -41,7 +41,7 @@ pub fn (mut a S3StorageAdapter) load_group(group_id string) !domain.ConsumerGrou
 	key := a.group_key(group_id)
 	data, etag := a.get_object(key, -1, -1)!
 
-	group := json.decode(domain.ConsumerGroup, data.bytestr())!
+	group := json2.decode[domain.ConsumerGroup](data.bytestr())!
 
 	// Update cache
 	a.cache.group_lock.@lock()
@@ -190,9 +190,9 @@ fn (mut a S3StorageAdapter) update_offset_cache(group_id string, succeeded []dom
 
 	observability.log_with_context('s3', .info, 'OffsetCommit', 'Successfully committed offsets',
 		{
-		'group_id': group_id
-		'count':    succeeded.len.str()
-	})
+			'group_id': group_id
+			'count':    succeeded.len.str()
+		})
 }
 
 /// record_commit_success_metrics records successful offset commit metrics.
@@ -223,7 +223,7 @@ fn (mut a S3StorageAdapter) fetch_single_offset(group_id string, part domain.Top
 		return
 	}
 
-	offset_data := json.decode(domain.PartitionOffset, data.bytestr()) or {
+	offset_data := json2.decode[domain.PartitionOffset](data.bytestr()) or {
 		ch <- OffsetFetchItem{
 			result: domain.OffsetFetchResult{
 				topic:      part.topic

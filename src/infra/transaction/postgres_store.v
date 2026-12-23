@@ -3,7 +3,7 @@ module transaction
 
 import db.pg
 import domain
-import json
+import x.json2
 import sync
 
 /// PgTransactionConfig holds configuration for PostgreSQL-based transaction storage.
@@ -16,16 +16,16 @@ pub:
 /// Transaction state is stored in a relational table with JSON-encoded partitions.
 pub struct PostgresTransactionStore {
 mut:
-	pool   &pg.ConnectionPool
+	pool   &pg.DB
 	config PgTransactionConfig
 	lock   sync.Mutex
 }
 
 /// new_postgres_transaction_store creates a new PostgreSQL-based transaction store.
 /// Initializes the transaction_metadata table on creation.
-pub fn new_postgres_transaction_store(pool &pg.ConnectionPool, config PgTransactionConfig) !&PostgresTransactionStore {
+pub fn new_postgres_transaction_store(pool &pg.DB, config PgTransactionConfig) !&PostgresTransactionStore {
 	mut store := &PostgresTransactionStore{
-		pool:   pool
+		pool:   unsafe { pool }
 		config: config
 	}
 	store.init_schema()!
@@ -37,8 +37,8 @@ fn (mut s PostgresTransactionStore) init_schema() ! {
 	s.lock.@lock()
 	defer { s.lock.unlock() }
 
-	mut db := s.pool.acquire()!
-	defer { s.pool.release(db) }
+	mut db := s.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	db.exec("
 		CREATE TABLE IF NOT EXISTS ${s.config.table_name} (
@@ -59,8 +59,8 @@ pub fn (mut s PostgresTransactionStore) get_transaction(transactional_id string)
 	s.lock.@lock()
 	defer { s.lock.unlock() }
 
-	mut db := s.pool.acquire()!
-	defer { s.pool.release(db) }
+	mut db := s.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec("
 		SELECT transactional_id, producer_id, producer_epoch,
@@ -82,10 +82,10 @@ pub fn (mut s PostgresTransactionStore) save_transaction(metadata domain.Transac
 	s.lock.@lock()
 	defer { s.lock.unlock() }
 
-	mut db := s.pool.acquire()!
-	defer { s.pool.release(db) }
+	mut db := s.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	partitions_json := json.encode(metadata.topic_partitions)
+	partitions_json := json2.encode(metadata.topic_partitions)
 	state_str := metadata.state.str()
 
 	db.exec("
@@ -115,8 +115,8 @@ pub fn (mut s PostgresTransactionStore) delete_transaction(transactional_id stri
 	s.lock.@lock()
 	defer { s.lock.unlock() }
 
-	mut db := s.pool.acquire()!
-	defer { s.pool.release(db) }
+	mut db := s.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	check := db.exec("
 		SELECT 1 FROM ${s.config.table_name}
@@ -138,8 +138,8 @@ pub fn (mut s PostgresTransactionStore) list_transactions() ![]domain.Transactio
 	s.lock.@lock()
 	defer { s.lock.unlock() }
 
-	mut db := s.pool.acquire()!
-	defer { s.pool.release(db) }
+	mut db := s.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec('
 		SELECT transactional_id, producer_id, producer_epoch,
@@ -167,7 +167,7 @@ fn parse_pg_transaction_row(row &pg.Row) !domain.TransactionMetadata {
 
 	state_str := get_pg_str(row, 3, 'Empty')
 	partitions_json := get_pg_str(row, 4, '[]')
-	partitions := json.decode([]domain.TopicPartition, partitions_json) or {
+	partitions := json2.decode[[]domain.TopicPartition](partitions_json) or {
 		[]domain.TopicPartition{}
 	}
 
@@ -192,7 +192,7 @@ fn get_pg_str(row &pg.Row, idx int, default_val string) string {
 	if val_opt == none {
 		return default_val
 	}
-	return val_opt or { default_val }
+	return val_opt
 }
 
 /// Safely retrieves an int from a pg.Row at the given index.
@@ -204,7 +204,7 @@ fn get_pg_int(row &pg.Row, idx int, default_val int) int {
 	if val_opt == none {
 		return default_val
 	}
-	val := val_opt or { return default_val }
+	val := val_opt
 	return val.int()
 }
 
@@ -217,6 +217,6 @@ fn get_pg_i64(row &pg.Row, idx int, default_val i64) i64 {
 	if val_opt == none {
 		return default_val
 	}
-	val := val_opt or { return default_val }
+	val := val_opt
 	return val.i64()
 }

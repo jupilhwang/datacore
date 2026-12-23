@@ -4,7 +4,7 @@ module s3
 
 import domain
 import time
-import json
+import x.json2
 import infra.observability
 
 // CAS (Compare-And-Swap) retry constants for conditional S3 PUTs.
@@ -72,11 +72,11 @@ pub fn new_s3_cluster_metadata_adapter(adapter &S3StorageAdapter) &S3ClusterMeta
 	set_cluster_metadata_config_backup(adapter.config)
 	observability.log_with_context('s3', .info, 'ClusterMetadata', 'Creating cluster metadata adapter',
 		{
-		'endpoint':    adapter.config.endpoint
-		'region':      adapter.config.region
-		'bucket_name': adapter.config.bucket_name
-		'prefix':      adapter.config.prefix
-	})
+			'endpoint':    adapter.config.endpoint
+			'region':      adapter.config.region
+			'bucket_name': adapter.config.bucket_name
+			'prefix':      adapter.config.prefix
+		})
 	return &S3ClusterMetadataAdapter{
 		adapter: adapter
 	}
@@ -113,13 +113,13 @@ pub fn (mut a S3ClusterMetadataAdapter) register_broker(info domain.BrokerInfo) 
 	existing, _ := a.adapter.get_object(key, 0, -1) or { []u8{}, '' }
 	if existing.len > 0 {
 		// Update existing broker
-		mut broker := json.decode(domain.BrokerInfo, existing.bytestr()) or {
+		mut broker := json2.decode[domain.BrokerInfo](existing.bytestr()) or {
 			return error('failed to decode existing broker: ${err}')
 		}
 		broker.status = .active
 		broker.last_heartbeat = time.now().unix_milli()
 
-		data := json.encode(broker).bytes()
+		data := json2.encode(broker).bytes()
 		a.adapter.put_object(key, data)!
 		return broker
 	}
@@ -130,7 +130,7 @@ pub fn (mut a S3ClusterMetadataAdapter) register_broker(info domain.BrokerInfo) 
 	new_info.last_heartbeat = time.now().unix_milli()
 	new_info.status = .active
 
-	data := json.encode(new_info).bytes()
+	data := json2.encode(new_info).bytes()
 	a.adapter.put_object(key, data)!
 
 	return new_info
@@ -145,26 +145,26 @@ pub fn (mut a S3ClusterMetadataAdapter) deregister_broker(broker_id i32) ! {
 	existing, _ := a.adapter.get_object(key, 0, -1) or {
 		observability.log_with_context('s3', .warn, 'ClusterMetadata', 'failed to fetch broker for deregister',
 			{
-			'broker_id': broker_id.str()
-			'error':     err.str()
-		})
+				'broker_id': broker_id.str()
+				'error':     err.str()
+			})
 		return
 	}
 	if existing.len == 0 {
 		return
 	}
 
-	mut broker := json.decode(domain.BrokerInfo, existing.bytestr()) or {
+	mut broker := json2.decode[domain.BrokerInfo](existing.bytestr()) or {
 		observability.log_with_context('s3', .warn, 'ClusterMetadata', 'failed to decode broker info for deregister',
 			{
-			'broker_id': broker_id.str()
-			'error':     err.str()
-		})
+				'broker_id': broker_id.str()
+				'error':     err.str()
+			})
 		return
 	}
 	broker.status = .shutdown
 
-	data := json.encode(broker).bytes()
+	data := json2.encode(broker).bytes()
 	a.adapter.put_object(key, data)!
 }
 
@@ -177,7 +177,7 @@ pub fn (mut a S3ClusterMetadataAdapter) update_broker_heartbeat(heartbeat domain
 		return error('broker not found: ${heartbeat.broker_id}')
 	}
 
-	mut broker := json.decode(domain.BrokerInfo, existing.bytestr()) or {
+	mut broker := json2.decode[domain.BrokerInfo](existing.bytestr()) or {
 		return error('failed to decode broker: ${err}')
 	}
 
@@ -186,7 +186,7 @@ pub fn (mut a S3ClusterMetadataAdapter) update_broker_heartbeat(heartbeat domain
 		broker.status = .draining
 	}
 
-	data := json.encode(broker).bytes()
+	data := json2.encode(broker).bytes()
 	a.adapter.put_object(key, data)!
 }
 
@@ -199,7 +199,7 @@ pub fn (mut a S3ClusterMetadataAdapter) get_broker(broker_id i32) !domain.Broker
 		return error('broker not found: ${broker_id}')
 	}
 
-	return json.decode(domain.BrokerInfo, data.bytestr()) or {
+	return json2.decode[domain.BrokerInfo](data.bytestr()) or {
 		return error('failed to decode broker: ${err}')
 	}
 }
@@ -216,7 +216,7 @@ pub fn (mut a S3ClusterMetadataAdapter) list_brokers() ![]domain.BrokerInfo {
 			continue
 		}
 		data, _ := a.adapter.get_object(obj.key, 0, -1) or { continue }
-		broker := json.decode(domain.BrokerInfo, data.bytestr()) or { continue }
+		broker := json2.decode[domain.BrokerInfo](data.bytestr()) or { continue }
 		brokers << broker
 	}
 
@@ -256,7 +256,7 @@ pub fn (mut a S3ClusterMetadataAdapter) get_cluster_metadata() !domain.ClusterMe
 		}
 	}
 
-	return json.decode(domain.ClusterMetadata, data.bytestr()) or {
+	return json2.decode[domain.ClusterMetadata](data.bytestr()) or {
 		return error('failed to decode cluster metadata: ${err}')
 	}
 }
@@ -292,10 +292,10 @@ pub fn (mut a S3ClusterMetadataAdapter) get_partition_assignment(topic_name stri
 
 	observability.log_with_context('s3', .debug, 'PartitionAssignment', 'Reading partition assignment from S3',
 		{
-		'topic':     topic_name
-		'partition': partition.str()
-		'key':       key
-	})
+			'topic':     topic_name
+			'partition': partition.str()
+			'key':       key
+		})
 
 	// Collect metrics
 	a.adapter.metrics_collector.mu.@lock()
@@ -305,34 +305,34 @@ pub fn (mut a S3ClusterMetadataAdapter) get_partition_assignment(topic_name stri
 	data, _ := a.adapter.get_object(key, 0, -1) or {
 		observability.log_with_context('s3', .warn, 'PartitionAssignment', 'Partition assignment not found',
 			{
-			'topic':     topic_name
-			'partition': partition.str()
-			'key':       key
-			'error':     err.str()
-		})
+				'topic':     topic_name
+				'partition': partition.str()
+				'key':       key
+				'error':     err.str()
+			})
 		a.adapter.metrics_collector.mu.@lock()
 		a.adapter.metrics_collector.data.s3_error_count++
 		a.adapter.metrics_collector.mu.unlock()
 		return error('partition assignment not found: ${topic_name}/${partition}')
 	}
 
-	assignment := json.decode(domain.PartitionAssignment, data.bytestr()) or {
+	assignment := json2.decode[domain.PartitionAssignment](data.bytestr()) or {
 		observability.log_with_context('s3', .error, 'PartitionAssignment', 'Failed to decode partition assignment',
 			{
-			'topic':     topic_name
-			'partition': partition.str()
-			'key':       key
-			'error':     err.str()
-		})
+				'topic':     topic_name
+				'partition': partition.str()
+				'key':       key
+				'error':     err.str()
+			})
 		return error('failed to decode partition assignment: ${err}')
 	}
 
 	observability.log_with_context('s3', .debug, 'PartitionAssignment', 'Successfully read partition assignment',
 		{
-		'topic':            topic_name
-		'partition':        partition.str()
-		'preferred_broker': assignment.preferred_broker.str()
-	})
+			'topic':            topic_name
+			'partition':        partition.str()
+			'preferred_broker': assignment.preferred_broker.str()
+		})
 
 	return assignment
 }
@@ -345,9 +345,9 @@ pub fn (mut a S3ClusterMetadataAdapter) list_partition_assignments(topic_name st
 
 	observability.log_with_context('s3', .debug, 'PartitionAssignment', 'Listing partition assignments for topic',
 		{
-		'topic':  topic_name
-		'prefix': prefix
-	})
+			'topic':  topic_name
+			'prefix': prefix
+		})
 
 	// Collect metrics
 	a.adapter.metrics_collector.mu.@lock()
@@ -377,7 +377,7 @@ pub fn (mut a S3ClusterMetadataAdapter) list_partition_assignments(topic_name st
 			continue
 		}
 
-		assignment := json.decode(domain.PartitionAssignment, data.bytestr()) or {
+		assignment := json2.decode[domain.PartitionAssignment](data.bytestr()) or {
 			failed_count++
 			a.adapter.metrics_collector.mu.@lock()
 			a.adapter.metrics_collector.data.s3_error_count++
@@ -390,10 +390,10 @@ pub fn (mut a S3ClusterMetadataAdapter) list_partition_assignments(topic_name st
 
 	observability.log_with_context('s3', .info, 'PartitionAssignment', 'Listed partition assignments for topic',
 		{
-		'topic':  topic_name
-		'count':  assignments.len.str()
-		'failed': failed_count.str()
-	})
+			'topic':  topic_name
+			'count':  assignments.len.str()
+			'failed': failed_count.str()
+		})
 
 	return assignments
 }
@@ -406,8 +406,8 @@ pub fn (mut a S3ClusterMetadataAdapter) list_all_partition_assignments() ![]doma
 
 	observability.log_with_context('s3', .debug, 'PartitionAssignment', 'Listing all partition assignments',
 		{
-		'prefix': prefix
-	})
+			'prefix': prefix
+		})
 
 	// Collect metrics
 	a.adapter.metrics_collector.mu.@lock()
@@ -437,7 +437,7 @@ pub fn (mut a S3ClusterMetadataAdapter) list_all_partition_assignments() ![]doma
 			continue
 		}
 
-		assignment := json.decode(domain.PartitionAssignment, data.bytestr()) or {
+		assignment := json2.decode[domain.PartitionAssignment](data.bytestr()) or {
 			failed_count++
 			a.adapter.metrics_collector.mu.@lock()
 			a.adapter.metrics_collector.data.s3_error_count++
@@ -450,9 +450,9 @@ pub fn (mut a S3ClusterMetadataAdapter) list_all_partition_assignments() ![]doma
 
 	observability.log_with_context('s3', .info, 'PartitionAssignment', 'Listed all partition assignments',
 		{
-		'total_count': assignments.len.str()
-		'failed':      failed_count.str()
-	})
+			'total_count': assignments.len.str()
+			'failed':      failed_count.str()
+		})
 
 	return assignments
 }
@@ -466,11 +466,11 @@ pub fn (mut a S3ClusterMetadataAdapter) update_partition_assignment(assignment d
 
 	observability.log_with_context('s3', .debug, 'PartitionAssignment', 'Updating partition assignment',
 		{
-		'topic':            assignment.topic_name
-		'partition':        assignment.partition.str()
-		'preferred_broker': assignment.preferred_broker.str()
-		'key':              key
-	})
+			'topic':            assignment.topic_name
+			'partition':        assignment.partition.str()
+			'preferred_broker': assignment.preferred_broker.str()
+			'key':              key
+		})
 
 	for attempt in 0 .. cas_max_retries {
 		result := a.try_cas_put_assignment(key, assignment)
@@ -509,7 +509,7 @@ pub fn (mut a S3ClusterMetadataAdapter) try_acquire_lock(lock_name string, holde
 	// Check if lock exists and is valid
 	existing, etag := a.adapter.get_object(key, 0, -1) or { []u8{}, '' }
 	if existing.len > 0 {
-		lock_info := json.decode(LockInfo, existing.bytestr()) or {
+		lock_info := json2.decode[LockInfo](existing.bytestr()) or {
 			// Corrupted lock; attempt acquisition with CAS
 			return a.create_lock_with_cas(key, lock_name, holder_id, ttl_ms, etag)
 		}
@@ -564,7 +564,7 @@ fn (a &S3ClusterMetadataAdapter) encode_lock(lock_name string, holder_id string,
 		expires_at:  now + ttl_ms
 		acquired_at: now
 	}
-	return json.encode(lock_info).bytes()
+	return json2.encode(lock_info).bytes()
 }
 
 /// release_lock releases a distributed lock.
@@ -576,23 +576,23 @@ pub fn (mut a S3ClusterMetadataAdapter) release_lock(lock_name string, holder_id
 	existing, _ := a.adapter.get_object(key, 0, -1) or {
 		observability.log_with_context('s3', .warn, 'ClusterMetadata', 'failed to fetch lock info for release',
 			{
-			'lock_name': lock_name
-			'holder_id': holder_id
-			'error':     err.str()
-		})
+				'lock_name': lock_name
+				'holder_id': holder_id
+				'error':     err.str()
+			})
 		return
 	}
 	if existing.len == 0 {
 		return
 	}
 
-	lock_info := json.decode(LockInfo, existing.bytestr()) or {
+	lock_info := json2.decode[LockInfo](existing.bytestr()) or {
 		observability.log_with_context('s3', .warn, 'ClusterMetadata', 'failed to decode lock info for release',
 			{
-			'lock_name': lock_name
-			'holder_id': holder_id
-			'error':     err.str()
-		})
+				'lock_name': lock_name
+				'holder_id': holder_id
+				'error':     err.str()
+			})
 		return
 	}
 	if lock_info.holder_id != holder_id {
@@ -614,7 +614,7 @@ pub fn (mut a S3ClusterMetadataAdapter) refresh_lock(lock_name string, holder_id
 		return false
 	}
 
-	mut lock_info := json.decode(LockInfo, existing.bytestr()) or { return false }
+	mut lock_info := json2.decode[LockInfo](existing.bytestr()) or { return false }
 	if lock_info.holder_id != holder_id {
 		return false
 	}
@@ -624,7 +624,7 @@ pub fn (mut a S3ClusterMetadataAdapter) refresh_lock(lock_name string, holder_id
 		expires_at: now + ttl_ms
 	}
 
-	data := json.encode(lock_info).bytes()
+	data := json2.encode(lock_info).bytes()
 	if etag.len > 0 {
 		a.adapter.put_object_if_match(key, data, etag) or {
 			if is_etag_mismatch_error(err) {
@@ -649,13 +649,13 @@ pub fn (mut a S3ClusterMetadataAdapter) mark_broker_dead(broker_id i32) ! {
 		return error('broker not found: ${broker_id}')
 	}
 
-	mut broker := json.decode(domain.BrokerInfo, existing.bytestr()) or {
+	mut broker := json2.decode[domain.BrokerInfo](existing.bytestr()) or {
 		return error('failed to decode broker: ${err}')
 	}
 
 	broker.status = .dead
 
-	data := json.encode(broker).bytes()
+	data := json2.encode(broker).bytes()
 	a.adapter.put_object(key, data)!
 }
 
@@ -722,7 +722,7 @@ fn (a &S3ClusterMetadataAdapter) lock_key(lock_name string) string {
 fn (mut a S3ClusterMetadataAdapter) try_update_cluster_metadata(key string, metadata domain.ClusterMetadata) CasResult {
 	existing, etag := a.adapter.get_object(key, 0, -1) or { []u8{}, '' }
 	if existing.len > 0 {
-		current := json.decode(domain.ClusterMetadata, existing.bytestr()) or {
+		current := json2.decode[domain.ClusterMetadata](existing.bytestr()) or {
 			return CasResult.etag_mismatch
 		}
 		if current.metadata_version >= metadata.metadata_version {
@@ -732,7 +732,7 @@ fn (mut a S3ClusterMetadataAdapter) try_update_cluster_metadata(key string, meta
 
 	mut updated := metadata
 	updated.updated_at = time.now().unix_milli()
-	data := json.encode(updated).bytes()
+	data := json2.encode(updated).bytes()
 
 	return a.cas_put(key, data, etag)
 }
@@ -757,17 +757,17 @@ fn (mut a S3ClusterMetadataAdapter) cas_put(key string, data []u8, etag string) 
 fn (a &S3ClusterMetadataAdapter) log_cas_retry(operation string, key string, attempt int) {
 	observability.log_with_context('s3', .warn, 'ClusterMetadata', 'CAS retry on ETag mismatch',
 		{
-		'operation':  operation
-		'key':        key
-		'attempt':    (attempt + 1).str()
-		'backoff_ms': cas_backoff_ms(attempt).str()
-	})
+			'operation':  operation
+			'key':        key
+			'attempt':    (attempt + 1).str()
+			'backoff_ms': cas_backoff_ms(attempt).str()
+		})
 }
 
 /// try_cas_put_assignment performs GET(etag) -> encode -> CAS_PUT for a partition assignment.
 fn (mut a S3ClusterMetadataAdapter) try_cas_put_assignment(key string, assignment domain.PartitionAssignment) CasResult {
 	_, etag := a.adapter.get_object(key, 0, -1) or { []u8{}, '' }
-	data := json.encode(assignment).bytes()
+	data := json2.encode(assignment).bytes()
 	return a.cas_put(key, data, etag)
 }
 
@@ -779,10 +779,10 @@ fn (mut a S3ClusterMetadataAdapter) log_assignment_success(assignment domain.Par
 
 	observability.log_with_context('s3', .info, 'PartitionAssignment', 'Successfully updated partition assignment',
 		{
-		'topic':     assignment.topic_name
-		'partition': assignment.partition.str()
-		'attempt':   attempt.str()
-	})
+			'topic':     assignment.topic_name
+			'partition': assignment.partition.str()
+			'attempt':   attempt.str()
+		})
 }
 
 /// record_assignment_error logs and records metrics for a failed partition assignment update.
@@ -793,9 +793,9 @@ fn (mut a S3ClusterMetadataAdapter) record_assignment_error(assignment domain.Pa
 
 	observability.log_with_context('s3', .error, 'PartitionAssignment', 'Failed to update partition assignment after CAS retries',
 		{
-		'topic':       assignment.topic_name
-		'partition':   assignment.partition.str()
-		'key':         key
-		'max_retries': cas_max_retries.str()
-	})
+			'topic':       assignment.topic_name
+			'partition':   assignment.partition.str()
+			'key':         key
+			'max_retries': cas_max_retries.str()
+		})
 }

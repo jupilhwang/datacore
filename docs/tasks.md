@@ -36,3 +36,17 @@
   compiler compatibility errors (`json` module removed, `or {}` rules, `init` restrictions,
   `Metric.inc_by` i64/f64, `Logger` heap check). Not caused by Rust skeleton changes;
   project targets V 0.5.1 (last commit bumped V_VERSION for CI compatibility).
+
+## 2026-12-23 V 0.5.3 / json2 Compatibility
+
+- Replaced deprecated `json` module imports and calls with `x.json2` across 29 V files
+  (`json.decode(T, s)` -> `json2.decode[T](s)`, `json.encode` -> `json2.encode`).
+- Migrated PostgreSQL adapter/tests to V 0.5.3 `db.pg.DB` API (`conn()`/`close()`,
+  `connect_with_conninfo` + `PoolConfig`, `begin_on_conn`).
+- Replaced deprecated `usize`/`isize` with `uint`/`int` (V 0.5.3 64-bit).
+- Replaced deprecated `os.execute` calls with `os.exec([...])`.
+- Fixed V 0.5.3 strictness issues: `@[heap]` annotations, `inc_by(f64(...))`,
+  `crc32c.init` -> `init_crc`, non-option `or {}` unwraps, empty `or` block,
+  Avro zigzag negative varint, and TCP error-response `or` block codegen workaround.
+- Verified: `make build` PASS, `make test` PASS (85/85).
+- `make lint` still reports pre-existing vfmt differences on 83 files under V 0.5.3.

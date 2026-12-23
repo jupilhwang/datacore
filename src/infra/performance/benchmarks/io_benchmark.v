@@ -19,10 +19,10 @@ import infra.performance.core
 pub struct IoBenchmarkConfig {
 pub:
 	// Test parameters
-	iterations  int   = 100
-	warmup_runs int   = 10
-	data_size   usize = 4096
-	file_size   i64   = 1024 * 1024
+	iterations  int  = 100
+	warmup_runs int  = 10
+	data_size   uint = 4096
+	file_size   i64  = 1024 * 1024
 
 	// Test selection
 	test_regular_io   bool = true
@@ -57,7 +57,7 @@ pub mut:
 	max_time_ns     i64
 	throughput_mbps f64
 	ops_per_sec     f64
-	data_size       usize
+	data_size       uint
 }
 
 /// IoBenchmarkSuite is the I/O benchmark suite.
@@ -422,7 +422,7 @@ fn (mut s IoBenchmarkSuite) bench_buffer_pools() {
 		// Simulate operation
 		unsafe {
 			if buf.data.len > 0 {
-				C.memset(buf.data.data, 0, usize(buf.data.len))
+				C.memset(buf.data.data, 0, uint(buf.data.len))
 			}
 		}
 		pool.put(buf)
@@ -474,7 +474,7 @@ fn (mut s IoBenchmarkSuite) bench_buffer_pools() {
 // Result calculation and formatting
 
 /// calculate_io_results calculates I/O benchmark results from timing measurements.
-fn calculate_io_results(name string, times []i64, data_size usize) IoBenchmarkResults {
+fn calculate_io_results(name string, times []i64, data_size uint) IoBenchmarkResults {
 	if times.len == 0 {
 		return IoBenchmarkResults{
 			test_name: name
@@ -546,16 +546,14 @@ fn (s &IoBenchmarkSuite) format_text() string {
 	sb << ''
 	sb << 'Results:'
 	sb << '------------------------------------------------------------'
-	sb << '${pad_right('Test Name', 25)} | ${pad_right('Avg (ns)', 12)} | ${pad_right('Throughput',
-		12)} | Ops/sec'
+	sb << '${pad_right('Test Name', 25)} | ${pad_right('Avg (ns)', 12)} | ${pad_right('Throughput', 12)} | Ops/sec'
 	sb << '------------------------------------------------------------'
 
 	for r in s.results {
 		if r.iterations > 0 {
 			throughput_str := '${r.throughput_mbps:.2f} MB/s'
 			ops_str := '${r.ops_per_sec:.0f}'
-			sb << '${pad_right(r.test_name, 25)} | ${pad_right(r.avg_time_ns.str(), 12)} | ${pad_right(throughput_str,
-				12)} | ${ops_str}'
+			sb << '${pad_right(r.test_name, 25)} | ${pad_right(r.avg_time_ns.str(), 12)} | ${pad_right(throughput_str, 12)} | ${ops_str}'
 		} else {
 			sb << '${r.test_name}'
 		}
@@ -693,7 +691,7 @@ fn run_comprehensive_io_benchmark() string {
 }
 
 /// compare_io_methods returns comparison results for various I/O methods.
-fn compare_io_methods(data_size usize, iterations int) []IoBenchmarkResults {
+fn compare_io_methods(data_size uint, iterations int) []IoBenchmarkResults {
 	mut suite := new_io_benchmark_suite(IoBenchmarkConfig{
 		iterations:        iterations
 		data_size:         data_size
@@ -706,7 +704,7 @@ fn compare_io_methods(data_size usize, iterations int) []IoBenchmarkResults {
 }
 
 /// compare_memory_strategies returns comparison results for memory allocation strategies.
-fn compare_memory_strategies(size usize, iterations int) []IoBenchmarkResults {
+fn compare_memory_strategies(size uint, iterations int) []IoBenchmarkResults {
 	mut suite := new_io_benchmark_suite(IoBenchmarkConfig{
 		iterations:      iterations
 		data_size:       size

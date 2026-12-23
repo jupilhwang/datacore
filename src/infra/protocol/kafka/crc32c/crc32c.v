@@ -358,7 +358,7 @@ pub fn calculate(data []u8) u32 {
 }
 
 /// init returns initial value for incremental CRC32-C calculation
-pub fn init() u32 {
+pub fn init_crc() u32 {
 	return 0xFFFFFFFF
 }
 

@@ -524,6 +524,7 @@ fn (mut r SchemaRegistry) persist_schema(subject string, schema domain.Schema, v
 			cleanup_policy: 'compact'
 		}) or {
 			// May have already been created by another thread
+			_ := err
 		}
 	}
 

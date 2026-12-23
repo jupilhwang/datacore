@@ -3,7 +3,7 @@
 module s3
 
 import time
-import json
+import x.json2
 import sync
 import service.port
 
@@ -330,7 +330,7 @@ fn (mut c HadoopCatalog) namespace_path(namespace []string) string {
 /// encode_metadata encodes metadata as a JSON string using standard json.encode.
 /// Output uses kebab-case keys per the Iceberg specification.
 fn encode_metadata(metadata port.IcebergMetadata) string {
-	return json.encode(metadata)
+	return json2.encode(metadata)
 }
 
 /// decode_metadata decodes a JSON string into IcebergMetadata.
@@ -342,7 +342,7 @@ fn (mut c HadoopCatalog) decode_metadata(json_str string) !port.IcebergMetadata 
 	}
 
 	normalized := normalize_metadata_json_keys(json_str)
-	mut metadata := json.decode(port.IcebergMetadata, normalized) or {
+	mut metadata := json2.decode[port.IcebergMetadata](normalized) or {
 		return error('Failed to decode metadata JSON: ${err}')
 	}
 

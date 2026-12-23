@@ -113,10 +113,10 @@ pub fn (mut a PostgresStorageAdapter) append(topic_name string, partition int, r
 		return error('partition out of range')
 	}
 
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Lock partition row for update (row lock)
 	rows := db.exec_param_many('
@@ -188,8 +188,8 @@ pub fn (mut a PostgresStorageAdapter) fetch(topic_name string, partition int, of
 		return error('partition out of range')
 	}
 
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	// Retrieve partition metadata
 	meta_rows := db.exec_param_many('
@@ -261,10 +261,10 @@ pub fn (mut a PostgresStorageAdapter) delete_records(topic_name string, partitio
 		return error('partition out of range')
 	}
 
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 
 	// Delete records before the offset
 	db.exec_param_many('
@@ -295,8 +295,8 @@ pub fn (mut a PostgresStorageAdapter) get_partition_info(topic_name string, part
 		return error('partition out of range')
 	}
 
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec_param_many('
 		SELECT base_offset, high_watermark FROM partition_metadata

@@ -359,7 +359,7 @@ fn new_consumer_group_detail_metrics() ConsumerGroupDetailMetrics {
 /// record_produce records metrics for a produce request.
 fn (mut m DataCoreMetrics) record_produce(topic string, bytes i64, records int, success bool, latency_ms f64) {
 	m.messages_produced_total.inc_by(records)
-	m.bytes_produced_total.inc_by(bytes)
+	m.bytes_produced_total.inc_by(f64(bytes))
 	m.produce_requests_total.inc()
 
 	m.broker_topic.messages_in_per_sec.set(f64(records))
@@ -378,7 +378,7 @@ fn (mut m DataCoreMetrics) record_produce(topic string, bytes i64, records int, 
 /// record_fetch records metrics for a fetch request.
 fn (mut m DataCoreMetrics) record_fetch(topic string, bytes i64, records int, success bool, latency_ms f64) {
 	m.messages_consumed_total.inc_by(records)
-	m.bytes_consumed_total.inc_by(bytes)
+	m.bytes_consumed_total.inc_by(f64(bytes))
 	m.fetch_requests_total.inc()
 
 	m.broker_topic.bytes_out_per_sec.set(f64(bytes))
@@ -437,8 +437,12 @@ fn (mut m DataCoreMetrics) record_group_state(protocol string, state string, del
 		}
 	} else {
 		match state {
-			'preparing_rebalance' { m.group_coordinator.classic_group_count_preparing_rebalance.inc_by(delta) }
-			'completing_rebalance' { m.group_coordinator.classic_group_count_completing_rebalance.inc_by(delta) }
+			'preparing_rebalance' {
+				m.group_coordinator.classic_group_count_preparing_rebalance.inc_by(delta)
+			}
+			'completing_rebalance' {
+				m.group_coordinator.classic_group_count_completing_rebalance.inc_by(delta)
+			}
 			'stable' { m.group_coordinator.classic_group_count_stable.inc_by(delta) }
 			'dead' { m.group_coordinator.classic_group_count_dead.inc_by(delta) }
 			'empty' { m.group_coordinator.classic_group_count_empty.inc_by(delta) }

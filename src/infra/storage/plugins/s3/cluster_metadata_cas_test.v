@@ -2,7 +2,7 @@
 // Verifies retry behavior, backoff calculation, error detection, and CAS result handling.
 module s3
 
-import json
+import x.json2
 import time
 import domain
 
@@ -84,7 +84,7 @@ fn test_encode_lock_produces_valid_json() {
 	assert data.len > 0
 
 	// Verify it decodes back to valid LockInfo
-	lock_info := json.decode(LockInfo, data.bytestr()) or {
+	lock_info := json2.decode[LockInfo](data.bytestr()) or {
 		assert false, 'encode_lock produced invalid JSON: ${err}'
 		return
 	}

@@ -69,8 +69,8 @@ $if linux {
 	const ioring_enter_sq_wakeup = u32(2)
 
 	fn C.syscall(number i64, args ...voidptr) i64
-	fn C.mmap(addr voidptr, length usize, prot int, flags int, fd int, offset i64) voidptr
-	fn C.munmap(addr voidptr, length usize) int
+	fn C.mmap(addr voidptr, length uint, prot int, flags int, fd int, offset i64) voidptr
+	fn C.munmap(addr voidptr, length uint) int
 }
 
 // io_uring structs
@@ -152,9 +152,9 @@ pub mut:
 	sq_ring_ptr  voidptr
 	cq_ring_ptr  voidptr
 	sqes         voidptr
-	sq_ring_size usize
-	cq_ring_size usize
-	sqes_size    usize
+	sq_ring_size uint
+	cq_ring_size uint
+	sqes_size    uint
 	params       IoUringParams
 	// Ring state
 	sq_head     &u32 = unsafe { nil }
@@ -244,7 +244,7 @@ pub fn new_io_uring(config IoUringConfig) !IoUring {
 		}
 
 		// Map submission queue ring
-		sq_ring_sz := usize(params.sq_off.array) + usize(params.sq_entries) * sizeof(u32)
+		sq_ring_sz := uint(params.sq_off.array) + uint(params.sq_entries) * sizeof(u32)
 		ring.sq_ring_size = sq_ring_sz
 		ring.sq_ring_ptr = C.mmap(unsafe { nil }, sq_ring_sz, 0x1 | 0x2, 0x1, int(fd),
 			0)
@@ -253,7 +253,7 @@ pub fn new_io_uring(config IoUringConfig) !IoUring {
 		}
 
 		// Map completion queue ring
-		cq_ring_sz := usize(params.cq_off.cqes) + usize(params.cq_entries) * sizeof(IoUringCqe)
+		cq_ring_sz := uint(params.cq_off.cqes) + uint(params.cq_entries) * sizeof(IoUringCqe)
 		ring.cq_ring_size = cq_ring_sz
 		ring.cq_ring_ptr = C.mmap(unsafe { nil }, cq_ring_sz, 0x1 | 0x2, 0x1, int(fd),
 			0x8000000)
@@ -262,7 +262,7 @@ pub fn new_io_uring(config IoUringConfig) !IoUring {
 		}
 
 		// Map SQEs
-		sqes_sz := usize(params.sq_entries) * sizeof(IoUringSqe)
+		sqes_sz := uint(params.sq_entries) * sizeof(IoUringSqe)
 		ring.sqes_size = sqes_sz
 		ring.sqes = C.mmap(unsafe { nil }, sqes_sz, 0x1 | 0x2, 0x1, int(fd), 0x10000000)
 		if ring.sqes == voidptr(-1) {
@@ -270,12 +270,12 @@ pub fn new_io_uring(config IoUringConfig) !IoUring {
 		}
 
 		// Set up ring pointers
-		ring.sq_head = unsafe { &u32(voidptr(usize(ring.sq_ring_ptr) + params.sq_off.head)) }
-		ring.sq_tail = unsafe { &u32(voidptr(usize(ring.sq_ring_ptr) + params.sq_off.tail)) }
-		ring.sq_array = unsafe { &u32(voidptr(usize(ring.sq_ring_ptr) + params.sq_off.array)) }
-		ring.cq_head = unsafe { &u32(voidptr(usize(ring.cq_ring_ptr) + params.cq_off.head)) }
-		ring.cq_tail = unsafe { &u32(voidptr(usize(ring.cq_ring_ptr) + params.cq_off.tail)) }
-		ring.cqes_ptr = unsafe { &IoUringCqe(voidptr(usize(ring.cq_ring_ptr) + params.cq_off.cqes)) }
+		ring.sq_head = unsafe { &u32(voidptr(uint(ring.sq_ring_ptr) + params.sq_off.head)) }
+		ring.sq_tail = unsafe { &u32(voidptr(uint(ring.sq_ring_ptr) + params.sq_off.tail)) }
+		ring.sq_array = unsafe { &u32(voidptr(uint(ring.sq_ring_ptr) + params.sq_off.array)) }
+		ring.cq_head = unsafe { &u32(voidptr(uint(ring.cq_ring_ptr) + params.cq_off.head)) }
+		ring.cq_tail = unsafe { &u32(voidptr(uint(ring.cq_ring_ptr) + params.cq_off.tail)) }
+		ring.cqes_ptr = unsafe { &IoUringCqe(voidptr(uint(ring.cq_ring_ptr) + params.cq_off.cqes)) }
 
 		return ring
 	} $else {
@@ -317,7 +317,7 @@ fn (mut r IoUring) get_sqe() ?&IoUringSqe {
 		}
 
 		idx := tail & r.sq_mask
-		sqe := unsafe { &IoUringSqe(voidptr(usize(r.sqes) + usize(idx) * sizeof(IoUringSqe))) }
+		sqe := unsafe { &IoUringSqe(voidptr(uint(r.sqes) + uint(idx) * sizeof(IoUringSqe))) }
 
 		// Initialize SQE
 		unsafe {
@@ -456,7 +456,7 @@ pub fn (mut r IoUring) prep_read(fd int, buf []u8, offset i64, user_data u64) bo
 		sqe.opcode = ioring_op_read
 		sqe.fd = i32(fd)
 		sqe.off = u64(offset)
-		sqe.addr = u64(usize(buf.data))
+		sqe.addr = u64(uint(buf.data))
 		sqe.len = u32(buf.len)
 		sqe.user_data = user_data
 
@@ -475,7 +475,7 @@ fn (mut r IoUring) prep_write(fd int, buf []u8, offset i64, user_data u64) bool 
 		sqe.opcode = ioring_op_write
 		sqe.fd = i32(fd)
 		sqe.off = u64(offset)
-		sqe.addr = u64(usize(buf.data))
+		sqe.addr = u64(uint(buf.data))
 		sqe.len = u32(buf.len)
 		sqe.user_data = user_data
 
@@ -551,8 +551,8 @@ fn (mut r IoUring) prep_accept_with_addr(listen_fd int, addr &SockaddrIn, addrle
 
 		sqe.opcode = ioring_op_accept
 		sqe.fd = i32(listen_fd)
-		sqe.off = u64(usize(addrlen))
-		sqe.addr = u64(usize(addr))
+		sqe.off = u64(uint(addrlen))
+		sqe.addr = u64(uint(addr))
 		sqe.len = 0
 		sqe.user_data = user_data
 
@@ -574,7 +574,7 @@ fn (mut r IoUring) prep_recv(fd int, buf []u8, flags u32, user_data u64) bool {
 
 		sqe.opcode = ioring_op_recv
 		sqe.fd = i32(fd)
-		sqe.addr = u64(usize(buf.data))
+		sqe.addr = u64(uint(buf.data))
 		sqe.len = u32(buf.len)
 		sqe.rw_flags = flags
 		sqe.user_data = user_data
@@ -597,7 +597,7 @@ fn (mut r IoUring) prep_send(fd int, buf []u8, flags u32, user_data u64) bool {
 
 		sqe.opcode = ioring_op_send
 		sqe.fd = i32(fd)
-		sqe.addr = u64(usize(buf.data))
+		sqe.addr = u64(uint(buf.data))
 		sqe.len = u32(buf.len)
 		sqe.rw_flags = flags
 		sqe.user_data = user_data

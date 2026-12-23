@@ -4,7 +4,7 @@
 module s3
 
 import domain
-import json
+import x.json2
 import infra.observability
 
 /// build_topic_metadata constructs topic metadata from name, id, partitions, and config.
@@ -31,7 +31,7 @@ fn (a &S3StorageAdapter) topic_id_index_key() string {
 
 /// encode_topic_id_index serializes a topic_id index map to JSON bytes.
 fn encode_topic_id_index(idx map[string]string) []u8 {
-	return json.encode(idx).bytes()
+	return json2.encode(idx).bytes()
 }
 
 /// decode_topic_id_index deserializes JSON bytes into a topic_id index map.
@@ -40,7 +40,7 @@ fn decode_topic_id_index(data []u8) map[string]string {
 	if data.len == 0 {
 		return map[string]string{}
 	}
-	return json.decode(map[string]string, data.bytestr()) or { return map[string]string{} }
+	return json2.decode[map[string]string](data.bytestr()) or { return map[string]string{} }
 }
 
 /// merge_topic_id_index returns a new map with the entry added or updated.
@@ -63,8 +63,8 @@ fn (mut a S3StorageAdapter) save_topic_id_index(idx map[string]string) {
 	a.put_object(key, encode_topic_id_index(idx)) or {
 		observability.log_with_context('s3', .warn, 'TopicIdIndex', 'failed to save topic_id index',
 			{
-			'error': err.msg()
-		})
+				'error': err.msg()
+			})
 	}
 }
 

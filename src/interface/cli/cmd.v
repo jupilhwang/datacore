@@ -222,7 +222,7 @@ pub fn remove_pid(path string) {
 pub fn check_pid_running(pid int) bool {
 	// Send signal 0 to check if the process exists
 	$if linux || macos {
-		result := os.execute('kill -0 ${pid} 2>/dev/null')
+		result := os.exec(['kill', '-0', '${pid}'])
 		return result.exit_code == 0
 	}
 	return false

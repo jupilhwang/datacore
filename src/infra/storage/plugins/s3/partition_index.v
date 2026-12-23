@@ -2,7 +2,7 @@
 // Handles partition index storage and caching
 module s3
 
-import json
+import x.json2
 import time
 
 /// PartitionIndex is the partition index stored in S3.
@@ -206,6 +206,6 @@ fn (mut a S3StorageAdapter) get_partition_index(topic string, partition int) !Pa
 		return a.create_empty_partition_index(key, topic, partition)
 	}
 
-	s3_index := json.decode(PartitionIndex, data.bytestr())!
+	s3_index := json2.decode[PartitionIndex](data.bytestr())!
 	return a.merge_s3_index_with_cache(key, s3_index, etag)
 }

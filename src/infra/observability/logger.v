@@ -213,6 +213,7 @@ pub:
 // Logger (thread-safe)
 
 /// Logger provides structured logging functionality.
+@[heap]
 pub struct Logger {
 pub:
 	name          string

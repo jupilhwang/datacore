@@ -4,23 +4,18 @@ import db.pg
 import domain
 import os
 
-fn create_pg_test_pool() ?&pg.ConnectionPool {
+fn create_pg_test_pool() ?&pg.DB {
 	host := os.getenv_opt('DATACORE_PG_HOST') or { return none }
 	port_str := os.getenv_opt('DATACORE_PG_PORT') or { '5432' }
 	user := os.getenv_opt('DATACORE_PG_USER') or { return none }
 	password := os.getenv_opt('DATACORE_PG_PASSWORD') or { '' }
 	database := os.getenv_opt('DATACORE_PG_DATABASE') or { 'datacore_test' }
 
-	pg_config := pg.Config{
-		host:     host
-		port:     port_str.int()
-		user:     user
-		password: password
-		dbname:   database
-	}
-
-	pool := pg.new_connection_pool(pg_config, 2) or { return none }
-	return &pool
+	conninfo := 'host=${host} port=${port_str} user=${user} password=${password} dbname=${database}'
+	db := pg.connect_with_conninfo(conninfo, pg.PoolConfig{
+		max_open_conns: 2
+	}) or { return none }
+	return db
 }
 
 fn test_postgres_store_save_and_get() {

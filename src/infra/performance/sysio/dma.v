@@ -32,18 +32,18 @@ const fallback_buf_size = 65536
 struct C.iovec {
 mut:
 	iov_base voidptr
-	iov_len  usize
+	iov_len  uint
 }
 
 /// POSIX readv/writev - available on Linux and macOS
-fn C.readv(fd int, iov &C.iovec, iovcnt int) isize
-fn C.writev(fd int, iov &C.iovec, iovcnt int) isize
+fn C.readv(fd int, iov &C.iovec, iovcnt int) int
+fn C.writev(fd int, iov &C.iovec, iovcnt int) int
 
 /// Linux-only: sendfile
 $if linux {
 	#include <sys/sendfile.h>
 
-	fn C.sendfile(out_fd int, in_fd int, offset &i64, count usize) isize
+	fn C.sendfile(out_fd int, in_fd int, offset &i64, count uint) int
 }
 
 /// macOS-only: sendfile has a different signature
@@ -59,8 +59,8 @@ $if macos {
 $if linux {
 	#include <fcntl.h>
 
-	fn C.splice(fd_in int, off_in &i64, fd_out int, off_out &i64, len usize, flags u32) isize
-	fn C.copy_file_range(fd_in int, off_in &i64, fd_out int, off_out &i64, len usize, flags u32) isize
+	fn C.splice(fd_in int, off_in &i64, fd_out int, off_out &i64, len uint, flags u32) int
+	fn C.copy_file_range(fd_in int, off_in &i64, fd_out int, off_out &i64, len uint, flags u32) int
 
 	// Splice flags
 	const splice_f_move = u32(1)
@@ -195,7 +195,7 @@ pub fn scatter_read_native(fd int, mut buffers []ScatterGatherBuffer) DmaResult 
 		for i, mut buf in buffers {
 			iovecs[i] = C.iovec{
 				iov_base: buf.data.data
-				iov_len:  usize(buf.data.len)
+				iov_len:  uint(buf.data.len)
 			}
 		}
 
@@ -231,7 +231,7 @@ fn scatter_read_fallback(fd int, mut buffers []ScatterGatherBuffer) DmaResult {
 	mut total := i64(0)
 
 	for mut buf in buffers {
-		bytes_read := C.read(fd, buf.data.data, usize(buf.data.len))
+		bytes_read := C.read(fd, buf.data.data, uint(buf.data.len))
 		if bytes_read < 0 {
 			return dma_error('scatter_read fallback: read failed')
 		}
@@ -262,7 +262,7 @@ pub fn gather_write_native(fd int, buffers []ScatterGatherBuffer) DmaResult {
 		for i, buf in buffers {
 			iovecs[i] = C.iovec{
 				iov_base: buf.data.data
-				iov_len:  usize(buf.len)
+				iov_len:  uint(buf.len)
 			}
 		}
 
@@ -289,7 +289,7 @@ fn gather_write_fallback(fd int, buffers []ScatterGatherBuffer) DmaResult {
 		}
 		mut written := int(0)
 		for written < buf.len {
-			w := C.write(fd, unsafe { &u8(buf.data.data) + written }, usize(buf.len - written))
+			w := C.write(fd, unsafe { &u8(buf.data.data) + written }, uint(buf.len - written))
 			if w < 0 {
 				return dma_error('gather_write fallback: write failed')
 			}
@@ -312,7 +312,7 @@ fn gather_write_fallback(fd int, buffers []ScatterGatherBuffer) DmaResult {
 fn sendfile_native(out_fd int, in_fd int, offset i64, count i64) DmaResult {
 	$if linux {
 		mut off := offset
-		result := C.sendfile(out_fd, in_fd, &off, usize(count))
+		result := C.sendfile(out_fd, in_fd, &off, uint(count))
 		if result < 0 {
 			return dma_error('sendfile failed')
 		}
@@ -347,7 +347,7 @@ fn sendfile_fallback(out_fd int, in_fd int, offset i64, count i64) DmaResult {
 		} else {
 			fallback_buf_size
 		}
-		bytes_read := C.read(in_fd, buf.data, usize(to_read))
+		bytes_read := C.read(in_fd, buf.data, uint(to_read))
 		if bytes_read < 0 {
 			return dma_error('sendfile fallback: read failed')
 		}
@@ -357,7 +357,7 @@ fn sendfile_fallback(out_fd int, in_fd int, offset i64, count i64) DmaResult {
 
 		mut written := int(0)
 		for written < bytes_read {
-			w := C.write(out_fd, unsafe { &u8(buf.data) + written }, usize(bytes_read - written))
+			w := C.write(out_fd, unsafe { &u8(buf.data) + written }, uint(bytes_read - written))
 			if w < 0 {
 				return dma_error('sendfile fallback: write failed')
 			}
@@ -380,7 +380,7 @@ fn splice_native(fd_in int, fd_out int, count i64, use_pipe bool) DmaResult {
 
 		if use_pipe {
 			// Direct splice between fd_in and fd_out
-			result := C.splice(fd_in, unsafe { nil }, fd_out, unsafe { nil }, usize(count),
+			result := C.splice(fd_in, unsafe { nil }, fd_out, unsafe { nil }, uint(count),
 				flags)
 			if result < 0 {
 				return dma_error('splice failed')
@@ -407,7 +407,7 @@ fn copy_file_range_native(fd_in int, off_in i64, fd_out int, off_out i64, count 
 	$if linux {
 		mut in_off := off_in
 		mut out_off := off_out
-		result := C.copy_file_range(fd_in, &in_off, fd_out, &out_off, usize(count), 0)
+		result := C.copy_file_range(fd_in, &in_off, fd_out, &out_off, uint(count), 0)
 		if result < 0 {
 			return dma_error('copy_file_range failed')
 		}

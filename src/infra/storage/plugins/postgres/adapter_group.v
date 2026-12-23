@@ -1,12 +1,13 @@
 // Infra Layer - PostgreSQL storage adapter: consumer group operations
 module postgres
 
+import db.pg
 import domain
 
 /// save_group saves a consumer group.
 pub fn (mut a PostgresStorageAdapter) save_group(group domain.ConsumerGroup) ! {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	state_str := match group.state {
 		.empty { 'empty' }
@@ -29,19 +30,19 @@ pub fn (mut a PostgresStorageAdapter) save_group(group domain.ConsumerGroup) ! {
 			updated_at = NOW()
 	',
 		[
-		group.group_id,
-		group.protocol_type,
-		state_str,
-		group.generation_id.str(),
-		group.leader,
-		group.protocol,
-	])!
+			group.group_id,
+			group.protocol_type,
+			state_str,
+			group.generation_id.str(),
+			group.leader,
+			group.protocol,
+		])!
 }
 
 /// load_group loads a consumer group.
 pub fn (mut a PostgresStorageAdapter) load_group(group_id string) !domain.ConsumerGroup {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec_param('
 		SELECT group_id, protocol_type, state, generation_id, leader, protocol
@@ -76,10 +77,10 @@ pub fn (mut a PostgresStorageAdapter) load_group(group_id string) !domain.Consum
 
 /// delete_group deletes a consumer group.
 pub fn (mut a PostgresStorageAdapter) delete_group(group_id string) ! {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
-	db.begin()!
+	db.begin_on_conn(pg.PQTransactionParam{})!
 	db.exec_param('DELETE FROM committed_offsets WHERE group_id = $1', group_id)!
 	db.exec_param('DELETE FROM consumer_groups WHERE group_id = $1', group_id)!
 	db.commit()!
@@ -87,8 +88,8 @@ pub fn (mut a PostgresStorageAdapter) delete_group(group_id string) ! {
 
 /// list_groups returns a list of all consumer groups.
 pub fn (mut a PostgresStorageAdapter) list_groups() ![]domain.GroupInfo {
-	mut db := a.pool.acquire()!
-	defer { a.pool.release(db) }
+	mut db := a.pool.conn()!
+	defer { db.close() or { _ := err } }
 
 	rows := db.exec('SELECT group_id, protocol_type, state FROM consumer_groups')!
 

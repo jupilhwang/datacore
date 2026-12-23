@@ -4,7 +4,7 @@ module s3
 import domain
 import infra.observability
 import time
-import json
+import x.json2
 
 /// create_topic creates a new topic in S3.
 pub fn (mut a S3StorageAdapter) create_topic(name string, partitions int, config domain.TopicConfig) !domain.TopicMetadata {
@@ -23,7 +23,7 @@ pub fn (mut a S3StorageAdapter) create_topic(name string, partitions int, config
 	// Save metadata to S3 with conditional write (If-None-Match: *)
 	// S3 returns 412 Precondition Failed if the object already exists.
 	key := a.topic_metadata_key(name)
-	data := json.encode(meta)
+	data := json2.encode(meta)
 	a.put_object_if_not_exists(key, data.bytes()) or {
 		if err.msg().contains('precondition failed') {
 			return error('Topic already exists: ${name}')
@@ -61,7 +61,7 @@ fn (mut a S3StorageAdapter) initialize_partition_indices(topic_name string, num_
 			high_watermark:  0
 			log_segments:    []
 		}
-		a.put_object(index_key, json.encode(index).bytes())!
+		a.put_object(index_key, json2.encode(index).bytes())!
 	}
 }
 
@@ -121,10 +121,10 @@ pub fn (mut a S3StorageAdapter) delete_topic(name string) ! {
 	a.delete_objects_with_prefix(prefix) or {
 		observability.log_with_context('s3', .error, 'TopicAdapter', 'failed to delete topic objects from S3',
 			{
-			'topic':  name
-			'prefix': prefix
-			'error':  err.str()
-		})
+				'topic':  name
+				'prefix': prefix
+				'error':  err.str()
+			})
 		return
 	}
 
@@ -192,7 +192,7 @@ pub fn (mut a S3StorageAdapter) get_topic(name string) !domain.TopicMetadata {
 	key := a.topic_metadata_key(name)
 	data, etag := a.get_object(key, -1, -1)!
 
-	meta := json.decode(domain.TopicMetadata, data.bytestr())!
+	meta := json2.decode[domain.TopicMetadata](data.bytestr())!
 
 	// Update cache
 	a.cache.topic_lock.@lock()
@@ -264,7 +264,7 @@ pub fn (mut a S3StorageAdapter) add_partitions(name string, new_count int) ! {
 			high_watermark:  0
 			log_segments:    []
 		}
-		a.put_object(index_key, json.encode(index).bytes())!
+		a.put_object(index_key, json2.encode(index).bytes())!
 	}
 
 	// Update topic metadata with conditional write
@@ -274,7 +274,7 @@ pub fn (mut a S3StorageAdapter) add_partitions(name string, new_count int) ! {
 	}
 
 	key := a.topic_metadata_key(name)
-	a.put_object(key, json.encode(updated_meta).bytes())!
+	a.put_object(key, json2.encode(updated_meta).bytes())!
 
 	// Update cache directly (instead of invalidating)
 	a.cache.topic_lock.@lock()

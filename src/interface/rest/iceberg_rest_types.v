@@ -2,7 +2,7 @@
 // These types implement the Apache Iceberg REST Catalog API specification.
 module rest
 
-import json
+import x.json2
 import service.port
 
 // REST Catalog API request/response types
@@ -345,52 +345,52 @@ pub fn iceberg_error(code int, message string) IcebergErrorResponse {
 
 /// to_json converts the struct to a JSON string.
 pub fn (c CatalogConfig) to_json() string {
-	return json.encode(c)
+	return json2.encode(c)
 }
 
 /// to_json returns a JSON string.
 pub fn (r ListNamespacesResponse) to_json() string {
-	return json.encode(r)
+	return json2.encode(r)
 }
 
 /// to_json returns a JSON string.
 pub fn (r CreateNamespaceResponse) to_json() string {
-	return json.encode(r)
+	return json2.encode(r)
 }
 
 /// to_json returns a JSON string.
 pub fn (r GetNamespaceResponse) to_json() string {
-	return json.encode(r)
+	return json2.encode(r)
 }
 
 /// to_json returns a JSON string.
 pub fn (r ListTablesResponse) to_json() string {
-	return json.encode(r)
+	return json2.encode(r)
 }
 
 /// to_json returns a JSON string.
 pub fn (r LoadTableResponse) to_json() string {
-	return json.encode(r)
+	return json2.encode(r)
 }
 
 /// to_json returns a JSON string.
 pub fn (r CommitTableResponse) to_json() string {
-	return json.encode(r)
+	return json2.encode(r)
 }
 
 /// to_json returns a JSON string.
 pub fn (e IcebergErrorResponse) to_json() string {
-	return json.encode(e)
+	return json2.encode(e)
 }
 
 /// to_json returns a JSON string.
 pub fn (r UpdateNamespacePropertiesResponse) to_json() string {
-	return json.encode(r)
+	return json2.encode(r)
 }
 
 /// to_json returns a JSON string.
 pub fn (r CommitTransactionResponse) to_json() string {
-	return json.encode(r)
+	return json2.encode(r)
 }
 
 // Conversion functions (domain -> REST)

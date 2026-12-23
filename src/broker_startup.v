@@ -104,7 +104,7 @@ fn start_broker(app &cli.App, opts cli.CliOptions, args []string) ! {
 		observability.log_with_context('startup', .info, 'Init', 'Starting gRPC gateway',
 			{})
 		startup.init_grpc_server(conf, storage, mut logger) or {
-			observability.log_with_context('startup', .error, 'Init', 'Failed to start gRPC gateway: ${err}',
+			observability.log_with_context('startup', .error, 'Init', 'Failed to start gRPC gateway',
 				{})
 		}
 	}
@@ -157,7 +157,7 @@ fn stop_broker(opts cli.CliOptions) ! {
 
 	// Send SIGTERM (or SIGKILL if force)
 	signal := if opts.force { 'KILL' } else { 'TERM' }
-	result := os.execute('kill -${signal} ${pid}')
+	result := os.exec(['kill', '-${signal}', '${pid}'])
 
 	if result.exit_code != 0 {
 		observability.log_with_context('startup', .error, 'Shutdown', 'Failed to stop broker',
