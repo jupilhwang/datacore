@@ -12,6 +12,12 @@ fn print_help() {
     println!(
         "  broker start [--config=config.toml] [--broker-port=9092] [--storage-engine=memory]"
     );
+    println!("  topic <create|list|delete|describe> [--broker=host:port] ...");
+    println!("  produce <topic> <message> [--key=...] [--partition=N] [--broker=host:port]");
+    println!(
+        "  consume <topic> [--partition=N] [--offset=N] [--max-messages=N] [--broker=host:port]"
+    );
+    println!("  health [--broker=host:port]");
     println!("  version");
     println!("  help");
 }
@@ -93,6 +99,34 @@ fn main() -> ExitCode {
             }
             ExitCode::SUCCESS
         }
+        Some("topic") => match datacore::interface::cli::broker_client::run_topic(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("Error: {}", e);
+                ExitCode::from(1)
+            }
+        },
+        Some("produce") => match datacore::interface::cli::broker_client::run_produce(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("Error: {}", e);
+                ExitCode::from(1)
+            }
+        },
+        Some("consume") => match datacore::interface::cli::broker_client::run_consume(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("Error: {}", e);
+                ExitCode::from(1)
+            }
+        },
+        Some("health") => match datacore::interface::cli::broker_client::run_health(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("Error: {}", e);
+                ExitCode::from(1)
+            }
+        },
         Some(cmd) => {
             eprintln!(
                 "Command '{}' is not implemented in the Rust broker yet",

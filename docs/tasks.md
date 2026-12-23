@@ -84,3 +84,18 @@
 - Remaining Rust modules still stubbed: consumer group coordinator (Join/Sync/Heartbeat/Leave),
   transactions, schema registry, REST/SSE/WebSocket, gRPC, S3/Postgres storage,
   replication, compression algorithms, ACL/SASL, CLI subcommands.
+
+## 2026-12-23 Rust Core Broker Implementation (Phase 2)
+
+- Added consumer group coordinator APIs: JoinGroup (v0-v5), SyncGroup (v0-v3),
+  Heartbeat (v0-v3), LeaveGroup (v0-v3), ListGroups (v0-v2),
+  DescribeGroups (v0-v4), DeleteGroups (v0-v1).
+- Added CLI Kafka client (`interface/cli/broker_client.rs`) and wired commands:
+  `topic create/list/delete/describe`, `produce`, `consume`, `health`.
+- Added group integration test; total Rust integration tests: 5 passed.
+- CLI smoke test passed: health -> create topic -> list -> produce -> consume -> delete.
+- Verified `cargo test --workspace`, `cargo clippy --all-targets`, `cargo fmt --check`,
+  V `make build`, V `make test` (85/85).
+- Remaining: 5,546 generated `todo!()` stubs in non-core modules/tests
+  (schema registry, transactions, REST/gRPC/streaming, S3/Postgres, replication,
+  compression, observability, performance, auth/ACL, generated tests).

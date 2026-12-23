@@ -4,7 +4,8 @@
 
 use crate::config::Config;
 use crate::infra::storage::plugins::memory::MemoryStore;
-use std::sync::Arc;
+use std::collections::{BTreeMap, HashMap};
+use std::sync::{Arc, Mutex};
 
 const API_PRODUCE: i16 = 0;
 const API_FETCH: i16 = 1;
@@ -13,25 +14,57 @@ const API_METADATA: i16 = 3;
 const API_OFFSET_COMMIT: i16 = 8;
 const API_OFFSET_FETCH: i16 = 9;
 const API_FIND_COORDINATOR: i16 = 10;
+const API_JOIN_GROUP: i16 = 11;
+const API_HEARTBEAT: i16 = 12;
+const API_LEAVE_GROUP: i16 = 13;
+const API_SYNC_GROUP: i16 = 14;
+const API_DESCRIBE_GROUPS: i16 = 15;
+const API_LIST_GROUPS: i16 = 16;
 const API_API_VERSIONS: i16 = 18;
 const API_CREATE_TOPICS: i16 = 19;
 const API_DELETE_TOPICS: i16 = 20;
+const API_DELETE_GROUPS: i16 = 42;
 
 const ERR_NONE: i16 = 0;
 const ERR_UNKNOWN_SERVER: i16 = -1;
 const ERR_CORRUPT_MESSAGE: i16 = 2;
 const ERR_UNKNOWN_TOPIC_OR_PARTITION: i16 = 3;
 const ERR_INVALID_TOPIC_EXCEPTION: i16 = 17;
+const ERR_ILLEGAL_GENERATION: i16 = 22;
+const ERR_UNKNOWN_MEMBER_ID: i16 = 25;
 const ERR_TOPIC_ALREADY_EXISTS: i16 = 36;
+const ERR_GROUP_ID_NOT_FOUND: i16 = 69;
+
+#[derive(Default, Clone)]
+struct GroupMemberState {
+    metadata: Vec<u8>,
+    assignment: Vec<u8>,
+    group_instance_id: Option<String>,
+}
+
+#[derive(Default, Clone)]
+struct GroupState {
+    generation_id: i32,
+    protocol_type: String,
+    protocol_name: String,
+    leader: String,
+    members: BTreeMap<String, GroupMemberState>,
+    next_member: u64,
+}
 
 pub struct KafkaBroker {
     config: Config,
     store: Arc<MemoryStore>,
+    groups: Mutex<HashMap<String, GroupState>>,
 }
 
 impl KafkaBroker {
     pub fn new(config: Config, store: Arc<MemoryStore>) -> Self {
-        Self { config, store }
+        Self {
+            config,
+            store,
+            groups: Mutex::new(HashMap::new()),
+        }
     }
 
     pub fn config(&self) -> &Config {
@@ -122,6 +155,51 @@ impl KafkaBroker {
                 }
                 (self.handle_delete_topics(body, api_version)?, api_version)
             }
+            API_JOIN_GROUP => {
+                if api_version > 5 {
+                    return Err(format!("unsupported JoinGroup version {}", api_version));
+                }
+                (self.handle_join_group(body, api_version)?, api_version)
+            }
+            API_SYNC_GROUP => {
+                if api_version > 3 {
+                    return Err(format!("unsupported SyncGroup version {}", api_version));
+                }
+                (self.handle_sync_group(body, api_version)?, api_version)
+            }
+            API_HEARTBEAT => {
+                if api_version > 3 {
+                    return Err(format!("unsupported Heartbeat version {}", api_version));
+                }
+                (self.handle_heartbeat(body, api_version)?, api_version)
+            }
+            API_LEAVE_GROUP => {
+                if api_version > 3 {
+                    return Err(format!("unsupported LeaveGroup version {}", api_version));
+                }
+                (self.handle_leave_group(body, api_version)?, api_version)
+            }
+            API_LIST_GROUPS => {
+                if api_version > 2 {
+                    return Err(format!("unsupported ListGroups version {}", api_version));
+                }
+                (self.handle_list_groups(body, api_version)?, api_version)
+            }
+            API_DESCRIBE_GROUPS => {
+                if api_version > 4 {
+                    return Err(format!(
+                        "unsupported DescribeGroups version {}",
+                        api_version
+                    ));
+                }
+                (self.handle_describe_groups(body, api_version)?, api_version)
+            }
+            API_DELETE_GROUPS => {
+                if api_version > 1 {
+                    return Err(format!("unsupported DeleteGroups version {}", api_version));
+                }
+                (self.handle_delete_groups(body, api_version)?, api_version)
+            }
             other => return Err(format!("unsupported API key {}", other)),
         };
 
@@ -143,7 +221,7 @@ impl KafkaBroker {
             let _ver = r.read_compact_string()?;
             r.skip_tagged_fields()?;
         }
-        let supported: [(i16, i16, i16); 10] = [
+        let supported: [(i16, i16, i16); 17] = [
             (API_PRODUCE, 0, 8),
             (API_FETCH, 0, 11),
             (API_LIST_OFFSETS, 0, 5),
@@ -151,9 +229,16 @@ impl KafkaBroker {
             (API_OFFSET_COMMIT, 0, 7),
             (API_OFFSET_FETCH, 0, 5),
             (API_FIND_COORDINATOR, 0, 2),
+            (API_JOIN_GROUP, 0, 5),
+            (API_HEARTBEAT, 0, 3),
+            (API_LEAVE_GROUP, 0, 3),
+            (API_SYNC_GROUP, 0, 3),
+            (API_DESCRIBE_GROUPS, 0, 4),
+            (API_LIST_GROUPS, 0, 2),
             (API_API_VERSIONS, 0, 3),
             (API_CREATE_TOPICS, 0, 4),
             (API_DELETE_TOPICS, 0, 3),
+            (API_DELETE_GROUPS, 0, 1),
         ];
         let mut w = Writer::new();
         w.put_i16(ERR_NONE);
@@ -827,6 +912,327 @@ impl KafkaBroker {
             if version >= 5 {
                 w.put_nullable_string(t.error_message.as_deref());
             }
+        }
+        Ok(w.into_bytes())
+    }
+
+    fn handle_join_group(&self, body: &[u8], version: i16) -> Result<Vec<u8>, String> {
+        let mut r = Reader::new(body);
+        let group_id = r.read_string()?;
+        let _session_timeout_ms = r.read_i32()?;
+        if version >= 1 {
+            let _rebalance_timeout_ms = r.read_i32()?;
+        }
+        let mut member_id = r.read_string()?;
+        if version >= 5 {
+            let _group_instance_id = r.read_nullable_string()?;
+        }
+        let protocol_type = r.read_string()?;
+        let pcount = r.read_array_len()?;
+        let mut protocols: Vec<(String, Vec<u8>)> = Vec::new();
+        for _ in 0..pcount.max(0) {
+            let name = r.read_string()?;
+            let metadata = r.read_bytes()?;
+            protocols.push((name, metadata));
+        }
+        let mut groups = self.groups.lock().unwrap();
+        let group = groups.entry(group_id.clone()).or_default();
+        if member_id.is_empty() {
+            group.next_member += 1;
+            member_id = format!("member-{}", group.next_member);
+        }
+        let protocol_name = protocols
+            .first()
+            .map(|(n, _)| n.clone())
+            .unwrap_or_default();
+        let metadata = protocols
+            .first()
+            .map(|(_, m)| m.clone())
+            .unwrap_or_default();
+        let is_new = !group.members.contains_key(&member_id);
+        if is_new {
+            group.generation_id += 1;
+            group.members.insert(
+                member_id.clone(),
+                GroupMemberState {
+                    metadata,
+                    assignment: Vec::new(),
+                    group_instance_id: None,
+                },
+            );
+            if group.leader.is_empty() {
+                group.leader = member_id.clone();
+            }
+        }
+        if !protocol_type.is_empty() {
+            group.protocol_type = protocol_type;
+        }
+        if !protocol_name.is_empty() {
+            group.protocol_name = protocol_name;
+        }
+        let is_leader = group.leader == member_id;
+        let members: Vec<(String, Vec<u8>)> = if is_leader {
+            group
+                .members
+                .iter()
+                .map(|(id, m)| (id.clone(), m.metadata.clone()))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let resp = (
+            group.generation_id,
+            group.protocol_name.clone(),
+            group.leader.clone(),
+            members,
+        );
+        drop(groups);
+        let (generation_id, protocol_name, leader, members) = resp;
+        let mut w = Writer::new();
+        if version >= 2 {
+            w.put_i32(0);
+        }
+        w.put_i16(ERR_NONE);
+        w.put_i32(generation_id);
+        w.put_string(&protocol_name);
+        w.put_string(&leader);
+        w.put_string(&member_id);
+        w.put_array_len(members.len());
+        for (mid, meta) in &members {
+            w.put_string(mid);
+            if version >= 5 {
+                w.put_nullable_string(None);
+            }
+            w.put_bytes(meta);
+        }
+        Ok(w.into_bytes())
+    }
+
+    fn handle_sync_group(&self, body: &[u8], version: i16) -> Result<Vec<u8>, String> {
+        let mut r = Reader::new(body);
+        let group_id = r.read_string()?;
+        let generation_id = r.read_i32()?;
+        let member_id = r.read_string()?;
+        if version >= 3 {
+            let _group_instance_id = r.read_nullable_string()?;
+        }
+        let acount = r.read_array_len()?;
+        let mut assignments = Vec::new();
+        for _ in 0..acount.max(0) {
+            let mid = r.read_string()?;
+            let assignment = r.read_bytes()?;
+            assignments.push((mid, assignment));
+        }
+        let mut groups = self.groups.lock().unwrap();
+        let mut error_code = ERR_NONE;
+        let mut assignment = Vec::new();
+        if let Some(group) = groups.get_mut(&group_id) {
+            if generation_id != group.generation_id {
+                error_code = ERR_ILLEGAL_GENERATION;
+            } else if !group.members.contains_key(&member_id) {
+                error_code = ERR_UNKNOWN_MEMBER_ID;
+            } else {
+                if !assignments.is_empty() {
+                    for (mid, a) in &assignments {
+                        if let Some(m) = group.members.get_mut(mid) {
+                            m.assignment = a.clone();
+                        }
+                    }
+                }
+                assignment = group
+                    .members
+                    .get(&member_id)
+                    .map(|m| m.assignment.clone())
+                    .unwrap_or_default();
+            }
+        } else {
+            error_code = ERR_UNKNOWN_MEMBER_ID;
+        }
+        drop(groups);
+        let mut w = Writer::new();
+        if version >= 1 {
+            w.put_i32(0);
+        }
+        w.put_i16(error_code);
+        w.put_bytes(&assignment);
+        Ok(w.into_bytes())
+    }
+
+    fn handle_heartbeat(&self, body: &[u8], version: i16) -> Result<Vec<u8>, String> {
+        let mut r = Reader::new(body);
+        let group_id = r.read_string()?;
+        let generation_id = r.read_i32()?;
+        let member_id = r.read_string()?;
+        if version >= 3 {
+            let _group_instance_id = r.read_nullable_string()?;
+        }
+        let groups = self.groups.lock().unwrap();
+        let error_code = match groups.get(&group_id) {
+            Some(g) if g.generation_id != generation_id => ERR_ILLEGAL_GENERATION,
+            Some(g) if !g.members.contains_key(&member_id) => ERR_UNKNOWN_MEMBER_ID,
+            Some(_) => ERR_NONE,
+            None => ERR_UNKNOWN_MEMBER_ID,
+        };
+        drop(groups);
+        let mut w = Writer::new();
+        if version >= 1 {
+            w.put_i32(0);
+        }
+        w.put_i16(error_code);
+        Ok(w.into_bytes())
+    }
+
+    fn handle_leave_group(&self, body: &[u8], version: i16) -> Result<Vec<u8>, String> {
+        let mut r = Reader::new(body);
+        let group_id = r.read_string()?;
+        let mut member_ids = Vec::new();
+        if version <= 2 {
+            member_ids.push(r.read_string()?);
+        } else {
+            let count = r.read_array_len()?;
+            for _ in 0..count.max(0) {
+                let mid = r.read_string()?;
+                let _group_instance_id = r.read_nullable_string()?;
+                member_ids.push(mid);
+            }
+        }
+        let mut groups = self.groups.lock().unwrap();
+        let mut results = Vec::new();
+        if let Some(group) = groups.get_mut(&group_id) {
+            for mid in &member_ids {
+                let existed = group.members.remove(mid).is_some();
+                if group.leader == *mid {
+                    group.leader = group.members.keys().next().cloned().unwrap_or_default();
+                }
+                results.push((
+                    mid.clone(),
+                    if existed {
+                        ERR_NONE
+                    } else {
+                        ERR_UNKNOWN_MEMBER_ID
+                    },
+                ));
+            }
+            if group.members.is_empty() {
+                group.generation_id += 1;
+            }
+        } else {
+            for mid in &member_ids {
+                results.push((mid.clone(), ERR_UNKNOWN_MEMBER_ID));
+            }
+        }
+        drop(groups);
+        let mut w = Writer::new();
+        if version >= 1 {
+            w.put_i32(0);
+        }
+        w.put_i16(ERR_NONE);
+        if version >= 3 {
+            w.put_array_len(results.len());
+            for (mid, code) in &results {
+                w.put_string(mid);
+                w.put_nullable_string(None);
+                w.put_i16(*code);
+            }
+        }
+        Ok(w.into_bytes())
+    }
+
+    fn handle_list_groups(&self, _body: &[u8], version: i16) -> Result<Vec<u8>, String> {
+        let groups = self.groups.lock().unwrap();
+        let mut list: Vec<(String, String)> = groups
+            .iter()
+            .map(|(id, g)| (id.clone(), g.protocol_type.clone()))
+            .collect();
+        list.sort_by(|a, b| a.0.cmp(&b.0));
+        drop(groups);
+        let mut w = Writer::new();
+        if version >= 1 {
+            w.put_i32(0);
+        }
+        w.put_i16(ERR_NONE);
+        w.put_array_len(list.len());
+        for (id, ptype) in &list {
+            w.put_string(id);
+            w.put_string(ptype);
+        }
+        Ok(w.into_bytes())
+    }
+
+    fn handle_describe_groups(&self, body: &[u8], version: i16) -> Result<Vec<u8>, String> {
+        let mut r = Reader::new(body);
+        let count = r.read_array_len()?;
+        let mut ids = Vec::new();
+        for _ in 0..count.max(0) {
+            ids.push(r.read_string()?);
+        }
+        if version >= 3 {
+            let _include_authorized = r.read_i8()?;
+        }
+        let groups = self.groups.lock().unwrap();
+        let mut w = Writer::new();
+        if version >= 1 {
+            w.put_i32(0);
+        }
+        w.put_array_len(ids.len());
+        for id in &ids {
+            match groups.get(id) {
+                Some(g) => {
+                    w.put_i16(ERR_NONE);
+                    w.put_string(id);
+                    w.put_string(if g.members.is_empty() {
+                        "Empty"
+                    } else {
+                        "Stable"
+                    });
+                    w.put_string(&g.protocol_type);
+                    w.put_string(&g.protocol_name);
+                    w.put_array_len(g.members.len());
+                    for (mid, m) in &g.members {
+                        w.put_string(mid);
+                        w.put_string("");
+                        w.put_string("");
+                        w.put_bytes(&m.metadata);
+                        w.put_bytes(&m.assignment);
+                    }
+                }
+                None => {
+                    w.put_i16(ERR_GROUP_ID_NOT_FOUND);
+                    w.put_string(id);
+                    w.put_string("Dead");
+                    w.put_string("");
+                    w.put_string("");
+                    w.put_array_len(0);
+                }
+            }
+        }
+        Ok(w.into_bytes())
+    }
+
+    fn handle_delete_groups(&self, body: &[u8], _version: i16) -> Result<Vec<u8>, String> {
+        let mut r = Reader::new(body);
+        let count = r.read_array_len()?;
+        let mut ids = Vec::new();
+        for _ in 0..count.max(0) {
+            ids.push(r.read_string()?);
+        }
+        let mut groups = self.groups.lock().unwrap();
+        let mut results = Vec::new();
+        for id in ids {
+            let code = if groups.remove(&id).is_some() {
+                ERR_NONE
+            } else {
+                ERR_GROUP_ID_NOT_FOUND
+            };
+            results.push((id, code));
+        }
+        drop(groups);
+        let mut w = Writer::new();
+        w.put_i32(0);
+        w.put_array_len(results.len());
+        for (id, code) in &results {
+            w.put_string(id);
+            w.put_i16(*code);
         }
         Ok(w.into_bytes())
     }

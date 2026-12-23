@@ -2,6 +2,11 @@
 
 ## [Unreleased] -- 2026-12-23
 
+### Rust Core Broker (Phase 2)
+- Added consumer group coordinator APIs (JoinGroup/SyncGroup/Heartbeat/LeaveGroup/ListGroups/DescribeGroups/DeleteGroups)
+- Added CLI Kafka client and `topic`, `produce`, `consume`, `health` commands
+- Verified end-to-end CLI smoke test against the Rust broker
+
 ### Rust Core Broker (Phase 1)
 - Implemented real Rust config loading, memory storage, Kafka protocol handlers, TCP server, and `broker start` CLI
 - Supported APIs: ApiVersions, Metadata, Produce, Fetch, ListOffsets, FindCoordinator, OffsetCommit, OffsetFetch, CreateTopics, DeleteTopics

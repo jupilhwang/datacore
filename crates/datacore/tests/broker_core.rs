@@ -493,3 +493,129 @@ fn test_broker_admin_and_offsets() {
     assert!(c.nullable_string().is_none());
     assert_eq!(c.i16(), 0);
 }
+
+#[test]
+fn test_broker_consumer_groups() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let mut cfg = config::Config::default();
+    cfg.broker.broker_id = 11;
+    cfg.broker.port = addr.port() as isize;
+    cfg.broker.advertised_host = "127.0.0.1".to_string();
+    let store = Arc::new(MemoryStore::new());
+    let (_addr, _handle) = broker_server::start_on_listener(cfg, store, listener);
+    let mut stream = TcpStream::connect(addr).unwrap();
+
+    // JoinGroup v2
+    let mut req = request_header(11, 2, 1, "test");
+    let mut body = Vec::new();
+    let gid = b"cg1";
+    body.extend_from_slice(&(gid.len() as i16).to_be_bytes());
+    body.extend_from_slice(gid);
+    body.extend_from_slice(&10000i32.to_be_bytes()); // session timeout
+    body.extend_from_slice(&10000i32.to_be_bytes()); // rebalance timeout
+    body.extend_from_slice(&0i16.to_be_bytes()); // member id ""
+    let ptype = b"consumer";
+    body.extend_from_slice(&(ptype.len() as i16).to_be_bytes());
+    body.extend_from_slice(ptype);
+    body.extend_from_slice(&1i32.to_be_bytes()); // protocols
+    let pname = b"range";
+    body.extend_from_slice(&(pname.len() as i16).to_be_bytes());
+    body.extend_from_slice(pname);
+    body.extend_from_slice(&3i32.to_be_bytes());
+    body.extend_from_slice(&[1, 2, 3]);
+    req.extend_from_slice(&body);
+    let resp = send_request(&mut stream, &req);
+    let mut c = Cur::new(&resp);
+    assert_eq!(c.i32(), 1);
+    let _throttle = c.i32();
+    assert_eq!(c.i16(), 0);
+    assert_eq!(c.i32(), 1); // generation
+    assert_eq!(c.string(), "range");
+    assert_eq!(c.string(), "member-1");
+    assert_eq!(c.string(), "member-1");
+    assert_eq!(c.i32(), 1);
+    assert_eq!(c.string(), "member-1");
+    assert_eq!(c.bytes(), vec![1, 2, 3]);
+
+    // SyncGroup v1
+    let mut req = request_header(14, 1, 2, "test");
+    let mut body = Vec::new();
+    body.extend_from_slice(&(gid.len() as i16).to_be_bytes());
+    body.extend_from_slice(gid);
+    body.extend_from_slice(&1i32.to_be_bytes()); // generation
+    let mid = b"member-1";
+    body.extend_from_slice(&(mid.len() as i16).to_be_bytes());
+    body.extend_from_slice(mid);
+    body.extend_from_slice(&1i32.to_be_bytes()); // assignments
+    body.extend_from_slice(&(mid.len() as i16).to_be_bytes());
+    body.extend_from_slice(mid);
+    body.extend_from_slice(&2i32.to_be_bytes());
+    body.extend_from_slice(&[9, 9]);
+    req.extend_from_slice(&body);
+    let resp = send_request(&mut stream, &req);
+    let mut c = Cur::new(&resp);
+    assert_eq!(c.i32(), 2);
+    let _throttle = c.i32();
+    assert_eq!(c.i16(), 0);
+    assert_eq!(c.bytes(), vec![9, 9]);
+
+    // Heartbeat v1
+    let mut req = request_header(12, 1, 3, "test");
+    let mut body = Vec::new();
+    body.extend_from_slice(&(gid.len() as i16).to_be_bytes());
+    body.extend_from_slice(gid);
+    body.extend_from_slice(&1i32.to_be_bytes());
+    body.extend_from_slice(&(mid.len() as i16).to_be_bytes());
+    body.extend_from_slice(mid);
+    req.extend_from_slice(&body);
+    let resp = send_request(&mut stream, &req);
+    let mut c = Cur::new(&resp);
+    assert_eq!(c.i32(), 3);
+    let _throttle = c.i32();
+    assert_eq!(c.i16(), 0);
+
+    // LeaveGroup v1
+    let mut req = request_header(13, 1, 4, "test");
+    let mut body = Vec::new();
+    body.extend_from_slice(&(gid.len() as i16).to_be_bytes());
+    body.extend_from_slice(gid);
+    body.extend_from_slice(&(mid.len() as i16).to_be_bytes());
+    body.extend_from_slice(mid);
+    req.extend_from_slice(&body);
+    let resp = send_request(&mut stream, &req);
+    let mut c = Cur::new(&resp);
+    assert_eq!(c.i32(), 4);
+    let _throttle = c.i32();
+    assert_eq!(c.i16(), 0);
+
+    // ListGroups v1
+    let req = request_header(16, 1, 5, "test");
+    let resp = send_request(&mut stream, &req);
+    let mut c = Cur::new(&resp);
+    assert_eq!(c.i32(), 5);
+    let _throttle = c.i32();
+    assert_eq!(c.i16(), 0);
+    assert_eq!(c.i32(), 1);
+    assert_eq!(c.string(), "cg1");
+    assert_eq!(c.string(), "consumer");
+
+    // DescribeGroups v1
+    let mut req = request_header(15, 1, 6, "test");
+    let mut body = Vec::new();
+    body.extend_from_slice(&1i32.to_be_bytes());
+    body.extend_from_slice(&(gid.len() as i16).to_be_bytes());
+    body.extend_from_slice(gid);
+    req.extend_from_slice(&body);
+    let resp = send_request(&mut stream, &req);
+    let mut c = Cur::new(&resp);
+    assert_eq!(c.i32(), 6);
+    let _throttle = c.i32();
+    assert_eq!(c.i32(), 1);
+    assert_eq!(c.i16(), 0);
+    assert_eq!(c.string(), "cg1");
+    assert_eq!(c.string(), "Empty");
+    assert_eq!(c.string(), "consumer");
+    assert_eq!(c.string(), "range");
+    assert_eq!(c.i32(), 0);
+}
