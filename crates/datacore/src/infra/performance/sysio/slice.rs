@@ -1,104 +1,174 @@
-// DataCore Rust implementation.
+// Zero-copy byte slices and slice-based readers.
 
 impl ByteSlice {
     pub fn slice(&self, start: isize, end: isize) -> Result<ByteSlice, String> {
-        todo!()
+        if start < 0 || end < start || end > self.length {
+            return Err("slice out of bounds".to_string());
+        }
+        Ok(ByteSlice {
+            data: self.data.clone(),
+            offset: self.offset + start,
+            length: end - start,
+        })
     }
     pub fn at(&self, index: isize) -> Result<u8, String> {
-        todo!()
+        if index < 0 || index >= self.length {
+            return Err("index out of bounds".to_string());
+        }
+        let idx = self.offset + index;
+        self.data
+            .get(idx as usize)
+            .copied()
+            .ok_or_else(|| "index out of bounds".to_string())
     }
     pub fn to_owned(&self) -> Vec<u8> {
-        todo!()
+        self.bytes()
     }
     pub fn bytes(&self) -> Vec<u8> {
-        todo!()
+        let start = self.offset.max(0) as usize;
+        let end = (self.offset + self.length).max(0) as usize;
+        if start >= self.data.len() {
+            return Vec::new();
+        }
+        self.data[start..end.min(self.data.len())].to_vec()
     }
     pub fn len(&self) -> isize {
-        todo!()
+        self.length
     }
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.length == 0
     }
 }
 
 impl RecordView {
     pub fn key(&self) -> Result<ByteSlice, String> {
-        todo!()
+        self.raw_data
+            .slice(self.key_offset, self.key_offset + self.key_length)
     }
     pub fn value(&self) -> Result<ByteSlice, String> {
-        todo!()
+        self.raw_data
+            .slice(self.value_offset, self.value_offset + self.value_length)
     }
     pub fn key_bytes(&self) -> Vec<u8> {
-        todo!()
+        self.key().map(|s| s.bytes()).unwrap_or_default()
     }
     pub fn value_bytes(&self) -> Vec<u8> {
-        todo!()
+        self.value().map(|s| s.bytes()).unwrap_or_default()
     }
 }
 
 impl SliceReader {
+    fn take_slice(&mut self, n: isize) -> Result<ByteSlice, String> {
+        if n < 0 || self.position + n > self.slice.length {
+            return Err("unexpected end of slice".to_string());
+        }
+        let start = self.position;
+        self.position += n;
+        self.slice.slice(start, start + n)
+    }
     pub fn remaining(&self) -> isize {
-        todo!()
+        (self.slice.length - self.position).max(0)
     }
     pub fn has_remaining(&self) -> bool {
-        todo!()
+        self.remaining() > 0
     }
     pub fn read_u8(&mut self) -> Result<u8, String> {
-        todo!()
+        let s = self.take_slice(1)?;
+        s.at(0)
     }
     pub fn read_i16_be(&mut self) -> Result<i16, String> {
-        todo!()
+        let b = self.read_bytes(2)?;
+        Ok(i16::from_be_bytes([b[0], b[1]]))
     }
     pub fn read_i32_be(&mut self) -> Result<i32, String> {
-        todo!()
+        let b = self.read_bytes(4)?;
+        Ok(i32::from_be_bytes([b[0], b[1], b[2], b[3]]))
     }
     pub fn read_i64_be(&mut self) -> Result<i64, String> {
-        todo!()
+        let b = self.read_bytes(8)?;
+        Ok(i64::from_be_bytes([
+            b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
+        ]))
     }
     pub fn read_slice(&mut self, n: isize) -> Result<ByteSlice, String> {
-        todo!()
+        self.take_slice(n)
     }
     pub fn read_bytes(&mut self, n: isize) -> Result<Vec<u8>, String> {
-        todo!()
+        Ok(self.take_slice(n)?.bytes())
     }
     pub fn skip(&mut self, n: isize) -> Result<(), String> {
-        todo!()
+        if n < 0 || self.position + n > self.slice.length {
+            return Err("unexpected end of slice".to_string());
+        }
+        self.position += n;
+        Ok(())
     }
     pub fn reset(&mut self) {
-        todo!()
+        self.position = 0;
     }
     pub fn seek(&mut self, pos: isize) -> Result<(), String> {
-        todo!()
+        if pos < 0 || pos > self.slice.length {
+            return Err("seek out of bounds".to_string());
+        }
+        self.position = pos;
+        Ok(())
     }
 }
 
 impl BatchSliceIterator {
     pub fn count(&self) -> isize {
-        todo!()
+        self.record_count
     }
     pub fn has_next(&self) -> bool {
-        todo!()
+        self.current < self.record_count
     }
 }
 
 impl SlicePool {
     pub fn acquire(&mut self, data: Vec<u8>) -> ByteSlice {
-        todo!()
+        if let Some(mut s) = self.pool.pop() {
+            self.reused += 1;
+            s.data = data;
+            s.offset = 0;
+            s.length = s.data.len() as isize;
+            return s;
+        }
+        self.created += 1;
+        let length = data.len() as isize;
+        ByteSlice {
+            data,
+            offset: 0,
+            length,
+        }
     }
     pub fn release(&mut self, slice: ByteSlice) {
-        todo!()
+        if (self.pool.len() as isize) < self.pool_size {
+            self.pool.push(slice);
+        }
     }
     pub fn stats(&self) -> (u64, u64, isize) {
-        todo!()
+        (self.created, self.reused, self.pool.len() as isize)
     }
 }
 
 impl SliceBenchmark {
     pub fn run_comparison(&self) -> (i64, i64) {
-        todo!()
+        let start = std::time::Instant::now();
+        let mut sum: i64 = 0;
+        for _ in 0..self.iterations.max(1) {
+            let data = vec![1u8; self.data_size.max(1) as usize];
+            let s = ByteSlice {
+                length: data.len() as isize,
+                data,
+                offset: 0,
+            };
+            sum += s.bytes().len() as i64;
+        }
+        (sum, start.elapsed().as_nanos() as i64)
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct ByteSlice {
     pub data: Vec<u8>,
     pub offset: isize,
@@ -134,11 +204,28 @@ pub struct SlicePool {
 }
 
 pub fn parse_i32_be(data: Vec<u8>, offset: isize) -> isize {
-    todo!()
+    let i = offset.max(0) as usize;
+    if i + 4 > data.len() {
+        return 0;
+    }
+    i32::from_be_bytes([data[i], data[i + 1], data[i + 2], data[i + 3]]) as isize
 }
 
 pub fn parse_i64_be(data: Vec<u8>, offset: isize) -> i64 {
-    todo!()
+    let i = offset.max(0) as usize;
+    if i + 8 > data.len() {
+        return 0;
+    }
+    i64::from_be_bytes([
+        data[i],
+        data[i + 1],
+        data[i + 2],
+        data[i + 3],
+        data[i + 4],
+        data[i + 5],
+        data[i + 6],
+        data[i + 7],
+    ])
 }
 
 pub struct SliceBenchmark {

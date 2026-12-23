@@ -193,11 +193,13 @@ impl ReplicationStats {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct BrokerRef {
     pub broker_id: String,
     pub addr: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReplicationType {
     replicate,
     replicate_ack,
@@ -206,6 +208,7 @@ pub enum ReplicationType {
     recover,
 }
 
+#[derive(Clone, Debug)]
 pub struct ReplicationMessage {
     pub msg_type: ReplicationType,
     pub correlation_id: String,
@@ -219,6 +222,7 @@ pub struct ReplicationMessage {
     pub error_msg: String,
 }
 
+#[derive(Clone, Debug)]
 pub struct ReplicaBuffer {
     pub topic: String,
     pub partition: i32,
@@ -227,6 +231,7 @@ pub struct ReplicaBuffer {
     pub timestamp: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct ReplicationConfig {
     pub enabled: bool,
     pub replication_port: isize,
@@ -240,6 +245,7 @@ pub struct ReplicationConfig {
     pub max_replica_buffer_size_bytes: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct ReplicationStats {
     pub total_replicated: i64,
     pub total_ack_received: i64,
@@ -254,6 +260,7 @@ pub struct ReplicationStats {
 
 pub const rolling_window_size: i64 = 1024;
 
+#[derive(Clone, Debug)]
 pub struct ReplicationMetrics {
     pub bytes_in_per_sec: f64,
     pub bytes_out_per_sec: f64,
@@ -314,6 +321,7 @@ pub fn percentile_from_sorted(sorted: Vec<f64>, p: f64) -> f64 {
     sorted[idx.min(sorted.len() - 1)]
 }
 
+#[derive(Clone, Debug)]
 pub struct ReplicationMetricsSnapshot {
     pub bytes_in_per_sec: f64,
     pub bytes_out_per_sec: f64,
@@ -331,6 +339,7 @@ pub struct ReplicationMetricsSnapshot {
     pub reconnection_count: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct PartitionMetrics {
     pub topic: String,
     pub partition: i32,
@@ -355,6 +364,7 @@ pub fn new_partition_metrics(topic: String, partition: i32) -> PartitionMetrics 
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct ReplicaAssignment {
     pub topic: String,
     pub partition: i32,
@@ -363,6 +373,7 @@ pub struct ReplicaAssignment {
     pub assigned_time: i64,
 }
 
+#[derive(Clone, Debug)]
 pub struct ReplicationHealth {
     pub broker_id: String,
     pub is_alive: bool,

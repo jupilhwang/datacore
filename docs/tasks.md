@@ -224,3 +224,11 @@ Implemented in this pass (136 non-test todos removed):
 - Implemented `interface/grpc` and `infra/protocol/grpc` (0 todos): gRPC server lifecycle, binary frame handler, request/response codecs
 - Added `crates/datacore/tests/rest_grpc.rs` (4 tests)
 - Non-test `todo!()`: 1,862 -> 1,738
+
+## 2026-12-23 PostgreSQL, Replication, Performance
+
+- Implemented `infra/storage/plugins/postgres` (0 todos): JSON-backed adapter, topic/record/offset/group/share operations, cluster metadata port, PG helper/query builders, StoragePort impls
+- Implemented `infra/replication` (0 todos): binary/JSON protocols, connection pool/client/server, manager assignments/buffers/health/stats/workers, ReplicationPort impl
+- Implemented `infra/performance` (0 todos): core utils/pools/writer pool/manager/generic engine, NUMA/io_uring/Linux fallbacks, sysio (slice/mmap/zero-copy/DMA), benchmark suites
+- Added `crates/datacore/tests/storage_perf.rs` (5 tests)
+- Non-test `todo!()`: 1,738 -> 1,200
