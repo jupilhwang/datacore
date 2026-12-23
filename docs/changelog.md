@@ -2,6 +2,11 @@
 
 ## [Unreleased] -- 2026-12-23
 
+### Rust Core Broker (Phase 1)
+- Implemented real Rust config loading, memory storage, Kafka protocol handlers, TCP server, and `broker start` CLI
+- Supported APIs: ApiVersions, Metadata, Produce, Fetch, ListOffsets, FindCoordinator, OffsetCommit, OffsetFetch, CreateTopics, DeleteTopics
+- Added 4 Rust integration tests; V code/tests retained until Rust parity
+
 ### V 0.5.3 Compatibility
 - Migrated `json` usages to `x.json2` (`json2.decode[T](s)` / `json2.encode`)
 - Updated PostgreSQL adapter and tests to the new `db.pg.DB` API

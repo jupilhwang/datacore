@@ -7,3 +7,4 @@ description = "Kafka-compatible message broker (Rust skeleton port of the V impl
 
 [dependencies]
 serde_json = "1"
+toml = "1"

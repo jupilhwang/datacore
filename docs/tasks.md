@@ -64,3 +64,23 @@
   function bodies still stubbed.
 - Verified: V `make build` PASS, V `make test` 85/85 PASS; Rust `cargo check`,
   `cargo test --no-run`, `cargo clippy`, `cargo fmt --check` PASS.
+
+## 2026-12-23 Rust Core Broker Implementation (Phase 1)
+
+- Replaced core config loader in `crates/datacore/src/config/config.rs` with real TOML loading,
+  defaults, and CLI/env overrides.
+- Added real in-memory storage engine `infra/storage/plugins/memory/store.rs`
+  (topics, partitions, record-batch offset assignment, fetch, ListOffsets, group offsets).
+- Added real Kafka protocol handler `infra/protocol/kafka/broker_protocol.rs`:
+  ApiVersions (v0-v3 incl. flexible v3), Metadata (v0-v8), Produce (v0-v8),
+  Fetch (v0-v11), ListOffsets (v0-v5), FindCoordinator (v0-v2),
+  OffsetCommit (v0-v7), OffsetFetch (v0-v5), CreateTopics (v0-v4), DeleteTopics (v0-v3).
+- Added TCP broker server `interface/server/broker_server.rs` and wired
+  `main.rs` `broker start` with config/flags.
+- Added integration tests `crates/datacore/tests/broker_core.rs` (4 tests).
+- Verified: `cargo check`, `cargo build`, `cargo test --workspace` (4 passed),
+  `cargo clippy --workspace --all-targets`, `cargo fmt --check` PASS;
+  V `make build` and `make test` still PASS (85/85).
+- Remaining Rust modules still stubbed: consumer group coordinator (Join/Sync/Heartbeat/Leave),
+  transactions, schema registry, REST/SSE/WebSocket, gRPC, S3/Postgres storage,
+  replication, compression algorithms, ACL/SASL, CLI subcommands.

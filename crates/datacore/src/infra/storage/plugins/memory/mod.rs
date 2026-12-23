@@ -15,3 +15,5 @@ pub mod adapter_topic;
 pub use adapter_topic::*;
 pub mod mmap_partition;
 pub use mmap_partition::*;
+pub mod store;
+pub use store::*;

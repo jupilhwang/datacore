@@ -5,6 +5,8 @@ mod acl_test;
 mod admin_test;
 #[cfg(test)]
 mod api_versions_v3_test;
+pub mod broker_protocol;
+pub use broker_protocol::*;
 pub mod codec;
 pub mod crc32c;
 pub use codec::*;
