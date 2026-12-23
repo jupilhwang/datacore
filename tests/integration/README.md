@@ -48,8 +48,8 @@ curl -sL https://cnfl.io/cli | sh -s -- latest
 
 ```bash
 # 프로젝트 루트에서
-cd src
-v run . broker start
+make build
+./bin/datacore broker start --config=config.toml
 ```
 
 ### 2. Kafka CLI 테스트 실행

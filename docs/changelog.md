@@ -3,6 +3,7 @@
 ## [Unreleased] -- 2026-12-23
 
 ### Rust Migration
+- Re-verified Kafka 4.4 CLI compatibility E2E (50/50 compatibility tests, CLI/compression scripts) and updated test scripts/docs for Kafka 4.x and Rust commands
 - Implemented all Kafka protocol handlers, parsers/encoders, framing, CRC32C, and handler factory (all Rust todo!() stubs eliminated)
 - Implemented CLI commands, option parsers, protocol builders/parsers, and health probes
 - Implemented Parquet encoder/decoder, Thrift compact protocol, RLE/bit-packed and dictionary decoders, and little-endian helpers

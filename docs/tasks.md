@@ -283,3 +283,10 @@ Implemented in this pass (136 non-test todos removed):
   - Handler factory and dispatch with default/in-memory offset manager
 - Added `crates/datacore/tests/kafka_handlers.rs` (4 tests)
 - Non-test `todo!()`: 285 -> 0
+
+## 2026-12-23 Kafka CLI Compatibility Re-verification
+
+- Verified `make build`, `make lint`, `make test` and `make test-compat` end to end
+- `make test-compat`: 50/50 tests passed (5 skipped: schema registry unavailable), 0 failed
+- Fixed `scripts/kafka_cli_compatibility_test.sh` for Kafka 4.x non-`.sh` launchers; all CLI/compression checks passed (6/7, kcat absent)
+- Removed remaining legacy V reference from `tests/integration/README.md`; cleaned `.gitignore` header

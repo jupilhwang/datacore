@@ -80,6 +80,18 @@ if [ ! -d "$KAFKA_BIN" ]; then
     exit 1
 fi
 
+# Kafka 4.x ships tools without the legacy .sh suffix; support both layouts.
+kafka_tool() {
+    local tool="$1"
+    if [ -x "$KAFKA_BIN/${tool}.sh" ]; then
+        echo "$KAFKA_BIN/${tool}.sh"
+    elif [ -x "$KAFKA_BIN/${tool}" ]; then
+        echo "$KAFKA_BIN/${tool}"
+    else
+        command -v "${tool}" || command -v "${tool}.sh" || echo "$KAFKA_BIN/${tool}"
+    fi
+}
+
 log_success "Found Kafka CLI tools at $KAFKA_BIN"
 echo ""
 
@@ -88,7 +100,7 @@ TEST_MESSAGES=100
 
 # 테스트 1: kafka-topics.sh - 토픽 생성
 log_info "Test 1: Creating topic with kafka-topics.sh..."
-if "$KAFKA_BIN/kafka-topics.sh" --create \
+if "$(kafka_tool kafka-topics)" --create \
     --bootstrap-server localhost:9092 \
     --topic "$TEST_TOPIC" \
     --partitions 3 \
@@ -101,7 +113,7 @@ echo ""
 
 # 테스트 2: kafka-topics.sh - 토픽 조회
 log_info "Test 2: Listing topics with kafka-topics.sh..."
-if "$KAFKA_BIN/kafka-topics.sh" --list \
+if "$(kafka_tool kafka-topics)" --list \
     --bootstrap-server localhost:9092 2>&1 | tee "$RESULTS_DIR/test2_list_topics.log" | grep -q "$TEST_TOPIC"; then
     log_success "✓ Topic listing test passed"
 else
@@ -115,7 +127,7 @@ log_info "Test 3: Producing messages with kafka-console-producer.sh..."
     for i in $(seq 1 $TEST_MESSAGES); do
         echo "test-message-$i"
     done
-} | "$KAFKA_BIN/kafka-console-producer.sh" \
+} | "$(kafka_tool kafka-console-producer)" \
     --bootstrap-server localhost:9092 \
     --topic "$TEST_TOPIC" 2>&1 | tee "$RESULTS_DIR/test3_produce.log"
 
@@ -128,13 +140,13 @@ echo ""
 
 # 테스트 4: kafka-console-consumer.sh - 메시지 소비
 log_info "Test 4: Consuming messages with kafka-console-consumer.sh..."
-timeout 10 "$KAFKA_BIN/kafka-console-consumer.sh" \
+timeout 10 "$(kafka_tool kafka-console-consumer)" \
     --bootstrap-server localhost:9092 \
     --topic "$TEST_TOPIC" \
     --from-beginning \
     --max-messages $TEST_MESSAGES 2>&1 | tee "$RESULTS_DIR/test4_consume.log"
 
-consumed_count=$(grep -c "test-message" "$RESULTS_DIR/test4_consume.log" || echo "0")
+consumed_count=$(grep -c "test-message" "$RESULTS_DIR/test4_consume.log" || true)
 if [ "$consumed_count" -ge "$TEST_MESSAGES" ]; then
     log_success "✓ Message consumption test passed ($consumed_count/$TEST_MESSAGES messages)"
 else
@@ -144,7 +156,7 @@ echo ""
 
 # 테스트 5: kafka-consumer-groups.sh - Consumer Group 조회
 log_info "Test 5: Listing consumer groups with kafka-consumer-groups.sh..."
-if "$KAFKA_BIN/kafka-consumer-groups.sh" --list \
+if "$(kafka_tool kafka-consumer-groups)" --list \
     --bootstrap-server localhost:9092 2>&1 | tee "$RESULTS_DIR/test5_groups.log"; then
     log_success "✓ Consumer group listing test passed"
 else
@@ -179,7 +191,7 @@ echo ""
 log_info "Test 7: Testing compression with kafka-console-producer..."
 for compression in "snappy" "gzip" "lz4" "zstd"; do
     log_info "  Testing $compression compression..."
-    echo "compressed-message-$compression" | "$KAFKA_BIN/kafka-console-producer.sh" \
+    echo "compressed-message-$compression" | "$(kafka_tool kafka-console-producer)" \
         --bootstrap-server localhost:9092 \
         --topic "${TEST_TOPIC}-${compression}" \
         --compression-codec "$compression" 2>&1 | tee "$RESULTS_DIR/test7_${compression}.log"
