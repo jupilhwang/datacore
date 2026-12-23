@@ -233,7 +233,7 @@ pub fn encode_record_batch(key: &[u8], value: &[u8]) -> Vec<u8> {
     b.b
 }
 
-fn decode_record_batches(data: &[u8]) -> Result<Vec<(i64, i64, Vec<u8>, Vec<u8>)>, String> {
+pub fn decode_record_batches(data: &[u8]) -> Result<Vec<(i64, i64, Vec<u8>, Vec<u8>)>, String> {
     let mut out = Vec::new();
     let mut pos = 0usize;
     while pos < data.len() {

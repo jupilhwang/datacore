@@ -6,7 +6,7 @@ BINARY_NAME = datacore
 BUILD_DIR = bin
 RELEASE_DIR = release
 
-.PHONY: all build build-dev clean test test-compat fmt lint run run-dev release docker tag help
+.PHONY: all build build-dev clean test test-e2e test-perf test-compat fmt lint run run-dev release docker tag help
 
 all: build
 
@@ -29,6 +29,16 @@ build-dev:
 ## Run Rust tests
 test:
 	cargo test --workspace
+
+## Run Rust broker E2E test (spawns real broker binary)
+test-e2e:
+	cargo test --workspace --test e2e -- --nocapture
+
+## Run Rust broker performance test (release build)
+PERF_MESSAGES ?= 10000
+PERF_MESSAGE_SIZE ?= 1024
+test-perf:
+	PERF_MESSAGES=$(PERF_MESSAGES) PERF_MESSAGE_SIZE=$(PERF_MESSAGE_SIZE) cargo test --release --workspace --test performance -- --nocapture
 
 ## Run Kafka CLI compatibility tests (requires Kafka CLI tools)
 test-compat:
@@ -83,7 +93,7 @@ tag:
 help:
 	@echo "DataCore Build System (Rust)"
 	@echo "  build / build-dev / clean / release / docker / tag"
-	@echo "  test / test-compat"
+	@echo "  test / test-e2e / test-perf / test-compat"
 	@echo "  fmt / lint"
 	@echo "  run / run-dev"
 	@echo "  VERSION=$(VERSION)"

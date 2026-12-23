@@ -290,3 +290,14 @@ Implemented in this pass (136 non-test todos removed):
 - `make test-compat`: 50/50 tests passed (5 skipped: schema registry unavailable), 0 failed
 - Fixed `scripts/kafka_cli_compatibility_test.sh` for Kafka 4.x non-`.sh` launchers; all CLI/compression checks passed (6/7, kcat absent)
 - Removed remaining legacy V reference from `tests/integration/README.md`; cleaned `.gitignore` header
+
+## 2026-12-23 Rust E2E and Performance Tests
+
+- Added Rust E2E test (`tests/e2e.rs`, `tests/common/mod.rs`): spawns real `datacore broker start`, runs real CLI health/topic create/list/describe/produce/consume/delete end to end
+- Added Rust broker performance test (`tests/performance.rs`): direct KafkaClient produce/fetch throughput and latency percentiles over real spawned broker
+- Added Makefile targets `test-e2e` and `test-perf`
+- Results:
+  - E2E: passed
+  - Release perf 2000x1024: produce ~26,923 msg/s (26.29 MB/s), p50 0.030ms/p95 0.095ms/p99 0.109ms; consume ~1,764,317 msg/s
+  - Release perf 20000x1024: produce ~47,973 msg/s (46.85 MB/s), p50 0.020ms/p95 0.025ms/p99 0.034ms; consume 20,000 records, ~3,544,894 msg/s
+  - Workspace tests: 79 passed, 0 failed; `make lint` passed; `cargo test --release --test storage_perf` 5 passed with benchmark output
