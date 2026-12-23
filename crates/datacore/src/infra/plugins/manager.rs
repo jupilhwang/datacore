@@ -1,7 +1,8 @@
 // Dynamic library loader and plugin registry using a stable C ABI.
 
 use datacore_plugin_api::{
-    PluginApi, PluginApiEntry, PLUGIN_ABI_VERSION, PLUGIN_ENTRY_SYMBOL, PLUGIN_KIND_STORAGE,
+    PluginApi, PluginApiEntry, PLUGIN_ABI_VERSION, PLUGIN_ENTRY_SYMBOL, PLUGIN_KIND_AUTH,
+    PLUGIN_KIND_COMPRESSION, PLUGIN_KIND_STORAGE,
 };
 use libloading::Library;
 use serde_json::Value;
@@ -290,21 +291,52 @@ impl PluginManager {
         out
     }
 
+    fn create_instance_of_kind(
+        &self,
+        spec: &str,
+        expected_kind: &str,
+        config_json: &str,
+    ) -> Result<PluginInstance, String> {
+        let plugin = self.resolve(spec)?;
+        if plugin.kind != expected_kind {
+            return Err(format!(
+                "plugin '{}' has kind '{}', expected '{}'",
+                plugin.name, plugin.kind, expected_kind
+            ));
+        }
+        plugin.create_instance(config_json)
+    }
+
     pub fn create_storage(
         &self,
         spec: &str,
         config_json: &str,
     ) -> Result<Box<dyn crate::service::port::StoragePort>, String> {
-        let plugin = self.resolve(spec)?;
-        if plugin.kind != PLUGIN_KIND_STORAGE {
-            return Err(format!(
-                "plugin '{}' has kind '{}', expected '{}'",
-                plugin.name, plugin.kind, PLUGIN_KIND_STORAGE
-            ));
-        }
-        let instance = plugin.create_instance(config_json)?;
+        let instance = self.create_instance_of_kind(spec, PLUGIN_KIND_STORAGE, config_json)?;
         Ok(Box::new(
             crate::infra::plugins::storage_adapter::PluginStorageAdapter::new(instance),
+        ))
+    }
+
+    pub fn create_compression(
+        &self,
+        spec: &str,
+        config_json: &str,
+    ) -> Result<Box<dyn crate::service::port::CompressionPort>, String> {
+        let instance = self.create_instance_of_kind(spec, PLUGIN_KIND_COMPRESSION, config_json)?;
+        Ok(Box::new(
+            crate::infra::plugins::compression_adapter::PluginCompressionAdapter::new(instance),
+        ))
+    }
+
+    pub fn create_user_store(
+        &self,
+        spec: &str,
+        config_json: &str,
+    ) -> Result<Box<dyn crate::service::port::UserStore>, String> {
+        let instance = self.create_instance_of_kind(spec, PLUGIN_KIND_AUTH, config_json)?;
+        Ok(Box::new(
+            crate::infra::plugins::user_store_adapter::PluginUserStore::new(instance),
         ))
     }
 }

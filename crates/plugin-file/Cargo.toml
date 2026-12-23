@@ -1,0 +1,13 @@
+[package]
+name = "datacore-plugin-file"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "datacore_plugin_file"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+datacore-plugin-api = { path = "../datacore-plugin-api" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -12,8 +12,12 @@ pub struct StorageResult {
 }
 
 fn plugin_storage_config_json(conf: &Config) -> String {
+    let data_dir = std::env::var("DATACORE_PLUGIN_DATA_DIR")
+        .ok()
+        .filter(|s| !s.is_empty());
     serde_json::json!({
         "engine": conf.storage.engine,
+        "data_dir": data_dir,
         "broker_id": conf.broker.broker_id,
         "cluster_id": conf.broker.cluster_id,
         "s3": {

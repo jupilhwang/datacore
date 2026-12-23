@@ -5,6 +5,8 @@ use std::ffi::{c_char, c_void};
 pub const PLUGIN_ABI_VERSION: u32 = 1;
 pub const PLUGIN_ENTRY_SYMBOL: &[u8] = b"datacore_plugin_api\0";
 pub const PLUGIN_KIND_STORAGE: &str = "storage";
+pub const PLUGIN_KIND_COMPRESSION: &str = "compression";
+pub const PLUGIN_KIND_AUTH: &str = "auth";
 
 /// vtable returned by a plugin's `datacore_plugin_api` entry point.
 ///

@@ -321,3 +321,16 @@ Implemented in this pass (136 non-test todos removed):
   - `make test-e2e`: passed
   - `make build`: success
   - Kafka 4.4 CLI compatibility script: `Passed: 6, Failed: 0, Skipped: 1 (Total: 7)` (kcat missing), rc=0
+
+## 2026-12-23 Additional Dynamic Plugin Kinds and Reference Plugins
+
+- Extended plugin API with `PLUGIN_KIND_COMPRESSION = "compression"` and `PLUGIN_KIND_AUTH = "auth"`
+- Extended `PluginManager`: `create_compression`, `create_user_store`, shared kind validation/instance creation helper
+- Added `compression_adapter.rs` (`PluginCompressionAdapter` implementing `CompressionPort`) and `user_store_adapter.rs` (`PluginUserStore` implementing `UserStore`)
+- Added dynamic plugin crates:
+  - `crates/plugin-file`: persistent JSON file-backed storage plugin (`name = file`, `is_persistent = true`, state file `plugin_file_state.json`, `DATACORE_PLUGIN_DATA_DIR` / config `data_dir`)
+  - `crates/plugin-rle`: RLE compression plugin (`name = rle`, `compress`/`decompress`, malformed stream errors)
+  - `crates/plugin-auth`: auth/user-store plugin (`name = auth`, salted SHA-256 passwords, sorted users, SCRAM credentials)
+- `startup.rs`: plugin storage config JSON includes `data_dir` from `DATACORE_PLUGIN_DATA_DIR`
+- Added `crates/datacore/tests/plugin_more.rs` (3 tests): file plugin persistence, RLE roundtrip/malformed/kind checks, auth store CRUD/password/SCRAM
+- Updated `docs/plugins.md`

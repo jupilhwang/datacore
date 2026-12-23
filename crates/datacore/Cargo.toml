@@ -16,3 +16,6 @@ datacore-plugin-api = { path = "../datacore-plugin-api" }
 
 [dev-dependencies]
 datacore-plugin-memory = { path = "../plugin-memory" }
+datacore-plugin-file = { path = "../plugin-file" }
+datacore-plugin-rle = { path = "../plugin-rle" }
+datacore-plugin-auth = { path = "../plugin-auth" }
