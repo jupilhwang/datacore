@@ -3,94 +3,194 @@
 
 impl ReplicationMetrics {
     pub fn record_bytes_in(&mut self, bytes: i64) {
-        todo!()
+        self.window_bytes_in += bytes;
+        self.window_messages_in += 1;
     }
     pub fn record_bytes_out(&mut self, bytes: i64) {
-        todo!()
+        self.window_bytes_out += bytes;
+        self.window_messages_out += 1;
     }
     pub fn record_lag_sample(&mut self, lag_ms: f64) {
-        todo!()
+        let idx = self.lag_sample_head as usize;
+        if idx < self.lag_samples.len() {
+            self.lag_samples[idx] = lag_ms;
+        }
+        self.lag_sample_head = (self.lag_sample_head + 1) % rolling_window_size as isize;
+        if !self.lag_sample_full && self.lag_sample_head == 0 {
+            self.lag_sample_full = true;
+        }
     }
     pub fn recalculate_lag_stats(&mut self) {
-        todo!()
+        let n = if self.lag_sample_full {
+            rolling_window_size as usize
+        } else {
+            self.lag_sample_head as usize
+        };
+        if n == 0 {
+            self.avg_replication_lag_ms = 0.0;
+            self.max_replication_lag_ms = 0.0;
+            self.p95_replication_lag_ms = 0.0;
+            self.p99_replication_lag_ms = 0.0;
+            return;
+        }
+        let mut sorted: Vec<f64> = self.lag_samples.iter().take(n).copied().collect();
+        sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        let sum: f64 = sorted.iter().sum();
+        let max_val = sorted.last().copied().unwrap_or(0.0);
+        self.avg_replication_lag_ms = sum / n as f64;
+        self.max_replication_lag_ms = max_val;
+        self.p95_replication_lag_ms = percentile_from_sorted(sorted.clone(), 0.95);
+        self.p99_replication_lag_ms = percentile_from_sorted(sorted, 0.99);
     }
     pub fn increment_pending(&mut self) {
-        todo!()
+        self.pending_requests += 1;
     }
     pub fn decrement_pending(&mut self) {
-        todo!()
+        if self.pending_requests > 0 {
+            self.pending_requests -= 1;
+        }
     }
     pub fn record_failed_request(&mut self) {
-        todo!()
+        self.failed_requests += 1;
     }
     pub fn record_retried_request(&mut self) {
-        todo!()
+        self.retried_requests += 1;
     }
     pub fn set_active_connections(&mut self, count: i64) {
-        todo!()
+        self.active_connections = count;
     }
     pub fn record_connection_error(&mut self) {
-        todo!()
+        self.connection_errors += 1;
     }
     pub fn record_reconnection(&mut self) {
-        todo!()
+        self.reconnection_count += 1;
     }
     pub fn flush_rates(&mut self) {
-        todo!()
+        let now = now_millis();
+        let elapsed_ms = now - self.window_start_time;
+        if elapsed_ms > 0 {
+            let elapsed_sec = elapsed_ms as f64 / 1000.0;
+            self.bytes_in_per_sec = self.window_bytes_in as f64 / elapsed_sec;
+            self.bytes_out_per_sec = self.window_bytes_out as f64 / elapsed_sec;
+            self.messages_in_per_sec = self.window_messages_in as f64 / elapsed_sec;
+            self.messages_out_per_sec = self.window_messages_out as f64 / elapsed_sec;
+        }
+        self.window_start_time = now;
+        self.window_bytes_in = 0;
+        self.window_bytes_out = 0;
+        self.window_messages_in = 0;
+        self.window_messages_out = 0;
     }
     pub fn snapshot(&mut self) -> ReplicationMetricsSnapshot {
-        todo!()
+        self.recalculate_lag_stats();
+        ReplicationMetricsSnapshot {
+            bytes_in_per_sec: self.bytes_in_per_sec,
+            bytes_out_per_sec: self.bytes_out_per_sec,
+            messages_in_per_sec: self.messages_in_per_sec,
+            messages_out_per_sec: self.messages_out_per_sec,
+            avg_replication_lag_ms: self.avg_replication_lag_ms,
+            max_replication_lag_ms: self.max_replication_lag_ms,
+            p95_replication_lag_ms: self.p95_replication_lag_ms,
+            p99_replication_lag_ms: self.p99_replication_lag_ms,
+            pending_requests: self.pending_requests,
+            failed_requests: self.failed_requests,
+            retried_requests: self.retried_requests,
+            active_connections: self.active_connections,
+            connection_errors: self.connection_errors,
+            reconnection_count: self.reconnection_count,
+        }
     }
     pub fn reset_counters(&mut self) {
-        todo!()
+        let now = now_millis();
+        self.bytes_in_per_sec = 0.0;
+        self.bytes_out_per_sec = 0.0;
+        self.messages_in_per_sec = 0.0;
+        self.messages_out_per_sec = 0.0;
+        self.failed_requests = 0;
+        self.retried_requests = 0;
+        self.connection_errors = 0;
+        self.reconnection_count = 0;
+        self.window_start_time = now;
+        self.window_bytes_in = 0;
+        self.window_bytes_out = 0;
+        self.window_messages_in = 0;
+        self.window_messages_out = 0;
     }
 }
 
 impl PartitionMetrics {
     pub fn record_sent(&mut self, bytes: i64) {
-        todo!()
+        self.bytes_replicated += bytes;
+        self.messages_sent += 1;
     }
     pub fn record_acked(&mut self) {
-        todo!()
+        self.messages_acked += 1;
     }
     pub fn record_lag(&mut self, lag_ms: f64) {
-        todo!()
+        let idx = self.lag_sample_head as usize;
+        if idx < self.lag_samples.len() {
+            self.lag_samples[idx] = lag_ms;
+        }
+        self.lag_sample_head = (self.lag_sample_head + 1) % rolling_window_size as isize;
+        if !self.lag_sample_full && self.lag_sample_head == 0 {
+            self.lag_sample_full = true;
+        }
     }
     pub fn avg_lag_ms(&mut self) -> f64 {
-        todo!()
+        let n = if self.lag_sample_full {
+            rolling_window_size as usize
+        } else {
+            self.lag_sample_head as usize
+        };
+        if n == 0 {
+            return 0.0;
+        }
+        let sum: f64 = self.lag_samples.iter().take(n).sum();
+        sum / n as f64
     }
 }
 
 impl ReplicationConfig {
     pub fn default(&self) -> ReplicationConfig {
-        todo!()
+        ReplicationConfig {
+            enabled: false,
+            replication_port: 9094,
+            replica_count: 2,
+            replica_timeout_ms: 5000,
+            heartbeat_interval_ms: 3000,
+            reassignment_interval_ms: 30000,
+            orphan_cleanup_interval_ms: 60000,
+            retry_count: 3,
+            replica_buffer_ttl_ms: 60000,
+            max_replica_buffer_size_bytes: 0,
+        }
     }
 }
 
 impl ReplicationStats {
     pub fn record_replicate(&mut self) {
-        todo!()
+        self.total_replicated += 1;
     }
     pub fn record_ack(&mut self) {
-        todo!()
+        self.total_ack_received += 1;
     }
     pub fn record_flush_ack(&mut self) {
-        todo!()
+        self.total_flush_ack_sent += 1;
     }
     pub fn record_orphan_cleanup(&mut self) {
-        todo!()
+        self.total_orphans_cleaned += 1;
     }
     pub fn update_heartbeat(&mut self) {
-        todo!()
+        self.last_heartbeat_time = now_millis();
     }
     pub fn record_retry_exhausted(&mut self) {
-        todo!()
+        self.total_retry_exhausted += 1;
     }
     pub fn record_ttl_dropped(&mut self, count: i64) {
-        todo!()
+        self.total_ttl_dropped += count;
     }
     pub fn record_buffer_overflow(&mut self) {
-        todo!()
+        self.total_buffer_overflow += 1;
     }
 }
 
@@ -181,11 +281,38 @@ pub struct ReplicationMetrics {
 }
 
 pub fn new_replication_metrics() -> ReplicationMetrics {
-    todo!()
+    ReplicationMetrics {
+        bytes_in_per_sec: 0.0,
+        bytes_out_per_sec: 0.0,
+        messages_in_per_sec: 0.0,
+        messages_out_per_sec: 0.0,
+        avg_replication_lag_ms: 0.0,
+        max_replication_lag_ms: 0.0,
+        p95_replication_lag_ms: 0.0,
+        p99_replication_lag_ms: 0.0,
+        pending_requests: 0,
+        failed_requests: 0,
+        retried_requests: 0,
+        active_connections: 0,
+        connection_errors: 0,
+        reconnection_count: 0,
+        window_start_time: now_millis(),
+        window_bytes_in: 0,
+        window_bytes_out: 0,
+        window_messages_in: 0,
+        window_messages_out: 0,
+        lag_samples: vec![0.0; rolling_window_size as usize],
+        lag_sample_head: 0,
+        lag_sample_full: false,
+    }
 }
 
 pub fn percentile_from_sorted(sorted: Vec<f64>, p: f64) -> f64 {
-    todo!()
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    let idx = ((sorted.len() - 1) as f64 * p) as usize;
+    sorted[idx.min(sorted.len() - 1)]
 }
 
 pub struct ReplicationMetricsSnapshot {
@@ -217,7 +344,16 @@ pub struct PartitionMetrics {
 }
 
 pub fn new_partition_metrics(topic: String, partition: i32) -> PartitionMetrics {
-    todo!()
+    PartitionMetrics {
+        topic,
+        partition,
+        bytes_replicated: 0,
+        messages_sent: 0,
+        messages_acked: 0,
+        lag_samples: vec![0.0; rolling_window_size as usize],
+        lag_sample_head: 0,
+        lag_sample_full: false,
+    }
 }
 
 pub struct ReplicaAssignment {
@@ -234,4 +370,11 @@ pub struct ReplicationHealth {
     pub last_heartbeat: i64,
     pub lag_ms: i64,
     pub pending_count: isize,
+}
+
+fn now_millis() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
 }

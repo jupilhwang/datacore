@@ -2,6 +2,11 @@
 
 ## [Unreleased] -- 2026-12-23
 
+### Rust Foundation Implementation
+- Implemented common utilities (binary utils, config utils, CRC32 IEEE/C, UUID v4)
+- Implemented domain models (errors, ACL, auth, consumer group, transaction, schema, cluster, share group, streaming, gRPC, replication metrics)
+- Reduced non-test `todo!()` stubs from 2,910 to 2,774; added 7 domain/common tests
+
 ### Kafka 4.4 CLI E2E Compatibility
 - Fixed ApiVersions v5 request/header parsing and InitProducerId for idempotent producers
 - Added DescribeConfigs and fixed DescribeGroups v4 response fields

@@ -1,15 +1,20 @@
-// @generated from src/domain/auth.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// Authentication domain models.
 
 impl SaslMechanism {
     pub fn str(&self) -> String {
-        todo!()
+        match self {
+            SaslMechanism::plain => "PLAIN",
+            SaslMechanism::scram_sha_256 => "SCRAM-SHA-256",
+            SaslMechanism::scram_sha_512 => "SCRAM-SHA-512",
+            SaslMechanism::oauthbearer => "OAUTHBEARER",
+        }
+        .to_string()
     }
 }
 
 impl AuthError {
     pub fn msg(&self) -> String {
-        todo!()
+        self.message.clone()
     }
 }
 
@@ -21,7 +26,13 @@ pub enum SaslMechanism {
 }
 
 pub fn sasl_mechanism_from_str(s: String) -> Option<SaslMechanism> {
-    todo!()
+    match s.to_uppercase().as_str() {
+        "PLAIN" => Some(SaslMechanism::plain),
+        "SCRAM-SHA-256" => Some(SaslMechanism::scram_sha_256),
+        "SCRAM-SHA-512" => Some(SaslMechanism::scram_sha_512),
+        "OAUTHBEARER" => Some(SaslMechanism::oauthbearer),
+        _ => None,
+    }
 }
 
 pub struct Principal {
@@ -29,10 +40,13 @@ pub struct Principal {
     pub principal_type: String,
 }
 
-pub const anonymous_principal: &'static str = "";
+pub const anonymous_principal: &'static str = "ANONYMOUS";
 
 pub fn new_user_principal(name: String) -> Principal {
-    todo!()
+    Principal {
+        name,
+        principal_type: "User".to_string(),
+    }
 }
 
 pub enum AuthState {
@@ -76,11 +90,23 @@ pub struct AuthResult {
 }
 
 pub fn auth_success(principal: Principal) -> AuthResult {
-    todo!()
+    AuthResult {
+        complete: true,
+        challenge: Vec::new(),
+        principal: Some(principal),
+        error_code: crate::domain::ErrorCode::none,
+        error_message: String::new(),
+    }
 }
 
 pub fn auth_failure(code: crate::domain::ErrorCode, message: String) -> AuthResult {
-    todo!()
+    AuthResult {
+        complete: true,
+        challenge: Vec::new(),
+        principal: None,
+        error_code: code,
+        error_message: message,
+    }
 }
 
 pub struct AuthError {

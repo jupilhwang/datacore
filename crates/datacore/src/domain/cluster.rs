@@ -87,7 +87,17 @@ pub struct ClusterMetadata {
 }
 
 pub fn new_cluster_metadata(cluster_id: String) -> ClusterMetadata {
-    todo!()
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0);
+    ClusterMetadata {
+        cluster_id,
+        controller_id: -1,
+        brokers: Vec::new(),
+        metadata_version: 0,
+        updated_at: now,
+    }
 }
 
 pub struct StorageCapability {

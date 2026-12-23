@@ -117,3 +117,21 @@
   - `kafka-consumer-groups --list/--describe`: PASS
 - Verified Rust CLI smoke, `cargo test --workspace` (5 passed),
   `cargo clippy`, `cargo fmt --check`, V `make build`, V `make test` (85/85).
+
+## 2026-12-23 Todo Prioritization and Foundation Implementation
+
+Priority order (non-test `todo!()` baseline: 2,910):
+1. Common utilities + Domain models (foundation; no external dependencies) -- implemented now
+2. Compression, observability (logger/metrics/tracing) -- next
+3. Kafka protocol codec/record_batch and service managers (topic/offset/group/transaction/schema)
+4. Interface REST/gRPC/CLI handlers
+5. S3/PostgreSQL adapters, replication, performance/benchmarks, generated tests
+
+Implemented in this pass (136 non-test todos removed):
+- common: binary_utils, config_utils, crc32_ieee, crc32c, uuid
+- domain: error/errors, acl, auth, consumer_group, transaction, schema, cluster,
+  share_group, streaming, grpc, replication
+- Added `crates/datacore/tests/common_domain.rs` (7 tests)
+- Remaining non-test `todo!()`: 2,774
+- Verified: `cargo test --workspace` PASS (5 broker + 7 common/domain tests),
+  `cargo clippy --workspace --all-targets` PASS, `cargo fmt --check` PASS

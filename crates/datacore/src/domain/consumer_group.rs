@@ -1,9 +1,15 @@
-// @generated from src/domain/consumer_group.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// Consumer group domain model.
 
 impl GroupState {
     pub fn str(&self) -> String {
-        todo!()
+        match self {
+            GroupState::empty => "Empty",
+            GroupState::preparing_rebalance => "PreparingRebalance",
+            GroupState::completing_rebalance => "CompletingRebalance",
+            GroupState::stable => "Stable",
+            GroupState::dead => "Dead",
+        }
+        .to_string()
     }
 }
 

@@ -3,37 +3,119 @@
 
 impl ShareGroupState {
     pub fn str(&self) -> String {
-        todo!()
+        match self {
+            ShareGroupState::empty => "EMPTY",
+            ShareGroupState::stable => "STABLE",
+            ShareGroupState::dead => "DEAD",
+        }
+        .to_string()
     }
 }
 
 impl ShareMemberState {
     pub fn str(&self) -> String {
-        todo!()
+        match self {
+            ShareMemberState::joining => "JOINING",
+            ShareMemberState::stable => "STABLE",
+            ShareMemberState::leaving => "LEAVING",
+            ShareMemberState::fenced => "FENCED",
+        }
+        .to_string()
     }
 }
 
 impl RecordState {
     pub fn str(&self) -> String {
-        todo!()
+        match self {
+            RecordState::available => "AVAILABLE",
+            RecordState::acquired => "ACQUIRED",
+            RecordState::acknowledged => "ACKNOWLEDGED",
+            RecordState::archived => "ARCHIVED",
+        }
+        .to_string()
     }
 }
 
 impl AcknowledgeType {
     pub fn str(&self) -> String {
-        todo!()
+        match self {
+            AcknowledgeType::accept => "ACCEPT",
+            AcknowledgeType::release => "RELEASE",
+            AcknowledgeType::reject => "REJECT",
+        }
+        .to_string()
     }
 }
 
 impl SharePartition {
     pub fn to_state(&self) -> SharePartitionState {
-        todo!()
+        let mut rs = std::collections::HashMap::new();
+        for (offset, state) in &self.record_states {
+            rs.insert(*offset, record_state_to_u8_val(state));
+        }
+        let mut ar = std::collections::HashMap::new();
+        for (offset, acquired) in &self.acquired_records {
+            ar.insert(
+                *offset,
+                AcquiredRecordState {
+                    offset: acquired.offset,
+                    member_id: acquired.member_id.clone(),
+                    delivery_count: acquired.delivery_count,
+                    acquired_at: acquired.acquired_at,
+                    lock_expires_at: acquired.lock_expires_at,
+                },
+            );
+        }
+        SharePartitionState {
+            group_id: self.group_id.clone(),
+            topic_name: self.topic_name.clone(),
+            partition: self.partition,
+            start_offset: self.start_offset,
+            end_offset: self.end_offset,
+            record_states: rs,
+            acquired_records: ar,
+            delivery_counts: self.delivery_counts.clone(),
+            total_acquired: self.total_acquired,
+            total_acknowledged: self.total_acknowledged,
+            total_released: self.total_released,
+            total_rejected: self.total_rejected,
+        }
     }
 }
 
 impl SharePartitionState {
     pub fn to_partition(&self) -> SharePartition {
-        todo!()
+        let mut rs = std::collections::HashMap::new();
+        for (offset, state_val) in &self.record_states {
+            rs.insert(*offset, record_state_from_u8_val(*state_val));
+        }
+        let mut ar = std::collections::HashMap::new();
+        for (offset, acquired) in &self.acquired_records {
+            ar.insert(
+                *offset,
+                AcquiredRecord {
+                    offset: acquired.offset,
+                    member_id: acquired.member_id.clone(),
+                    delivery_count: acquired.delivery_count,
+                    acquired_at: acquired.acquired_at,
+                    lock_expires_at: acquired.lock_expires_at,
+                },
+            );
+        }
+        SharePartition {
+            group_id: self.group_id.clone(),
+            topic_name: self.topic_name.clone(),
+            partition: self.partition,
+            start_offset: self.start_offset,
+            end_offset: self.end_offset,
+            record_states: rs,
+            acquired_records: ar,
+            delivery_counts: self.delivery_counts.clone(),
+            total_acquired: self.total_acquired,
+            total_acknowledged: self.total_acknowledged,
+            total_released: self.total_released,
+            total_rejected: self.total_rejected,
+        }
     }
 }
 
@@ -181,7 +263,26 @@ pub struct ShareGroupConfig {
 }
 
 pub fn new_share_group(group_id: String, config: ShareGroupConfig) -> ShareGroup {
-    todo!()
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0);
+    ShareGroup {
+        group_id,
+        group_epoch: 0,
+        assignment_epoch: 0,
+        state: ShareGroupState::empty,
+        members: std::collections::HashMap::new(),
+        target_assignment: std::collections::HashMap::new(),
+        subscribed_topics: std::collections::HashMap::new(),
+        record_lock_duration_ms: config.record_lock_duration_ms,
+        delivery_attempt_limit: config.delivery_attempt_limit,
+        max_partition_locks: config.max_partition_locks,
+        heartbeat_interval_ms: config.heartbeat_interval_ms,
+        session_timeout_ms: config.session_timeout_ms,
+        created_at: now,
+        updated_at: now,
+    }
 }
 
 pub fn new_share_partition(
@@ -190,23 +291,52 @@ pub fn new_share_partition(
     group_id: String,
     start_offset: i64,
 ) -> SharePartition {
-    todo!()
+    SharePartition {
+        topic_name,
+        partition,
+        group_id,
+        start_offset,
+        end_offset: start_offset,
+        record_states: std::collections::HashMap::new(),
+        acquired_records: std::collections::HashMap::new(),
+        delivery_counts: std::collections::HashMap::new(),
+        total_acquired: 0,
+        total_acknowledged: 0,
+        total_released: 0,
+        total_rejected: 0,
+    }
 }
 
 pub fn acknowledge_type_from_value(value: u8) -> Result<AcknowledgeType, String> {
-    todo!()
+    match value {
+        1 => Ok(AcknowledgeType::accept),
+        2 => Ok(AcknowledgeType::release),
+        3 => Ok(AcknowledgeType::reject),
+        _ => Err(format!("unknown acknowledge type: {}", value)),
+    }
 }
 
 pub fn is_share_group_type(group_type: String) -> bool {
-    todo!()
+    group_type == "share"
 }
 
 pub fn record_state_to_u8(s: RecordState) -> u8 {
-    todo!()
+    match s {
+        RecordState::available => 0,
+        RecordState::acquired => 1,
+        RecordState::acknowledged => 2,
+        RecordState::archived => 3,
+    }
 }
 
 pub fn record_state_from_u8(v: u8) -> RecordState {
-    todo!()
+    match v {
+        0 => RecordState::available,
+        1 => RecordState::acquired,
+        2 => RecordState::acknowledged,
+        3 => RecordState::archived,
+        _ => RecordState::available,
+    }
 }
 
 pub struct SharePartitionState {
@@ -230,4 +360,23 @@ pub struct AcquiredRecordState {
     pub delivery_count: i32,
     pub acquired_at: i64,
     pub lock_expires_at: i64,
+}
+
+fn record_state_to_u8_val(s: &RecordState) -> u8 {
+    match s {
+        RecordState::available => 0,
+        RecordState::acquired => 1,
+        RecordState::acknowledged => 2,
+        RecordState::archived => 3,
+    }
+}
+
+fn record_state_from_u8_val(v: u8) -> RecordState {
+    match v {
+        0 => RecordState::available,
+        1 => RecordState::acquired,
+        2 => RecordState::acknowledged,
+        3 => RecordState::archived,
+        _ => RecordState::available,
+    }
 }

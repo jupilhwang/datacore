@@ -1,9 +1,25 @@
-// @generated from src/domain/error.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// Domain error code definitions and messages.
 
 impl ErrorCode {
     pub fn message(&self) -> String {
-        todo!()
+        match self {
+            ErrorCode::none => "Success".to_string(),
+            ErrorCode::unknown_server_error => "Unknown server error".to_string(),
+            ErrorCode::offset_out_of_range => "Offset out of range".to_string(),
+            ErrorCode::corrupt_message => "Corrupt message".to_string(),
+            ErrorCode::unknown_topic_or_partition => "Unknown topic or partition".to_string(),
+            ErrorCode::invalid_fetch_size => "Invalid fetch size".to_string(),
+            ErrorCode::leader_not_available => "Leader not available".to_string(),
+            ErrorCode::not_leader_or_follower => "Not leader or follower".to_string(),
+            ErrorCode::request_timed_out => "Request timed out".to_string(),
+            ErrorCode::broker_not_available => "Broker not available".to_string(),
+            ErrorCode::topic_already_exists => "Topic already exists".to_string(),
+            ErrorCode::invalid_partitions => "Invalid partitions".to_string(),
+            ErrorCode::invalid_replication_factor => "Invalid replication factor".to_string(),
+            ErrorCode::group_id_not_found => "Group ID not found".to_string(),
+            ErrorCode::unknown_topic_id => "Unknown topic ID".to_string(),
+            other => format!("Error code: {}", *other as i32),
+        }
     }
 }
 
@@ -12,6 +28,7 @@ pub struct DomainError {
     pub message: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ErrorCode {
     none = 0,
     unknown_server_error = -1,

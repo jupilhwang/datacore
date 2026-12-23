@@ -1,15 +1,24 @@
-// @generated from src/domain/transaction.v by scripts/v_to_rust_skeleton.py
-// Rust skeleton port: signatures and types mirror the V source; logic is stubbed.
+// Transaction domain models.
 
 impl TransactionState {
     pub fn str(&self) -> String {
-        todo!()
+        match self {
+            TransactionState::empty => "Empty",
+            TransactionState::ongoing => "Ongoing",
+            TransactionState::prepare_commit => "PrepareCommit",
+            TransactionState::prepare_abort => "PrepareAbort",
+            TransactionState::complete_commit => "CompleteCommit",
+            TransactionState::complete_abort => "CompleteAbort",
+            TransactionState::dead => "Dead",
+            TransactionState::prepare_epoch_fence => "PrepareEpochFence",
+        }
+        .to_string()
     }
 }
 
 impl TransactionResult {
     pub fn boolean(&self) -> bool {
-        todo!()
+        matches!(self, TransactionResult::commit)
     }
 }
 
@@ -41,7 +50,17 @@ pub struct TransactionMetadata {
 }
 
 pub fn transaction_state_from_string(s: String) -> TransactionState {
-    todo!()
+    match s.as_str() {
+        "Empty" => TransactionState::empty,
+        "Ongoing" => TransactionState::ongoing,
+        "PrepareCommit" => TransactionState::prepare_commit,
+        "PrepareAbort" => TransactionState::prepare_abort,
+        "CompleteCommit" => TransactionState::complete_commit,
+        "CompleteAbort" => TransactionState::complete_abort,
+        "Dead" => TransactionState::dead,
+        "PrepareEpochFence" => TransactionState::prepare_epoch_fence,
+        _ => TransactionState::empty,
+    }
 }
 
 pub struct InitProducerIdResult {
