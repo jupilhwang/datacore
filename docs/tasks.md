@@ -271,3 +271,15 @@ Implemented in this pass (136 non-test todos removed):
 - Implemented `interface/cli` (0 todos): cmd options/PID/output helpers, topic/produce/consume/group/share-group/offset/acl/cluster/health option parsers, Kafka request builders/response parsers, run commands
 - Added `crates/datacore/tests/cli.rs` (1 test)
 - Non-test `todo!()`: 434 -> 285
+
+## 2026-12-23 Kafka Protocol Handlers (Final Stub Batch)
+
+- Implemented all remaining `infra/protocol/kafka` handlers and helpers (0 todos):
+  - request/response framing, request parsing/flexibility rules, ApiKey/ErrorCode mappings, CRC32C
+  - ApiVersions, Metadata, Create/DeleteTopics, Produce, Fetch, ListOffsets, OffsetCommit/Fetch, FindCoordinator
+  - Consumer group (Join/Sync/Heartbeat/Leave/KIP-848), classic group admin (List/Describe/Delete)
+  - Transaction handlers/parsers/encoders, ACL handlers, Describe/Alter/IncrementalAlter configs, log dirs
+  - Share group heartbeat/fetch/acknowledge and share group state APIs
+  - Handler factory and dispatch with default/in-memory offset manager
+- Added `crates/datacore/tests/kafka_handlers.rs` (4 tests)
+- Non-test `todo!()`: 285 -> 0

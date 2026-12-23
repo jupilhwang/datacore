@@ -388,8 +388,7 @@ fn test_s3_client_signing_and_helpers() {
     assert!(verify_snapshot_crc(buf).is_err());
     assert_eq!(cas_backoff_ms(0), 50);
     assert_eq!(cas_backoff_ms(5), 200);
-    assert!(is_etag_mismatch_error(Box::new(std::io::Error::new(
-        std::io::ErrorKind::Other,
+    assert!(is_etag_mismatch_error(Box::new(std::io::Error::other(
         "etag mismatch"
     ))));
     // offset buffer

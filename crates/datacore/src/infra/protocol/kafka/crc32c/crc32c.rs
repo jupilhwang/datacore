@@ -36,37 +36,43 @@ pub const crc32c_table: &'static [i64] = &[
 ];
 
 pub fn cpu_supports_hw_crc32c() -> bool {
-    todo!()
+    false
 }
 
 pub fn cpu_supports_sse42() -> bool {
-    todo!()
+    false
 }
 
 pub fn crc32c_sw(data: Vec<u8>) -> u32 {
-    todo!()
+    let mut crc = init_crc();
+    crc = update(crc, data);
+    finalize(crc)
 }
 
 pub fn crc32c_slicing8(data: Vec<u8>) -> u32 {
-    todo!()
+    crc32c_sw(data)
 }
 
 pub fn calculate(data: Vec<u8>) -> u32 {
-    todo!()
+    crc32c_sw(data)
 }
 
 pub fn init_crc() -> u32 {
-    todo!()
+    0xffffffff
 }
 
-pub fn update(crc: u32, data: Vec<u8>) -> u32 {
-    todo!()
+pub fn update(mut crc: u32, data: Vec<u8>) -> u32 {
+    for b in data {
+        let idx = ((crc ^ (b as u32)) & 0xff) as usize;
+        crc = (crc >> 8) ^ (crc32c_table[idx] as u32);
+    }
+    crc
 }
 
 pub fn finalize(crc: u32) -> u32 {
-    todo!()
+    crc ^ 0xffffffff
 }
 
 pub fn is_hardware_accelerated() -> bool {
-    todo!()
+    false
 }

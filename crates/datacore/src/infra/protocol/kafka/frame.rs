@@ -1,4 +1,4 @@
-// DataCore Rust implementation.
+// Kafka request/response frame helpers.
 
 impl Frame {
     pub fn response_to_bytes(
@@ -6,13 +6,25 @@ impl Frame {
         api_key: crate::infra::protocol::kafka::ApiKey,
         version: i16,
     ) -> Vec<u8> {
-        todo!()
+        let corr = self.header.correlation_id();
+        let body = encode_body(self.body.clone(), version);
+        let mut out =
+            if crate::infra::protocol::kafka::request::is_flexible_version(api_key, version) {
+                crate::infra::protocol::kafka::response::build_flexible_response(corr, body)
+            } else {
+                crate::infra::protocol::kafka::response::build_response(corr, body)
+            };
+        let _ = &mut out;
+        out
     }
 }
 
 impl FrameHeader {
     pub fn correlation_id(&self) -> i32 {
-        todo!()
+        match self {
+            FrameHeader::Framerequestheader(h) => h.correlation_id,
+            FrameHeader::Frameresponseheader(h) => h.correlation_id,
+        }
     }
 }
 
@@ -41,21 +53,40 @@ pub struct FrameResponseHeader {
 pub type Body = crate::infra::protocol::kafka::ApiVersionsRequest;
 
 pub trait ApiKeyProvider {
-    fn api_key(&mut self) -> crate::infra::protocol::kafka::ApiKey
-    where
-        Self: Sized;
+    fn api_key(&mut self) -> crate::infra::protocol::kafka::ApiKey;
 }
 
 pub fn frame_from_bytes(data: Vec<u8>) -> Result<Frame, String> {
-    todo!()
+    let size = data.len() as i32;
+    let req = crate::infra::protocol::kafka::request::parse_request(data)?;
+    let api_key = crate::infra::protocol::kafka::ApiKey::from_i16(req.header.api_key)?;
+    let body = parse_body(api_key, req.header.api_version, req.body)?;
+    Ok(Frame {
+        size,
+        header: FrameHeader::Framerequestheader(FrameRequestHeader {
+            api_key,
+            api_version: req.header.api_version,
+            correlation_id: req.header.correlation_id,
+            client_id: if req.header.client_id.is_empty() {
+                None
+            } else {
+                Some(req.header.client_id)
+            },
+        }),
+        body,
+    })
 }
 
 pub fn parse_body(
-    api_key: crate::infra::protocol::kafka::ApiKey,
+    _api_key: crate::infra::protocol::kafka::ApiKey,
     version: i16,
     data: Vec<u8>,
 ) -> Result<Body, String> {
-    todo!()
+    let flexible = version >= 3;
+    let reader = crate::infra::protocol::kafka::codec::new_reader(data);
+    crate::infra::protocol::kafka::handler_api_versions::parse_api_versions_request(
+        reader, version, flexible,
+    )
 }
 
 pub fn frame_response(
@@ -64,9 +95,25 @@ pub fn frame_response(
     version: i16,
     body: Body,
 ) -> Frame {
-    todo!()
+    let encoded = encode_body(body.clone(), version);
+    let bytes = if crate::infra::protocol::kafka::request::is_flexible_version(api_key, version) {
+        crate::infra::protocol::kafka::response::build_flexible_response(correlation_id, encoded)
+    } else {
+        crate::infra::protocol::kafka::response::build_response(correlation_id, encoded)
+    };
+    Frame {
+        size: bytes.len() as i32,
+        header: FrameHeader::Frameresponseheader(FrameResponseHeader { correlation_id }),
+        body,
+    }
 }
 
 pub fn encode_body(body: Body, version: i16) -> Vec<u8> {
-    todo!()
+    let mut w = crate::infra::protocol::kafka::codec::new_writer();
+    if version >= 3 {
+        w.write_compact_string(body.client_software_name);
+        w.write_compact_string(body.client_software_version);
+        w.write_tagged_fields();
+    }
+    w.bytes()
 }

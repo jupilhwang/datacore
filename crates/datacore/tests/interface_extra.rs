@@ -42,7 +42,7 @@ fn test_server_components() {
     let client = std::net::TcpStream::connect(addr).unwrap();
     let (server, _) = listener.accept().unwrap();
     let conn = conn_mgr.accept(server).unwrap();
-    assert!(conn.is_authenticated() == false);
+    assert!(!conn.is_authenticated());
     assert!(conn.requires_auth(true));
     assert_eq!(conn_mgr.active_count(), 1);
     conn_mgr.update_client_info(
@@ -183,7 +183,7 @@ fn test_http_helpers_and_gateway() {
     .unwrap();
     let (status, headers, streaming) = handler.handle_sse_request(req).unwrap();
     assert_eq!(status, 200);
-    assert_eq!(streaming, true);
+    assert!(streaming);
     assert!(headers.contains_key("Content-Type"));
     assert_eq!(handler.get_connections().len(), 1);
     let conn_id = handler.get_connections()[0].id.clone();

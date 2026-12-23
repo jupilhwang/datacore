@@ -1,4 +1,4 @@
-// DataCore Rust implementation.
+// Protocol metrics port.
 
 pub trait ProtocolMetricsPort {
     fn record_request(
@@ -8,8 +8,7 @@ pub trait ProtocolMetricsPort {
         success: bool,
         bytes_received: isize,
         bytes_sent: isize,
-    ) where
-        Self: Sized;
+    );
     fn get_summary(&mut self) -> String;
     fn reset(&mut self);
 }

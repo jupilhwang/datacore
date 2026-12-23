@@ -4,6 +4,7 @@ pub const default_throttle_time_ms: i64 = 0;
 
 pub const no_throttle: i64 = 0;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ApiKey {
     produce = 0,
     fetch = 1,
@@ -84,9 +85,10 @@ pub enum ApiKey {
 }
 
 pub fn api_key_from_i16(val: i16) -> Result<ApiKey, String> {
-    todo!()
+    ApiKey::from_i16(val)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ErrorCode {
     none = 0,
     unknown_server_error = -1,
@@ -208,5 +210,99 @@ pub struct ApiVersionRange {
 }
 
 pub fn get_supported_api_versions() -> Vec<ApiVersionRange> {
-    todo!()
+    let mut out = Vec::new();
+    for key in 0i16..=86 {
+        if let Ok(api_key) = ApiKey::from_i16(key) {
+            out.push(ApiVersionRange {
+                api_key,
+                min_version: 0,
+                max_version: 12,
+            });
+        }
+    }
+    out
+}
+
+impl crate::infra::protocol::kafka::ApiKey {
+    pub fn from_i16(val: i16) -> Result<Self, String> {
+        match val {
+            0 => Ok(ApiKey::produce),
+            1 => Ok(ApiKey::fetch),
+            2 => Ok(ApiKey::list_offsets),
+            3 => Ok(ApiKey::metadata),
+            4 => Ok(ApiKey::leader_and_isr),
+            5 => Ok(ApiKey::stop_replica),
+            6 => Ok(ApiKey::update_metadata),
+            7 => Ok(ApiKey::controlled_shutdown),
+            8 => Ok(ApiKey::offset_commit),
+            9 => Ok(ApiKey::offset_fetch),
+            10 => Ok(ApiKey::find_coordinator),
+            11 => Ok(ApiKey::join_group),
+            12 => Ok(ApiKey::heartbeat),
+            13 => Ok(ApiKey::leave_group),
+            14 => Ok(ApiKey::sync_group),
+            15 => Ok(ApiKey::describe_groups),
+            16 => Ok(ApiKey::list_groups),
+            17 => Ok(ApiKey::sasl_handshake),
+            18 => Ok(ApiKey::api_versions),
+            19 => Ok(ApiKey::create_topics),
+            20 => Ok(ApiKey::delete_topics),
+            21 => Ok(ApiKey::delete_records),
+            22 => Ok(ApiKey::init_producer_id),
+            23 => Ok(ApiKey::offset_for_leader_epoch),
+            24 => Ok(ApiKey::add_partitions_to_txn),
+            25 => Ok(ApiKey::add_offsets_to_txn),
+            26 => Ok(ApiKey::end_txn),
+            27 => Ok(ApiKey::write_txn_markers),
+            28 => Ok(ApiKey::txn_offset_commit),
+            29 => Ok(ApiKey::describe_acls),
+            30 => Ok(ApiKey::create_acls),
+            31 => Ok(ApiKey::delete_acls),
+            32 => Ok(ApiKey::describe_configs),
+            33 => Ok(ApiKey::alter_configs),
+            34 => Ok(ApiKey::alter_replica_log_dirs),
+            35 => Ok(ApiKey::describe_log_dirs),
+            36 => Ok(ApiKey::sasl_authenticate),
+            37 => Ok(ApiKey::create_partitions),
+            38 => Ok(ApiKey::create_delegation_token),
+            39 => Ok(ApiKey::renew_delegation_token),
+            40 => Ok(ApiKey::expire_delegation_token),
+            41 => Ok(ApiKey::describe_delegation_token),
+            42 => Ok(ApiKey::delete_groups),
+            43 => Ok(ApiKey::elect_leaders),
+            44 => Ok(ApiKey::incremental_alter_configs),
+            45 => Ok(ApiKey::alter_partition_reassignments),
+            46 => Ok(ApiKey::list_partition_reassignments),
+            47 => Ok(ApiKey::offset_delete),
+            48 => Ok(ApiKey::describe_client_quotas),
+            49 => Ok(ApiKey::alter_client_quotas),
+            50 => Ok(ApiKey::describe_user_scram_credentials),
+            51 => Ok(ApiKey::alter_user_scram_credentials),
+            55 => Ok(ApiKey::describe_quorum),
+            56 => Ok(ApiKey::alter_partition),
+            57 => Ok(ApiKey::update_features),
+            58 => Ok(ApiKey::envelope),
+            60 => Ok(ApiKey::describe_cluster),
+            61 => Ok(ApiKey::describe_producers),
+            64 => Ok(ApiKey::unregister_broker),
+            65 => Ok(ApiKey::describe_transactions),
+            66 => Ok(ApiKey::list_transactions),
+            67 => Ok(ApiKey::allocate_producer_ids),
+            68 => Ok(ApiKey::consumer_group_heartbeat),
+            69 => Ok(ApiKey::consumer_group_describe),
+            71 => Ok(ApiKey::get_telemetry_subscriptions),
+            72 => Ok(ApiKey::push_telemetry),
+            74 => Ok(ApiKey::list_client_metrics_resources),
+            75 => Ok(ApiKey::describe_topic_partitions),
+            76 => Ok(ApiKey::share_group_heartbeat),
+            77 => Ok(ApiKey::share_group_describe),
+            78 => Ok(ApiKey::share_fetch),
+            79 => Ok(ApiKey::share_acknowledge),
+            83 => Ok(ApiKey::initialize_share_group_state),
+            84 => Ok(ApiKey::read_share_group_state),
+            85 => Ok(ApiKey::write_share_group_state),
+            86 => Ok(ApiKey::delete_share_group_state),
+            _ => Err(format!("unknown api key: {}", val)),
+        }
+    }
 }

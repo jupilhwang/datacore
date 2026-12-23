@@ -1,10 +1,6 @@
 // DataCore Rust implementation.
 
 pub trait SchemaEncoderPort {
-    fn encode(&mut self, data: Vec<u8>, schema_str: String) -> Result<Vec<u8>, String>
-    where
-        Self: Sized;
-    fn decode(&mut self, data: Vec<u8>, schema_str: String) -> Result<Vec<u8>, String>
-    where
-        Self: Sized;
+    fn encode(&mut self, data: Vec<u8>, schema_str: String) -> Result<Vec<u8>, String>;
+    fn decode(&mut self, data: Vec<u8>, schema_str: String) -> Result<Vec<u8>, String>;
 }

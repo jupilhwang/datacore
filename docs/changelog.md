@@ -3,6 +3,7 @@
 ## [Unreleased] -- 2026-12-23
 
 ### Rust Migration
+- Implemented all Kafka protocol handlers, parsers/encoders, framing, CRC32C, and handler factory (all Rust todo!() stubs eliminated)
 - Implemented CLI commands, option parsers, protocol builders/parsers, and health probes
 - Implemented Parquet encoder/decoder, Thrift compact protocol, RLE/bit-packed and dictionary decoders, and little-endian helpers
 - Implemented HTTP SSE/WebSocket handlers, TCP server components (connection manager, pipeline, rate limiter, worker pool, io_uring fallback), and broker produce/fetch use cases
