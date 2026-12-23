@@ -17,6 +17,9 @@ pub trait ObjectStoreReaderPort {
     ) where
         Self: Sized;
     fn list_objects(&mut self, prefix: String) -> Result<Vec<ObjectInfo>, String>;
+    fn read_object(&mut self, _key: String) -> Result<Vec<u8>, String> {
+        Err("read_object not supported".to_string())
+    }
 }
 
 pub trait ObjectStoreWriterPort {

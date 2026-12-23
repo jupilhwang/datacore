@@ -10,10 +10,6 @@ pub trait ProtocolMetricsPort {
         bytes_sent: isize,
     ) where
         Self: Sized;
-    fn get_summary(&mut self) -> String
-    where
-        Self: Sized;
-    fn reset(&mut self)
-    where
-        Self: Sized;
+    fn get_summary(&mut self) -> String;
+    fn reset(&mut self);
 }

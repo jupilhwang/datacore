@@ -147,3 +147,20 @@ pub fn parse_ws_message(json_str: String) -> Result<crate::domain::WebSocketMess
 pub fn ws_message_from_json(raw: WsMessageJson) -> Result<crate::domain::WebSocketMessage, String> {
     todo!()
 }
+
+impl crate::interface::rest::WebSocketHandlerPort for WebSocketHandler {
+    fn handle_upgrade(
+        &mut self,
+        conn: std::net::TcpStream,
+        headers: std::collections::HashMap<String, String>,
+        client_ip: String,
+    ) -> Result<String, String> {
+        WebSocketHandler::handle_upgrade(self, conn, headers, client_ip)
+    }
+    fn start_connection(&mut self, conn_id: String, conn: std::net::TcpStream) {
+        WebSocketHandler::start_connection(self, conn_id, conn);
+    }
+    fn get_stats(&mut self) -> crate::service::port::WebSocketServiceStats {
+        WebSocketHandler::get_stats(self)
+    }
+}

@@ -444,6 +444,11 @@ impl ObjectStoreReaderPort for crate::infra::storage::plugins::s3::S3StorageAdap
     fn list_objects(&mut self, prefix: String) -> Result<Vec<ObjectInfo>, String> {
         crate::infra::storage::plugins::s3::S3StorageAdapter::list_objects(self, prefix)
     }
+    fn read_object(&mut self, key: String) -> Result<Vec<u8>, String> {
+        let (data, _etag) =
+            crate::infra::storage::plugins::s3::S3StorageAdapter::get_object(self, key, 0, -1)?;
+        Ok(data)
+    }
 }
 
 impl ObjectStoreWriterPort for crate::infra::storage::plugins::s3::S3StorageAdapter {

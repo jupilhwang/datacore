@@ -242,3 +242,12 @@ Implemented in this pass (136 non-test todos removed):
   - Implemented StoragePort/ObjectStorePort traits for S3StorageAdapter
 - Added `crates/datacore/tests/s3.rs` (3 tests)
 - Non-test `todo!()`: 1,200 -> 847
+
+## 2026-12-23 Auth Stores, Transaction Stores, Memory Adapter, Startup
+
+- Implemented `infra/auth` (0 todos): password hasher, memory user store + UserStore impl, ACL manager + matching, audit logger
+- Implemented `infra/transaction` (0 todos): memory/postgres/S3 transaction stores + TransactionStore impls
+- Implemented `infra/storage/plugins/memory` (0 todos): memory adapter, topic/record/group/offset/share operations, mmap partition store, StoragePort impls
+- Implemented gateway adapter, startup initialization, cli_commands dispatchers, broker_startup, broker_startup_helpers, offset types
+- Added port impls: LoggerAdapter -> LoggerPort, ProtocolMetrics -> ProtocolMetricsPort, CompressionService -> CompressionPort, SSE/WebSocket service and HTTP handler ports
+- Non-test `todo!()`: 847 -> 691

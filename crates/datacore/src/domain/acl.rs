@@ -62,6 +62,7 @@ impl PermissionType {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ResourceType {
     unknown = 0,
     any = 1,
@@ -73,6 +74,7 @@ pub enum ResourceType {
     user = 7,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PatternType {
     unknown = 0,
     any = 1,
@@ -81,6 +83,7 @@ pub enum PatternType {
     prefixed = 4,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AclOperation {
     unknown = 0,
     any = 1,
@@ -97,6 +100,7 @@ pub enum AclOperation {
     idempotent_write = 12,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PermissionType {
     unknown = 0,
     any = 1,
@@ -104,6 +108,7 @@ pub enum PermissionType {
     deny = 3,
 }
 
+#[derive(Clone, Debug)]
 pub struct AccessControlEntry {
     pub principal: String,
     pub host: String,
@@ -111,28 +116,33 @@ pub struct AccessControlEntry {
     pub permission_type: PermissionType,
 }
 
+#[derive(Clone, Debug)]
 pub struct ResourcePattern {
     pub resource_type: ResourceType,
     pub name: String,
     pub pattern_type: PatternType,
 }
 
+#[derive(Clone, Debug)]
 pub struct AclBinding {
     pub pattern: ResourcePattern,
     pub entry: AccessControlEntry,
 }
 
+#[derive(Clone, Debug)]
 pub struct AclBindingFilter {
     pub pattern_filter: ResourcePatternFilter,
     pub entry_filter: AccessControlEntryFilter,
 }
 
+#[derive(Clone, Debug)]
 pub struct ResourcePatternFilter {
     pub resource_type: ResourceType,
     pub name: Option<String>,
     pub pattern_type: PatternType,
 }
 
+#[derive(Clone, Debug)]
 pub struct AccessControlEntryFilter {
     pub principal: Option<String>,
     pub host: Option<String>,
@@ -140,11 +150,13 @@ pub struct AccessControlEntryFilter {
     pub permission_type: PermissionType,
 }
 
+#[derive(Clone, Debug)]
 pub struct AclCreateResult {
     pub error_code: i16,
     pub error_message: Option<String>,
 }
 
+#[derive(Clone, Debug)]
 pub struct AclDeleteResult {
     pub error_code: i16,
     pub error_message: Option<String>,

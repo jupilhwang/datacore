@@ -111,3 +111,14 @@ fn now_millis() -> i64 {
         .map(|d| d.as_millis() as i64)
         .unwrap_or(0)
 }
+
+impl crate::service::port::CompressionPort for CompressionService {
+    fn compress(&mut self, data: Vec<u8>, compression_type: i16) -> Result<Vec<u8>, String> {
+        let ct = crate::infra::compression::compression_type_from_i16(compression_type)?;
+        CompressionService::compress(self, data, ct)
+    }
+    fn decompress(&mut self, data: Vec<u8>, compression_type: i16) -> Result<Vec<u8>, String> {
+        let ct = crate::infra::compression::compression_type_from_i16(compression_type)?;
+        CompressionService::decompress(self, data, ct)
+    }
+}

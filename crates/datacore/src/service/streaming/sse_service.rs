@@ -452,3 +452,37 @@ pub fn encode_message_data(data: SSEMessageData) -> String {
 fn _use_event_type(_: SSEEventType, _: fn(String) -> SubscriptionOffset) {
     let _ = subscription_offset_from_str;
 }
+
+impl crate::service::port::SSEServicePort for SSEService {
+    fn register_connection(&mut self, conn: SSEConnection) -> Result<String, String> {
+        SSEService::register_connection(self, conn)
+    }
+    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String> {
+        SSEService::unregister_connection(self, conn_id)
+    }
+    fn subscribe(&mut self, conn_id: String, sub: Subscription) -> Result<(), String> {
+        SSEService::subscribe(self, conn_id, sub)
+    }
+    fn set_writer(
+        &mut self,
+        conn_id: String,
+        writer: Box<dyn crate::service::port::SSEWriterPort>,
+    ) -> Result<(), String> {
+        SSEService::set_writer(self, conn_id, writer)
+    }
+    fn get_subscriptions(&mut self, conn_id: String) -> Vec<Subscription> {
+        SSEService::get_subscriptions(self, conn_id)
+    }
+    fn stream_messages(&mut self, conn_id: String, sub_id: String) -> Result<(), String> {
+        SSEService::stream_messages(self, conn_id, sub_id)
+    }
+    fn poll_messages_for_connection(&mut self, _conn_id: serde_json::Value, _arg1: i64) {
+        let _ = SSEService::poll_messages(self);
+    }
+    fn get_stats(&mut self) -> StreamingStats {
+        SSEService::get_stats(self)
+    }
+    fn list_connections(&mut self) -> Vec<SSEConnection> {
+        SSEService::list_connections(self)
+    }
+}

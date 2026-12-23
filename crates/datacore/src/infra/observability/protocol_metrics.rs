@@ -91,3 +91,29 @@ pub fn new_protocol_metrics() -> Box<ProtocolMetrics> {
         lock: std::sync::Mutex::new(()),
     })
 }
+
+impl crate::service::port::ProtocolMetricsPort for ProtocolMetrics {
+    fn record_request(
+        &mut self,
+        api_name: String,
+        latency_ms: i64,
+        success: bool,
+        bytes_received: isize,
+        bytes_sent: isize,
+    ) {
+        ProtocolMetrics::record_request(
+            self,
+            api_name,
+            latency_ms,
+            success,
+            bytes_received,
+            bytes_sent,
+        );
+    }
+    fn get_summary(&mut self) -> String {
+        ProtocolMetrics::get_summary(self)
+    }
+    fn reset(&mut self) {
+        ProtocolMetrics::reset(self)
+    }
+}

@@ -544,3 +544,40 @@ pub fn new_websocket_service(
         running: true,
     })
 }
+
+impl crate::service::port::WebSocketServicePort for WebSocketService {
+    fn register_connection(&mut self, conn: WebSocketConnection) -> Result<String, String> {
+        WebSocketService::register_connection(self, conn)
+    }
+    fn unregister_connection(&mut self, conn_id: String) -> Result<(), String> {
+        WebSocketService::unregister_connection(self, conn_id)
+    }
+    fn get_send_channel(
+        &mut self,
+        conn_id: String,
+    ) -> Result<std::sync::mpsc::Sender<String>, String> {
+        WebSocketService::get_send_channel(self, conn_id)
+    }
+    fn get_connection(&mut self, conn_id: String) -> Result<WebSocketConnection, String> {
+        WebSocketService::get_connection(self, conn_id)
+    }
+    fn poll_and_send(&mut self) {
+        WebSocketService::poll_and_send(self)
+    }
+    fn send_message(&mut self, conn_id: String, response: WebSocketResponse) -> Result<(), String> {
+        WebSocketService::send_message(self, conn_id, response)
+    }
+    fn handle_message(
+        &mut self,
+        conn_id: String,
+        msg: WebSocketMessage,
+    ) -> Result<WebSocketResponse, String> {
+        WebSocketService::handle_message(self, conn_id, msg)
+    }
+    fn get_stats(&mut self) -> WebSocketServiceStats {
+        WebSocketService::get_stats(self)
+    }
+    fn list_connections(&mut self) -> Vec<WebSocketConnection> {
+        WebSocketService::list_connections(self)
+    }
+}

@@ -3,6 +3,7 @@
 ## [Unreleased] -- 2026-12-23
 
 ### Rust Migration
+- Implemented auth stores/ACL/audit, transaction stores, memory storage adapter/mmap, gateway adapter, startup/CLI wiring, and missing port implementations
 - Implemented S3 storage plugin including Iceberg support, compaction, offset snapshots, signing, multipart, and cluster metadata
 - Implemented PostgreSQL adapter, replication subsystem, and performance subsystem (pools, sysio, engines, benchmarks)
 - Implemented REST server (health/metrics/topics/Schema Registry/Iceberg catalog APIs) and gRPC handler/server

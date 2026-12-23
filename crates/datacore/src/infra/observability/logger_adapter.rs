@@ -25,3 +25,21 @@ pub struct LoggerAdapter {
 pub fn new_logger_adapter(logger: Box<crate::infra::observability::Logger>) -> Box<LoggerAdapter> {
     Box::new(LoggerAdapter { logger })
 }
+
+impl crate::service::port::LoggerPort for LoggerAdapter {
+    fn debug(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
+        LoggerAdapter::debug(self, msg, fields);
+    }
+    fn info(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
+        LoggerAdapter::info(self, msg, fields);
+    }
+    fn warn(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
+        LoggerAdapter::warn(self, msg, fields);
+    }
+    fn error(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
+        LoggerAdapter::error(self, msg, fields);
+    }
+    fn trace(&mut self, msg: String, fields: Vec<crate::service::port::LogField>) {
+        LoggerAdapter::trace(self, msg, fields);
+    }
+}
